@@ -617,6 +617,21 @@ final class BedBoss extends Enemy {
         d.bosses.draw(b, art, pos.x, pos.y, size, size, false, false, Color.WHITE);
     }
 
+    /** Atlas pose zero is the portrait. The Hydra has a separate pluck pose per head. */
+    private int artPose() {
+        if (phase == Phase.CUT) return 2;
+        if (kind == Boss.WIND_UP_GENERAL && recoil > .65f) return 2;
+        if (phase != Phase.ATTACK || recoil > .7f) return 0;
+        if (pulse == 0 && timer > windUp() * .75f) return 0;
+        return switch (kind) {
+            case SOCK_NINJA -> isCutAttack() && !cutStarted ? 1 : 0;
+            case YARN_HYDRA -> move() == 2 ? 0 : 1 + pulse % 3;
+            case LINT_REGENT -> move() == 2 ? 1 : 0;
+            case DUST_BUNNY -> move() == 0 || move() == 1 || move() == 4 ? 1 : 0;
+            default -> 1;
+        };
+    }
+
     @Override
     protected void drawBody(SpriteBatch b, Draw d) {
         float breath = 0.036f * MathUtils.sin(clock * 3.6f);
@@ -629,9 +644,12 @@ final class BedBoss extends Enemy {
         } * charge;
         float lean = recoil * 5f;
         lean -= (kind == Boss.SOCK_NINJA ? 14f : 6f) * charge;
-        boolean flip = MathUtils.cosDeg(aimAngle) < -0.16f;
+        // Hydra projectiles always emerge in world left/centre/right order.
+        float facing = isCutAttack() && (phase == Phase.CUT || phase == Phase.ATTACK)
+                ? angle(pos, cutEnd) : aimAngle;
+        boolean flip = kind != Boss.YARN_HYDRA && MathUtils.cosDeg(facing) < -.16f;
         float width = (kind == Boss.SOCK_NINJA ? 2.53f : 2.93f) - stretch * .55f;
         d.bosses.drawLooking(b, art, pos.x, pos.y + 0.53f + breath + recoil * 0.085f, width,
-                3.05f + breath + stretch, flip ? -lean : lean, flip, Color.WHITE, aimAngle);
+                3.05f + breath + stretch, flip ? -lean : lean, flip, Color.WHITE, aimAngle, artPose());
     }
 }

@@ -1,526 +1,251 @@
-"""Rounded, softly lit Under-the-Bed bosses with tactile household materials.
-
-Draw at 128 px so the domestic jokes survive the boss card and book close-ups.
-The compact 64 px parts remain available in the shared atlas; gameplay uses this
-module's dedicated sheet. No generated concept images are needed to rebuild it.
-"""
-from PIL import Image, ImageDraw, ImageColor, ImageFilter
-import math
+"""Hand-pixelled Under the Bed residents, on the campaign's 64 px boss grid."""
+from PIL import Image, ImageDraw
 
 PARTS = ("DUST_BUNNY", "BED_MONSTER", "SOCK_NINJA", "YARN_HYDRA", "WIND_UP_GENERAL", "LINT_REGENT")
-SIZE = 128
-COLUMNS = 3
-INK = "#211827"
-CREAM = "#f2ead8"
+SIZE = 64
+INK = "#34283e"
+MILK = "#fff0d1"
 
 
-def rounded(points, amount=.30):
-    """Quadratic corner fillets keep the pose but remove cut-paper vertices."""
-    result = []
-    for i, (x, y) in enumerate(points):
-        before, after = points[i-1], points[(i+1) % len(points)]
-        a = (x+(before[0]-x)*amount, y+(before[1]-y)*amount)
-        b = (x+(after[0]-x)*amount, y+(after[1]-y)*amount)
-        for step in range(7):
-            t = step/6
-            result.append(((1-t)**2*a[0]+2*(1-t)*t*x+t*t*b[0],
-                           (1-t)**2*a[1]+2*(1-t)*t*y+t*t*b[1]))
-    return result
+class Canvas:
+    def __init__(self):
+        self.body = Image.new("RGBA", (SIZE, SIZE))
+        self.eyes = Image.new("RGBA", self.body.size)
+        self.d = ImageDraw.Draw(self.body)
+
+    def shape(self, points, color, edge=INK):
+        self.d.polygon(points, fill=color, outline=edge)
+
+    def oval(self, box, color, edge=INK):
+        self.d.ellipse(box, fill=color, outline=edge)
+
+    def line(self, points, color, width=1):
+        self.d.line(points, fill=color, width=width)
+
+    def eye(self, x, y, w=5, h=6):
+        self.oval((x, y, x+w, y+h), MILK)
+        ImageDraw.Draw(self.eyes).rectangle((x+w//2, y+2, x+w//2+1, y+h-1), fill=INK)
 
 
-class MaterialDraw:
-    """Pillow drawing surface with local upper-left light on each padded form.
-
-    Light is baked into the generator, so the normal and white hit-flash atlases
-    remain ordinary nearest-filtered sprites. Small face details stay crisp.
-    """
-    def __init__(self, image):
-        self.eyes = Image.new("RGBA", image.size)
-        self.pupils = ImageDraw.Draw(self.eyes)
-        self.image = image
-        self.draw = ImageDraw.Draw(image)
-
-    def __getattr__(self, name):
-        return getattr(self.draw, name)
-
-    def volume(self, mask, color):
-        bounds = mask.getbbox()
-        if bounds is None:
-            return
-        x0, y0, x1, y1 = bounds
-        if (x1-x0)*(y1-y0) < 130 or color == INK:
-            self.image.paste(color, mask=mask)
-            return
-        rgb = ImageColor.getrgb(color)
-        # A soft contact edge and a broad lit shoulder, rather than flat facets.
-        inset = mask.filter(ImageFilter.GaussianBlur(2))
-        paint = Image.new("RGBA", self.image.size)
-        pixels, coverage, edge = paint.load(), mask.load(), inset.load()
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                if not coverage[x, y]:
-                    continue
-                u = (x-x0)/(x1-x0)
-                v = (y-y0)/(y1-y0)
-                glow = math.exp(-((u-.32)**2/.13+(v-.27)**2/.19))
-                rim = (1-edge[x, y]/255)*.22
-                light = .84 + .34*glow - .17*u - .11*v - rim
-                pixels[x, y] = tuple(min(255, max(0, round(c*light+19*glow))) for c in rgb)+(255,)
-        self.image.paste(paint, mask=mask)
-
-    def polygon(self, points, fill=None, outline=None, width=1):
-        points = rounded(points)
-        mask = Image.new("L", self.image.size)
-        ImageDraw.Draw(mask).polygon(points, fill=255)
-        if fill:
-            self.volume(mask, fill)
-        if outline:
-            self.draw.line(points+[points[0]], fill=outline, width=width, joint="curve")
-
-    def ellipse(self, box, fill=None, outline=None, width=1):
-        mask = Image.new("L", self.image.size)
-        ImageDraw.Draw(mask).ellipse(box, fill=255)
-        if fill:
-            self.volume(mask, fill)
-        if outline:
-            self.draw.ellipse(box, outline=outline, width=width)
-
-    def rounded_rectangle(self, box, radius=0, fill=None, outline=None, width=1):
-        mask = Image.new("L", self.image.size)
-        ImageDraw.Draw(mask).rounded_rectangle(box, radius=radius, fill=255)
-        if fill:
-            self.volume(mask, fill)
-        if outline:
-            self.draw.rounded_rectangle(box, radius=radius, outline=outline, width=width)
+def bed_monster(c, pose):
+    taut = pose > 0
+    violet, lilac, light = "#847397", "#bcaad0", "#e3d3e2"
+    for x in (12, 39):
+        c.shape([(x+2,44),(x+11,44),(x+15,55),(x+14,59),(x,59),(x-2,56)], "#655074")
+        c.shape([(x,58),(x+3,54),(x+5,58)], MILK)
+    left, right, hem = (3,60,48) if taut else (9,54,53)
+    # The hands hold the corners from underneath the fabric.
+    for x in (left,right):
+        c.oval((x-3,hem-6,x+3,hem+2), "#805777")
+    shoulder = [(left+2,25),(5,16),(8,13),(13,15),(17,22)] if not taut else [(left+2,35),(13,28)]
+    far_shoulder = [(46,23),(52,14),(58,15),(57,20),(52,27)] if not taut else [(51,30)]
+    c.shape([(left,hem),*shoulder,(17,21),(20,12),(26,7),(35,6),(42,10),
+             (45,17),*far_shoulder,(right-4,35),(right,hem),
+             (42,hem if taut else 51),(32,hem if taut else 56),(23,hem if taut else 50)], lilac)
+    c.shape([(19,21),(22,13),(28,9),(35,8),(40,11),(31,12),(26,19)], light,None)
+    c.shape([(left+2,hem-1),(20,31),(18,42),(24,35),(21,hem-3)],violet,None)
+    c.shape([(32,hem-1),(38,34),(42,29),(40,39),(right-2,hem-1),(44,hem-3)],violet,None)
+    c.line([(left+3,hem-2),(20,hem-4),(30,hem-2),(right-3,hem-2)],light)
+    c.eye(25,19,5,9)
+    c.eye(35,18,5,8)
+    c.line([(37,33),(40,31),(44,31)],INK,2)
+    c.shape([(40,32),(44,31),(44,35),(42,36)],"#df8b9e")
+    c.line([(37,30),(39,34)],INK)
 
 
-def poly(d, points, color, width=2):
-    d.polygon(points, fill=color, outline=INK, width=width)
+def sock_ninja(c, pose):
+    # The toe stays planted; the cuff sinks into the heel before the dash.
+    cuff = (0,12,3,3)[pose]
+    front = 61 if pose == 2 else 55
+    plum, grape, lilac = "#6a517e", "#9980ac", "#c7adcc"
+    def upper(points):
+        return [(x,y+cuff) for x,y in points]
+    c.line(upper([(5,7),(42,30)]),INK,4)
+    c.line(upper([(5,7),(42,30)]),"#d79860",2)
+    c.oval((2,4+cuff,8,10+cuff),"#edba79")
+    c.shape(upper([(24,14),(12,13),(6,16),(14,18),(9,23),(22,20)]),plum)
+    c.shape([(20,19+cuff),(40,18+cuff),(38,32+cuff),(36,39+cuff//2),
+             (40,44),(front-4,43),(front+1,46),(front+2,51),(front-2,56),(43,58),
+             (30,57),(20,54),(11,52),(8,48),(9,42),(15,38),(18,32+cuff//2)],grape)
+    c.shape([(20,34+cuff//2),(25,36+cuff//2),(23,40+cuff//2),(21,45),(16,46),(17,41)],lilac,None)
+    c.shape([(10,44),(15,39),(20,40),(23,46),(19,52),(12,50)],plum,None)
+    c.shape([(20,49),(31,52),(front-4,51),(front+1,48),(front,53),(front-3,55),(42,57),(30,55)],plum,None)
+    c.shape([(front-10,45),(front-4,44),(front,46),(front+1,50),(front-3,53),(front-8,52)],"#e5ae8c")
+    c.line([(front-10,45),(front-8,48),(front-11,49),(front-8,52)],INK)
+    for y in (27,32):
+        c.line(upper([(18,y+1),(26,y+3),(37,y)]),lilac,2)
+    c.shape(upper([(16,11),(23,9),(40,9),(43,12),(40,24),(22,26),(15,22)]),plum)
+    c.line(upper([(17,12),(25,11),(39,11)]),lilac,2)
+    for x in (19,23,27,31,35):
+        c.line(upper([(x,12),(x-1,15)]),grape)
+    c.shape(upper([(19,17),(29,19),(40,15),(38,21),(29,23),(21,21)]),MILK)
+    c.line(upper([(29,19),(29,22)]),plum,2)
+    eyes = ImageDraw.Draw(c.eyes)
+    for x,y in ((25,19),(35,18)):
+        eyes.line(upper([(x,y),(x,y+2)]), fill=INK,width=2)
 
 
-def stroke(d, points, color, width=3):
-    d.line(points, fill=INK, width=width + 4, joint="curve")
-    d.line(points, fill=color, width=width, joint="curve")
+def dust_bunny(c, pose):
+    mauve, dark, fluff, pink = "#a599ad", "#73687f", "#c9bec8", "#e6a8af"
+    ears = [[(18,29),(8,12),(9,4),(14,3),(21,9),(25,24)],
+            [(34,23),(40,8),(51,6),(52,10),(45,13),(42,27)]]
+    if pose:
+        ears = [[(18,30),(3,24),(1,18),(6,16),(16,20),(25,26)],
+                [(35,26),(49,16),(60,17),(57,22),(45,25),(43,31)]]
+    for ear in ears:
+        c.shape(ear,mauve)
+        c.line([ear[1],ear[4],ear[5]],pink,2)
+    a,b = ears[0][3],ears[1][2]
+    c.line([a,(29,17 if not pose else 25),b],"#b9afc2")
+    c.line([(a[0]+4,a[1]+5),(30,20 if not pose else 28),(b[0]-4,b[1]+3)],"#b9afc2")
+    c.line([(26,14 if not pose else 24),(28,20 if not pose else 28)],"#b9afc2")
+    c.shape([(7,47),(4,42),(8,32),(15,30),(17,24),(28,20),(33,23),
+             (41,21),(49,27),(49,31),(56,33),(60,40),(57,48),(52,50),
+             (48,56),(39,59),(27,57),(20,59),(12,55)],mauve)
+    c.shape([(7,44),(14,47),(22,46),(27,50),(38,49),(44,44),(52,46),
+             (58,40),(56,48),(49,54),(39,57),(21,56),(13,52)],dark,None)
+    c.shape([(13,33),(18,26),(27,23),(31,25),(24,26),(21,31)],fluff,None)
+    c.eye(22,31)
+    c.eye(36,31)
+    c.line([(21,30),(28,33)],INK,2)
+    c.line([(35,33),(43,29)],INK,2)
+    spread = 5 if pose else 0
+    for x in (20-spread,38+spread):
+        c.oval((x-6-spread,37-spread,x+7+spread,47+spread),fluff)
+        c.line([(x-4,41-spread),(x,39-spread)],"#e8d9d3",2)
+    c.shape([(27,37),(35,37),(32,41),(30,41)],pink)
+    c.shape([(29,42),(33,42),(32,46),(30,46)],MILK)
+    for x in (15,36):
+        c.oval((x,53,x+13,60),dark)
+        c.line([(x+3,56),(x+8,55)],pink,2)
 
 
-def button(d, x, y, r, color=CREAM, cross=False, eye=False):
-    d.ellipse((x-r, y-r, x+r, y+r), fill=color, outline=INK, width=2)
-    d.arc((x-r+2, y-r+2, x+r-2, y+r-2), 140, 305, fill="#bc879f", width=1)
-    holes = d.pupils if eye else d
-    if cross:
-        for dx in (-2, 2):
-            holes.line((x+dx, y-2, x-dx, y+2), fill=INK, width=1)
-    else:
-        for dx in (-2, 2):
-            for dy in (-2, 2):
-                holes.ellipse((x+dx-1, y+dy-1, x+dx, y+dy), fill=INK)
+def yarn_hydra(c, pose):
+    berry, shadow, rose = "#c95879", "#86435f", "#f098a8"
+    heads = [(15,21),(31,34),(48,19)]
+    for i,(x,y) in enumerate(heads):
+        if pose == i+1:
+            heads[i] = (x,y-5)
+        elif pose:
+            heads[i] = (x+(1 if i < pose-1 else -1)*2,y+1)
+    for i,(x,y) in enumerate(heads):
+        root = 21+i*10
+        path = [(root,50),(x+2,42),(x,y+4)]
+        c.line(path,INK,8)
+        c.line(path,berry,6)
+        for offset in (10,16):
+            c.line([(x-1,y+offset),(x+2,y+offset-2)],rose,2)
+    c.shape([(6,54),(10,47),(18,43),(29,44),(34,42),(43,44),(51,44),
+             (58,50),(59,55),(54,59),(41,60),(28,58),(16,60),(7,58)],shadow)
+    for x,y in ((15,51),(29,50),(44,51)):
+        c.shape([(x-5,y),(x,y-5),(x+6,y),(x,y+6)],rose)
+        c.oval((x-2,y-2,x+2,y+2),berry)
+    for i,(x,y) in enumerate(heads):
+        c.oval((x-9,y-8,x+8,y+8),berry)
+        c.line([(x-7,y-3),(x-3,y-6),(x+2,y-7)],rose,2)
+        c.line([(x-6,y+4),(x-2,y+6),(x+5,y+4)],shadow,2)
+        c.eye(x-4,y-3,4,5)
+        c.eye(x+1,y-4,4,5)
+        if pose == i+1:
+            c.oval((x-1,y+2,x+4,y+6),INK)
+    c.line([(x+2,y+4) for x,y in heads],MILK)
 
 
-def tuft(d, x, y, r, color, light):
-    # A union of lobes gives fur a soft silhouette, without black lines
-    # separating every clump into a pile of paper scraps.
-    mask = Image.new("L", d.image.size)
-    m = ImageDraw.Draw(mask)
-    m.ellipse((x-r, y-r*.78, x+r, y+r*.85), fill=255)
-    for i in range(9):
-        angle = i*math.tau/9
-        reach = r*(.72 if i % 2 else .78)
-        cx, cy = x+math.cos(angle)*reach, y+math.sin(angle)*reach
-        small = r*(.34 if i % 2 else .39)
-        m.ellipse((cx-small, cy-small, cx+small, cy+small), fill=255)
-    # Only a thin, coloured contact edge: the fur highlights do the modelling.
-    edge = mask.filter(ImageFilter.MaxFilter(3))
-    d.image.paste("#4c405b", mask=edge)
-    d.volume(mask, color)
-    # Fine flyaway fibres break the round lobes into actual lint.
-    for i in range(11):
-        angle = i*math.tau/11 + .2
-        cx, cy = x+math.cos(angle)*r, y+math.sin(angle)*r*.87
-        length = 2+(i % 3)
-        d.line((cx, cy, cx+math.cos(angle)*length,
-                cy+math.sin(angle)*length), fill=light if i > 5 else color, width=1)
-    for i in range(4):
-        tx = x-r*.55+i*r*.32
-        ty = y-r*.32+(i % 2)*r*.20
-        d.arc((tx-2, ty-2, tx+3, ty+3), 195, 285, fill=light, width=1)
+def wind_up_general(c, pose):
+    red, wine, brass, gold = "#b85651", "#803e4a", "#cd9150", "#ffda81"
+    # Rotate the key edge-on and then broadside before the boot comes down.
+    c.line([(11,32),(24,34)],INK,5)
+    c.line([(11,32),(24,34)],brass,3)
+    span = (7,3,8,8)[pose]
+    for direction in (-1,1):
+        y = 32+direction*span
+        c.oval((3,y-5,15,y+4),gold)
+        c.oval((7,y-2,11,y+1),INK)
+    c.line([(10,32-span),(10,32+span)],brass,3)
+    c.shape([(22,45),(30,45),(29,55),(33,57),(32,60),(18,60),(18,57),(22,54)],"#565366")
+    boot_y = (48,42,56,56)[pose]
+    c.shape([(35,45),(43,44),(47,boot_y),(53,boot_y-2),(56,boot_y+2),
+             (52,boot_y+6),(45,boot_y+7),(36,52)],"#565366")
+    c.line([(48,boot_y+4),(54,boot_y)],"#b2a5ac",2)
+    c.shape([(19,30),(25,26),(39,25),(45,29),(46,43),(41,50),(20,50),(16,46)],red)
+    c.shape([(18,41),(24,45),(39,45),(44,41),(41,48),(20,48)],wine,None)
+    c.line([(19,47),(40,47)],brass,2)
+    c.shape([(26,29),(31,30),(33,35),(27,36)],"#6b879f")
+    c.shape([(26,34),(31,33),(34,37),(30,41),(25,39)],gold)
+    c.oval((23,12,45,32),"#deb488")
+    c.eye(32,15,4,6)
+    c.eye(39,15,4,6)
+    c.shape([(25,23),(30,25),(35,22),(39,24),(43,21),(49,21),
+             (46,26),(41,28),(36,26),(31,29),(26,28)],INK)
+    c.shape([(18,14),(20,8),(34,3),(42,4),(45,9),(46,12),(49,14),(36,17),(22,18)],red)
+    c.line([(21,14),(41,9)],gold,2)
+    c.shape([(30,15),(45,10),(49,13),(44,16),(34,18)],INK)
+    c.shape([(18,30),(13,31),(12,39),(17,44),(22,41),(20,37),(23,32)],red)
+    c.line([(15,31),(20,30)],gold,3)
+    # The toy salutes with a mitten on a bent tin arm.
+    c.shape([(42,30),(47,31),(50,28),(49,24),(52,21),(55,23),(56,29),
+             (52,36),(47,40),(43,39)],red)
+    c.oval((49,20,55,26),"#deb488")
+    c.line([(48,29),(54,32)],gold,2)
+    c.shape([(20,33),(23,32),(23,41),(20,39)],"#db7864",None)
 
 
-def dust_bunny(d):
-    fur, shade, light, pink = "#817087", "#605368", "#a18b9e", "#bd86a6"
-    # Two bent, dusty ears with the cobweb still caught between them.
-    for points in ([(43,51),(26,34),(15,12),(19,5),(29,3),(39,10),(46,31),(54,47)],
-                   [(66,45),(80,24),(91,14),(102,14),(112,24),(109,33),(101,35),(95,29),(81,51)]):
-        poly(d, points, fur)
-    poly(d, [(41,40),(27,24),(23,11),(29,10),(36,17),(46,39)], pink, 1)
-    poly(d, [(77,42),(91,24),(98,21),(100,27),(86,45)], pink, 1)
-    for points in ([(43,16),(56,22),(73,23),(90,18)], [(47,17),(58,31),(81,28)],
-                   [(56,21),(59,33),(68,28),(75,31),(77,23)], [(51,23),(65,25),(83,22)]):
-        d.line(points, fill=light, width=1)
-    poly(d, [(21,70),(16,61),(22,52),(34,48),(39,38),(50,41),(60,35),(73,38),
-             (85,47),(96,50),(104,65),(108,83),(104,105),(97,116),(72,120),
-             (54,116),(32,120),(20,108)], shade)
-    for x,y,r in ((31,63,14),(87,62,15),(50,56,17),(69,49,17),(43,81,19),
-                  (74,78,20),(91,92,14),(31,98,15),(61,101,17)):
-        tuft(d,x,y,r,fur,light)
-    d.ellipse((48,81,77,108), fill=pink)
-    # Hanging arms, pink mitts and broad rabbit feet.
-    for x in (24,92):
-        tuft(d,x,79,13,fur,light)
-        tuft(d,x,92,12,fur,light)
-        d.rounded_rectangle((x-9,98,x+10,112), radius=6, fill=pink, outline=INK, width=2)
-        for off in (-3,3):
-            d.line((x+off,105,x+off,111), fill=shade, width=1)
-    for x in (36,84):
-        d.ellipse((x-18,111,x+17,123), fill=fur, outline=INK, width=2)
-        d.ellipse((x-12,115,x+13,123), fill=pink, outline=INK, width=1)
-        for off in (-4,3):
-            d.line((x+off,118,x+off,122), fill=shade)
-    poly(d, [(39,54),(51,58),(57,55),(54,65),(44,65)], INK, 1)
-    poly(d, [(66,56),(78,51),(82,57),(76,64),(67,64)], INK, 1)
-    for x,y in ((49,60),(74,58)):
-        d.pupils.rectangle((x,y,x+2,y+2), fill="#f6d081")
-    poly(d, [(44,69),(57,72),(74,68),(78,73),(68,81),(53,80)], INK, 1)
-    d.rectangle((57,71,62,77), fill=CREAM)
-    d.rectangle((64,71,68,77), fill=CREAM)
-    button(d,62,67,5,pink,True)
-    for points in ([(55,66),(39,63),(29,65),(25,63)], [(53,68),(38,70),(30,75)],
-                   [(69,66),(85,61),(94,62)], [(70,69),(87,68),(99,71)]):
-        d.line(points, fill=CREAM, width=1)
-    for x,y,r in ((11,43,3),(112,57,5),(116,103,3),(12,112,3),(106,44,2),(18,29,2)):
-        tuft(d,x,y,r,fur,light)
-    d.line([(81,74),(96,76),(111,70)], fill=CREAM, width=2)
-    tuft(d,116,69,7,fur,light)
+def button(c, x, y, r, color):
+    c.oval((x-r,y-r,x+r,y+r),color)
+    c.d.point([(x-1,y),(x+1,y)],fill=INK)
 
 
-def bed_monster(d):
-    body, cloth, shadow, seam = "#815487", "#c3a8d1", "#7e668f", "#f4b3bd"
-    # Four hands: two lift the sheet, two poke out of it.
-    for pts in ([(20,37),(7,20),(9,9),(16,5),(24,7),(30,16),(26,23),(18,21),(30,38)],
-                [(89,42),(98,23),(95,16),(97,12),(104,12),(108,18),(117,17),(123,23),(121,30),(112,36),(104,50)],
-                [(23,59),(12,62),(10,73),(16,82),(24,81),(28,75),(23,68),(33,67)],
-                [(91,59),(105,54),(117,59),(124,69),(118,80),(111,82),(107,77),(112,73),(103,71),(93,76)]):
-        poly(d,pts,body)
-    for pts in ([(35,85),(29,100),(14,115),(12,122),(46,122),(49,112),(56,96)],
-                [(70,92),(76,114),(83,122),(115,122),(113,115),(100,100),(96,85)]):
-        poly(d,pts,body)
-    for x in (18,31,42,86,98,109):
-        poly(d,[(x,115),(x-4,121),(x+4,121)], "#f4d5b4",1)
-    poly(d,[(18,22),(33,31),(43,18),(50,6),(62,3),(75,10),(81,24),(96,34),
-            (109,32),(103,46),(98,61),(99,80),(105,95),(95,102),(84,96),
-            (74,101),(60,98),(49,103),(37,98),(28,100),(20,92),(29,67),(26,44)],cloth)
-    for pts in ([(18,24),(28,36),(36,40),(30,68),(24,88),(36,79),(43,52),(45,29)],
-                [(60,42),(50,81),(37,95),(54,88)], [(72,43),(83,72),(94,94),(84,88)],
-                [(34,37),(39,32),(35,49)], [(61,65),(68,88),(77,96),(66,87)],
-                [(90,36),(95,40),(91,59),(86,48)]):
-        d.polygon(pts,fill=shadow)
-    for x,y in ((25,36),(23,42),(22,49),(27,89),(33,95),(40,96),(48,98),(58,96),
-                (69,97),(79,96),(89,94),(98,96),(61,9),(61,15),(62,21),
-                (16,66),(22,64),(108,59),(113,62)):
-        d.line((x-2,y-1,x+2,y+1),fill=seam,width=2)
-    # Eye holes, and the embarrassed little tongue poking through a mended tear.
-    for pts in ([(48,30),(54,22),(58,31),(57,44),(50,47),(46,42)],
-                [(63,30),(67,23),(73,31),(76,42),(70,46),(63,42)]):
-        poly(d,pts,INK,1)
-    d.ellipse((50,32,56,42), fill=CREAM)
-    d.ellipse((65,32,71,41), fill=CREAM)
-    d.pupils.rectangle((52,36,54,39),fill=INK)
-    d.pupils.rectangle((67,35,69,38),fill=INK)
-    poly(d,[(75,48),(79,44),(83,48),(80,53),(83,56),(78,60),(73,56)],INK,1)
-    poly(d,[(77,53),(82,53),(84,61),(80,59)],"#f4d5b4",1)
-    d.line([(74,47),(78,44),(83,47),(81,51)],fill=seam,width=2)
+def lint_regent(c, pose):
+    ash, shade, pale, pink = "#9b92a6", "#70677e", "#d2c6cb", "#d97f99"
+    c.shape([(2,53),(8,50),(53,50),(62,54),(58,61),(6,61)],"#676675")
+    c.line([(6,56),(58,56)],"#b6aeb5",2)
+    c.line([(25,58),(39,58)],INK,2)
+    c.shape([(4,53),(10,46),(12,37),(21,32),(21,24),(27,17),(39,17),
+             (45,23),(45,31),(51,36),(53,44),(61,53),(55,55),(43,54),
+             (34,56),(24,54),(14,56)],ash)
+    c.shape([(6,52),(15,45),(17,38),(21,35),(20,45),(16,52)],shade,None)
+    c.shape([(36,53),(44,43),(46,34),(51,39),(52,47),(58,52)],shade,None)
+    c.shape([(11,48),(14,40),(20,36),(19,39),(16,41),(15,47)],pale,None)
+    c.shape([(36,53),(44,45),(47,45),(44,50)],"#baabb9",None)
+    c.shape([(19,36),(23,33),(49,48),(47,52)],pink)
+    c.eye(26,25,5,5)
+    c.eye(36,24,5,5)
+    c.line([(24,23),(31,25),(39,23),(43,23)],shade,3)
+    c.shape([(24,31),(31,33),(34,31),(38,33),(44,30),(42,37),(37,36),(32,42),(30,37),(26,37)],pale)
+    c.shape([(19,11),(26,15),(29,4),(34,13),(43,7),(48,10),(43,12),
+             (41,20),(22,22)],"#cc965e")
+    c.line([(23,19),(40,17)],"#f4cb86",2)
+    button(c,32,16,3,MILK)
+    c.line([(10,49),(6,25)],INK,4)
+    c.line([(10,49),(6,25)],"#ce9b6c",2)
+    button(c,6,23,5,MILK)
+    x,y = (57,33) if pose else (48,43)
+    c.line([(23,38),(35,37 if pose else 45),(x,y)],INK,2)
+    for bx,by in ((24,38),(32,37 if pose else 44),(40,36 if pose else 45),(x-3,y+1)):
+        button(c,bx,by,2,"#e6bd91")
+    c.oval((x-2,y-3,x+3,y+2),pale)
 
 
-def sock_ninja(d):
-    purple, light, stripe, dark = "#b689e4", "#d2aff6", "#f4dfc1", "#52426e"
-    # Crossed knitting needles, complete with round wooden stops.
-    for a,b in (((26,18),(94,91)),((93,18),(29,93))):
-        stroke(d,[a,b],"#cf9452",5)
-        d.ellipse((a[0]-5,a[1]-6,a[0]+5,a[1]+4),fill="#eebd70",outline=INK,width=2)
-    poly(d,[(64,28),(87,25),(102,20),(120,23),(117,35),(104,33),(92,38),(78,36)],purple)
-    poly(d,[(88,34),(103,41),(119,42),(116,51),(103,47),(84,42)],purple)
-    # Dynamic stance with the sock toe forming the bent front leg.
-    poly(d,[(52,70),(66,72),(80,87),(87,104),(98,113),(96,122),(76,123),(70,114),
-            (61,100),(48,100),(39,111),(36,122),(16,122),(17,113),(29,96),(40,82)],purple)
-    for pts in ([(48,79),(57,85),(38,104),(29,104)],[(64,86),(72,85),(82,103),(73,107)],
-                [(18,115),(34,114),(34,121),(18,121)],[(80,113),(92,114),(95,121),(84,121)]):
-        d.polygon(pts,fill=stripe)
-    poly(d,[(43,36),(41,25),(48,16),(64,7),(76,4),(84,11),(81,24),(74,36),
-            (73,54),(67,63),(72,80),(61,90),(43,83),(41,63),(36,52)],purple)
-    for pts in ([(44,23),(68,12),(80,14),(78,22),(43,34)],
-                [(40,45),(74,43),(70,51),(42,55)],[(43,66),(66,61),(69,69),(45,78)]):
-        d.polygon(pts,fill=stripe)
-    for x in range(46,74,4):
-        d.line((x,26,x-2,34),fill=light)
-        d.line((x,55,x+1,62),fill=light)
-    # A real toe through the worn-out sock tip.
-    d.ellipse((67,6,84,23),fill=INK)
-    d.ellipse((70,7,82,21),fill="#efa785")
-    d.arc((71,9,80,17),180,355,fill=stripe,width=2)
-    poly(d,[(38,32),(76,26),(79,35),(41,43)],dark)
-    button(d,60,33,5,"#edc35c",True)
-    poly(d,[(43,43),(56,46),(54,51),(45,49)],INK,1)
-    poly(d,[(60,45),(72,40),(70,47),(61,50)],INK,1)
-    d.ellipse((44,44,54,50),fill=stripe)
-    d.ellipse((61,42,71,49),fill=stripe)
-    d.pupils.rectangle((48,46,50,48),fill=INK)
-    d.pupils.rectangle((65,44,67,47),fill=INK)
-    for points in ([(45,56),(65,80)],[(65,55),(45,79)]):
-        stroke(d,points,dark,4)
-    # Peg and cat's cradle, held wide so the crossed strings remain visible.
-    stroke(d,[(44,59),(28,62),(18,63)],purple,7)
-    stroke(d,[(70,57),(87,57),(94,62)],stripe,7)
-    poly(d,[(10,50),(16,46),(24,51),(19,67),(13,73),(7,70)],"#dbab6e")
-    d.line((17,50,12,68),fill=CREAM,width=2)
-    button(d,16,56,3,"#aaa5ad",True)
-    for points in ([(20,57),(90,65),(84,56),(20,64),(90,65)],
-                   [(20,57),(39,71),(71,70),(90,58)]):
-        d.line(points,fill=INK,width=3)
-        d.line(points,fill="#d9a6ff",width=1)
-    for x,y in ((22,110),(78,110)):
-        poly(d,[(x-7,y-7),(x+10,y-3),(x+8,y+7),(x-10,y+5)],dark,1)
-        for off in (0,4):
-            d.line((x-6,y-4+off,x+7,y+off),fill=purple)
-    for x,y in ((64,91),(67,94),(69,98),(71,101)):
-        d.line((x-2,y+2,x+2,y-2),fill=dark)
+PAINTERS = dict(zip(PARTS, (dust_bunny, bed_monster, sock_ninja, yarn_hydra, wind_up_general, lint_regent)))
 
 
-def braid(d, points):
-    stroke(d,points,"#b73d6a",10)
-    for (x1,y1),(x2,y2) in zip(points,points[1:]):
-        steps = max(1,round(math.hypot(x2-x1,y2-y1)/5))
-        for i in range(steps):
-            x,y = x1+(x2-x1)*i/steps, y1+(y2-y1)*i/steps
-            d.line((round(x-4),round(y-3),round(x+3),round(y+2)),fill="#f478a4",width=3)
-
-
-def yarn_head(d,x,y,r,mouth):
-    d.ellipse((x-r,y-r,x+r,y+r),fill="#db5180",outline=INK,width=2)
-    for off in (-8,-2,5):
-        d.arc((x-r+2+off//3,y-r+3,x+r-2,y+r-1+off),185,340,fill="#ff8db4",width=2)
-        d.arc((x-r+3,y-r+1,x+r+off//3,y+r-3),15,160,fill="#9f325a",width=1)
-    # Cross-wound fibres follow the sphere, with the lower turns in shadow.
-    for off in (-7, -2, 3):
-        d.arc((x-r+4, y-r+4+off, x+r-3, y+r-3), 30, 140,
-              fill="#a83865", width=1)
-        d.arc((x-r+3, y-r+3, x+r-5+off, y+r-3), 190, 265,
-              fill="#ffacd0", width=1)
-    button(d,x-6,y-1,5,"#f2b9cf",eye=True)
-    button(d,x+6,y-3,5,"#b73d6a",True,eye=True)
-    d.line((x-11,y-8,x-2,y-5),fill=INK,width=2)
-    d.line((x+1,y-7,x+11,y-9),fill=INK,width=2)
-    d.ellipse((x-5,y+5,x+6,y+12),fill=INK)
-    if mouth:
-        d.ellipse((x,y+8,x+4,y+15),fill="#ff8db4",outline=INK)
-    else:
-        d.polygon([(x-3,y+5),(x,y+5),(x-1,y+8)],fill=CREAM)
-    stroke(d,[(x-r+2,y-9),(x-r-1,y-16),(x-5,y-r-2),(x,y-r)],"#db5180",2)
-
-
-def yarn_hydra(d):
-    poly(d,[(16,97),(25,85),(47,78),(71,80),(95,91),(111,108),(105,120),
-            (82,123),(68,118),(47,123),(21,121),(11,114)],"#b73d6a")
-    for x,y in ((28,105),(49,101),(71,105),(89,109)):
-        d.arc((x-16,y-14,x+16,y+14),190,345,fill="#ed6a96",width=4)
-        d.arc((x-15,y-12,x+14,y+16),5,160,fill="#ed6a96",width=3)
-    braid(d,[(42,94),(26,77),(20,59),(23,39)])
-    braid(d,[(64,96),(62,81),(59,68)])
-    braid(d,[(78,98),(90,80),(95,56),(101,40)])
-    braid(d,[(98,113),(116,104),(116,88),(112,76)])
-    stroke(d,[(112,79),(115,66),(121,60),(124,61),(125,65),(121,69)],"#e8b260",3)
-    # Granny-square blanket: cream borders and pink flowers, not reptile scales.
-    for x,y in ((30,91),(48,87),(68,90),(88,96)):
-        poly(d,[(x,y-10),(x+13,y-4),(x+10,y+9),(x-3,y+7),(x-10,y)],CREAM,1)
-        for dx,dy in ((-4,0),(1,-4),(5,1),(0,5)):
-            d.ellipse((x+dx-3,y+dy-3,x+dx+3,y+dy+3),fill="#b73d6a")
-        d.ellipse((x-2,y-2,x+2,y+2),fill="#ff8db4")
-    for x,y in ((29,117),(59,119),(91,118)):
-        d.ellipse((x-12,y-7,x+12,y+6),fill="#db5180",outline=INK,width=2)
-        for off in (-5,2):
-            d.arc((x+off-3,y-4,x+off+4,y+7),190,310,fill="#ff8db4",width=2)
-    yarn_head(d,23,25,19,False)
-    yarn_head(d,59,57,17,True)
-    yarn_head(d,102,29,19,True)
-    # The heads have pulled one another's yarn taut across their faces.
-    stroke(d,[(31,36),(93,46)],"#f2b9cf",2)
-    for y in (51,57,63):
-        d.line((89,y,101,y+3),fill="#f2b9cf",width=2)
-    for x in (54,66):
-        stroke(d,[(x,42),(x+(3 if x>60 else -3),27)],"#d5a252",2)
-        d.ellipse((x-5 if x<60 else x+1,24,x-1 if x<60 else x+5,29),fill="#edc66e",outline=INK)
-
-
-def wind_up_general(d):
-    red, gold, wood = "#923e49", "#f4c65e", "#d6b58a"
-    # Oversized winding key, not caterpillar tracks or a tank barrel.
-    stroke(d,[(24,38),(46,47)],gold,6)
-    for y in (26,51):
-        d.ellipse((5,y-12,29,y+12),fill=gold,outline=INK,width=2)
-        d.ellipse((12,y-5,22,y+5),fill=INK)
-    d.rectangle((14,25,21,51),fill=gold)
-    # One planted foot, the other kicked out in a self-important march.
-    poly(d,[(45,95),(62,99),(54,113),(54,119),(34,123),(27,121),(29,116)],wood)
-    poly(d,[(73,94),(87,94),(95,106),(105,98),(115,100),(117,109),(106,118),(94,119),(82,109)],wood)
-    poly(d,[(32,112),(51,113),(53,121),(28,123),(25,120)],"#51404a")
-    poly(d,[(99,104),(109,92),(116,94),(119,103),(108,116),(101,116)],"#51404a")
-    d.line((29,120,51,119),fill=gold,width=2)
-    d.line((105,111,116,98),fill=gold,width=2)
-    poly(d,[(40,54),(50,49),(75,49),(90,57),(96,94),(83,107),(64,104),(47,108),(30,104)],red)
-    d.line((35,101,52,97,61,101),fill=gold,width=2)
-    stroke(d,[(41,62),(26,79),(33,89)],red,11)
-    stroke(d,[(85,60),(100,62),(109,48)],red,10)
-    d.ellipse((25,83,40,95),fill=wood,outline=INK,width=2)
-    poly(d,[(102,50),(103,41),(109,43),(112,39),(116,41),(120,37),(124,40),(119,47),(111,52)],wood)
-    d.ellipse((102,21,124,43),fill=gold,outline=INK,width=2)
-    d.ellipse((105,24,118,35),fill="#ffdc8a")
-    # Round wooden face, button eye, pocket-watch monocle and enormous moustache.
-    d.ellipse((39,17,85,57),fill=wood,outline=INK,width=2)
-    d.line((62,19,66,54),fill="#9d795e",width=1)
-    for x,y in ((45,30),(48,44),(72,47),(76,28)):
-        d.ellipse((x,y,x+1,y+1),fill=INK)
-    button(d,53,31,6,eye=True)
-    d.ellipse((69,23,84,38),fill=gold,outline=INK,width=2)
-    d.ellipse((71,25,82,36),fill=CREAM)
-    d.pupils.line((76,28,77,31,79,29),fill=INK)
-    d.line((84,33,88,42),fill=gold,width=2)
-    poly(d,[(65,32),(61,38),(68,39)],red,1)
-    poly(d,[(62,39),(55,38),(48,42),(39,39),(42,46),(52,48),(62,43),
-            (70,44),(78,46),(87,40),(84,49),(76,51),(67,46)],"#aaa0aa",1)
-    d.line((44,43,53,44,60,40),fill="#d1c5c8",width=2)
-    # Red peaked cap.
-    poly(d,[(33,28),(36,16),(54,5),(69,3),(77,8),(77,18),(86,20),(83,26),(57,24),(41,33)],red)
-    d.line((39,25,60,15,76,14),fill=gold,width=3)
-    poly(d,[(45,29),(59,21),(78,18),(87,21),(85,26),(65,25)],"#51404a",1)
-    star(d,66,10,4,gold)
-    # Thimble epaulettes and an absurd wall of medals.
-    for x in (42,86):
-        d.rounded_rectangle((x-7,52,x+7,61),radius=4,fill=gold,outline=INK,width=1)
-        for dx in (-3,1,4):
-            d.point((x+dx,55),fill=INK)
-            d.line((x+dx,61,x+dx,66),fill=gold,width=2)
-    for x,y,col in ((54,61,red),(70,63,"#61838c"),(59,74,gold),(80,72,red)):
-        d.rectangle((x-3,y+3,x+3,y+11),fill=CREAM)
-        d.ellipse((x-6,y-6,x+6,y+6),fill=gold,outline=INK,width=1)
-        d.ellipse((x-4,y-4,x+4,y+4),fill=col)
-        if col==red: star(d,x,y,3,CREAM)
-    # Open belly reveals gears and a coiled mainspring.
-    d.ellipse((54,81,90,105),fill=wood,outline=INK,width=2)
-    d.ellipse((58,84,86,102),fill=INK)
-    for x,y,r in ((65,91,6),(71,99,4)):
-        star(d,x,y,r,gold,8)
-        d.ellipse((x-2,y-2,x+2,y+2),fill=INK)
-    for r in (3,6,9):
-        d.arc((79-r,93-r,79+r,93+r),15,335,fill="#ac9072",width=1)
-
-
-def star(d,x,y,r,color,tips=5):
-    points=[]
-    for i in range(tips*2):
-        a=-math.pi/2+i*math.pi/tips
-        reach=r if i%2==0 else r*.48
-        points.append((round(x+math.cos(a)*reach),round(y+math.sin(a)*reach)))
-    d.polygon(points,fill=color)
-
-
-def lint_regent(d):
-    lint, dark, light, pink, gold = "#8a8494", "#6a6478", "#a99db3", "#f493b0", "#cfad73"
-    # The entire kingdom is a shallow dryer filter, with mesh and pull handle.
-    poly(d,[(13,109),(111,109),(124,119),(120,126),(8,126),(4,119)],CREAM)
-    poly(d,[(17,110),(108,110),(116,119),(11,119)],dark,1)
-    for x in range(12,114,6):
-        d.line((x,111,x+8,118),fill=CREAM)
-        d.line((x,118,x+8,111),fill=CREAM)
-    d.rectangle((48,120,78,125),fill=light,outline=INK)
-    d.rectangle((54,120,72,122),fill=INK)
-    poly(d,[(32,53),(53,43),(77,48),(93,63),(98,89),(110,108),(98,114),
-            (22,114),(12,108),(22,83)],dark)
-    # Structured overlapping lint curls, including the ermine-like robe edges.
-    for row in range(5):
-        for col in range(4):
-            x=35+col*16+(row%2)*3
-            y=63+row*10
-            tuft(d,x,y,10,lint,light)
-    poly(d,[(28,57),(40,51),(44,61),(37,80),(28,91),(23,108),(12,111),
-            (19,93),(19,77)],"#c9b1ca",1)
-    poly(d,[(88,55),(98,62),(97,77),(107,97),(113,110),(99,111),
-            (88,95),(83,71)],"#c9b1ca",1)
-    for x,y in ((29,62),(28,76),(23,94),(20,104),(95,68),(99,87),(105,102)):
-        d.ellipse((x-2,y-2,x+2,y+2),fill=INK)
-    # Button-topped sceptre, and the lazy palm waiting for its button tax.
-    stroke(d,[(24,102),(14,34)],gold,3)
-    tuft(d,13,31,12,lint,light)
-    button(d,13,31,7)
-    tuft(d,23,72,9,lint,light)
-    d.line((18,69,26,67),fill=dark,width=2)
-    stroke(d,[(92,65),(104,61),(112,54)],lint,7)
-    poly(d,[(105,62),(103,53),(106,51),(109,56),(113,54),(119,49),(123,49),
-            (122,53),(116,59),(109,63)],lint,1)
-    # Long monobrow and beard are all lint rather than a metal king's face.
-    tuft(d,64,43,23,lint,light)
-    poly(d,[(47,42),(59,44),(57,49),(49,48)],INK,1)
-    poly(d,[(65,44),(77,40),(75,47),(67,49)],INK,1)
-    d.ellipse((48,43,58,49),fill=CREAM)
-    d.ellipse((66,42,76,49),fill=CREAM)
-    d.pupils.rectangle((52,45,54,47),fill=INK)
-    d.pupils.rectangle((70,44,72,47),fill=INK)
-    for pts in ([(40,41),(48,36),(57,38),(62,42),(56,43),(47,40),(42,44)],
-                [(64,41),(71,36),(81,35),(83,39),(72,40),(67,44)],
-                [(56,53),(47,57),(40,53),(42,60),(53,61),(61,55)],
-                [(61,52),(75,55),(83,50),(81,58),(69,61),(65,57)],
-                [(57,56),(72,59),(76,65),(70,76),(64,82),(66,70),(59,73),(53,68)]):
-        poly(d,pts,light,1)
-    # Bent lint crown, white shirt-button jewel and a stray pink thread.
-    poly(d,[(41,33),(36,24),(39,20),(48,24),(54,13),(47,11),(41,15),(32,13),
-            (27,19),(26,12),(33,7),(44,5),(53,8),(62,7),(68,13),(74,10),(80,16),
-            (78,31),(69,34)],dark)
-    d.line([(38,23),(44,26),(51,17),(63,22),(73,15),(75,29),(42,33)],fill=gold,width=3)
-    button(d,63,23,6)
-    d.line([(49,7),(45,13),(45,19)],fill=pink,width=2)
-    # Wax-pink sash, a belt pocket full of button coins and floating tax payments.
-    poly(d,[(41,67),(46,64),(91,83),(87,88),(60,78)],pink,1)
-    button(d,46,70,5)
-    poly(d,[(43,73),(48,77),(43,87),(40,83),(36,86)],pink,1)
-    d.line((44,91,79,91),fill=dark,width=4)
-    for x,y in ((78,88),(86,86),(92,90)):
-        button(d,x,y,4,"#e4c88f")
-    poly(d,[(74,89),(97,90),(94,103),(78,104)],light,1)
-    d.line((76,92,85,95,95,92),fill=dark,width=2)
-    button(d,87,98,3,"#e4c88f")
-    for x,y in ((100,23),(112,14),(119,33)):
-        button(d,x,y,6,pink)
-    for pts,col in (([(35,91),(30,99),(33,103)],pink), ([(58,93),(61,99),(56,104)],"#6ab0b8"),
-                    ([(83,109),(88,106),(91,111)],pink), ([(37,49),(33,45),(35,39)],"#6ab0b8")):
-        d.line(pts,fill=col,width=2)
-    for x in (43,82):
-        d.ellipse((x-11,107,x+10,116),fill=lint,outline=INK,width=1)
-        d.line((x,110,x-2,115),fill=dark)
-
-
-def layers(name):
-    image = Image.new("RGBA", (SIZE, SIZE))
-    paint = (dust_bunny, bed_monster, sock_ninja, yarn_hydra, wind_up_general, lint_regent)[PARTS.index(name)]
-    surface = MaterialDraw(image)
-    paint(surface)
-    return image, surface.eyes
-
-
-def portrait(name):
-    body, eyes = layers(name)
-    return Image.alpha_composite(body, eyes)
+def layers(name, pose=0):
+    canvas = Canvas()
+    PAINTERS[name](canvas, pose)
+    return canvas.body, canvas.eyes
 
 
 def part(name):
-    return portrait(name).resize((64,64),Image.Resampling.NEAREST)
+    return Image.alpha_composite(*layers(name))
 
 
 def generate(directory):
-    rows = (len(PARTS)+COLUMNS-1)//COLUMNS
-    sheet = Image.new("RGBA", (COLUMNS*SIZE, rows*SIZE*3))
-    for index,name in enumerate(PARTS):
-        cell,eyes=layers(name)
-        x,y=index%COLUMNS*SIZE,index//COLUMNS*SIZE
-        sheet.paste(cell,(x,y))
-        flash=Image.new("RGBA",cell.size,"white")
-        flash.putalpha(cell.getchannel("A"))
-        sheet.paste(flash,(x,y+rows*SIZE))
-        sheet.paste(eyes,(x,y+rows*SIZE*2))
+    # Each pose block has two character rows, then their matching pupil masks.
+    sheet = Image.new("RGBA", (3*SIZE, 4*4*SIZE))
+    for pose in range(4):
+        for i,name in enumerate(PARTS):
+            body, eyes = layers(name, pose)
+            x, y = i%3*SIZE, (4*pose+i//3)*SIZE
+            sheet.paste(body,(x,y))
+            sheet.paste(eyes,(x,y+2*SIZE))
     sheet.save(directory / "boss_under_bed.png")

@@ -38,15 +38,14 @@ bent tail follow the kin's art approach without a post-process texture. Marked r
 1.5x scale and green landmarks; nine fade palettes support the ending, and each kind has its own
 white damage-flash row. Collision, speed and squishing rules are unchanged.
 
-The six Under-the-Bed bosses use `boss_under_bed.png`: 128x128 cells, three columns,
-two character rows followed by legacy white hit-flash rows and two pupil-layer rows.
-The pupils (or button holes) follow the hero, including when the body is mirrored or recoiling;
-boss cards and book portraits use a centred gaze. Gameplay keeps these six
-bosses in their normal colours when hit so sustained fire never hides the designs. `tools/bed_boss_art.py`
-redraws the designs in `output/imagegen/under-the-bed-jokes-v1` as transparent pixel
-sprites, including their household props. `tools/boss_art.py` generates this sheet
-alongside the shared boss atlas; `BossArt` uses it for gameplay, boss cards and the
-Flufficon. To regenerate just the boss assets, run
+The six Under-the-Bed bosses use the campaign's 64 px boss grid and stepped shading.
+In `boss_under_bed.png` each pose occupies four rows of three cells. The first two
+rows hold bodies and the next two their corresponding pupil masks. Pose zero is the
+resting portrait. The other poses show the wind-up, dash, stamp or individual Hydra
+head plucks. Pupils follow the hero in combat and centre for boss cards and the
+Flufficon. Gameplay keeps the bosses in colour during hits. The shared boss atlas
+also contains their resting portraits and flash variants. Edit `tools/bed_boss_art.py`
+for both sheets. To regenerate just the boss assets, run
 `python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, "tools"); import boss_art; boss_art.generate(Path("src/main/resources/assets/sprites"))'`.
 
 Under-the-Bed attack geometry, turn timing and fairness checks are documented in

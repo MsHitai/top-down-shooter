@@ -27,7 +27,6 @@ public final class BossArt implements Disposable {
     private final Texture sheet = new Texture("assets/sprites/boss_parts.png");
     private final Texture moon = new Texture("assets/sprites/boss_moon.png");
     private final Texture underBed = new Texture("assets/sprites/boss_under_bed.png");
-    private static final int BED_CELL = 128;
     private static final int BED_COLUMNS = 3;
     private static final int BED_ROWS = 2;
     private final ActorInk ink;
@@ -47,19 +46,19 @@ public final class BossArt implements Disposable {
 
     public void draw(SpriteBatch batch, Part part, float x, float y, float width, float height,
                      float angle, boolean flip, boolean flash, Color tint) {
-        drawPart(batch, part, x, y, width, height, angle, flip, flash, tint, 0f, 0f);
+        drawPart(batch, part, x, y, width, height, angle, flip, flash, tint, 0, 0f, 0f);
     }
 
     /** Pupils move in world space so mirroring and recoil never reverse the gaze. */
     public void drawLooking(SpriteBatch batch, Part part, float x, float y, float width, float height,
-                            float angle, boolean flip, Color tint, float gaze) {
-        drawPart(batch, part, x, y, width, height, angle, flip, false, tint,
-                MathUtils.cosDeg(gaze) * width * 1.25f / BED_CELL,
-                MathUtils.sinDeg(gaze) * height * 1.25f / BED_CELL);
+                            float angle, boolean flip, Color tint, float gaze, int pose) {
+        drawPart(batch, part, x, y, width, height, angle, flip, false, tint, pose,
+                MathUtils.cosDeg(gaze) * width * .6f / CELL,
+                MathUtils.sinDeg(gaze) * height * .6f / CELL);
     }
 
     private void drawPart(SpriteBatch batch, Part part, float x, float y, float width, float height,
-                          float angle, boolean flip, boolean flash, Color tint, float lookX, float lookY) {
+                          float angle, boolean flip, boolean flash, Color tint, int pose, float lookX, float lookY) {
         float left = x - width / 2f;
         float bottom = y - height / 2f;
         if (angle == 0f) {
@@ -69,18 +68,17 @@ public final class BossArt implements Disposable {
             ink.bounds(batch, x - extent, y - extent, extent * 2f, extent * 2f);
         }
         batch.setColor(flash ? Color.WHITE : tint);
-        boolean bed = part.ordinal() >= Part.DUST_BUNNY.ordinal()
+        boolean bed = !flash && part.ordinal() >= Part.DUST_BUNNY.ordinal()
                 && part.ordinal() <= Part.LINT_REGENT.ordinal();
         int cell = bed ? part.ordinal() - Part.DUST_BUNNY.ordinal() : part.ordinal();
         int columns = bed ? BED_COLUMNS : COLUMNS;
-        int pixels = bed ? BED_CELL : CELL;
-        int row = cell / columns + (flash ? (bed ? BED_ROWS : ROWS) : 0);
+        int row = cell / columns + (bed ? pose * BED_ROWS * 2 : flash ? ROWS : 0);
         batch.draw(bed ? underBed : sheet, left, bottom, width / 2f, height / 2f, width, height, 1f, 1f, angle,
-                cell % columns * pixels, row * pixels, pixels, pixels, flip, false);
-        if (bed && !flash) {
+                cell % columns * CELL, row * CELL, CELL, CELL, flip, false);
+        if (bed) {
             batch.draw(underBed, left + lookX, bottom + lookY, width / 2f, height / 2f,
-                    width, height, 1f, 1f, angle, cell % columns * pixels,
-                    (cell / columns + BED_ROWS * 2) * pixels, pixels, pixels, flip, false);
+                    width, height, 1f, 1f, angle, cell % columns * CELL,
+                    (row + BED_ROWS) * CELL, CELL, CELL, flip, false);
         }
         batch.setColor(Color.WHITE);
     }

@@ -80,6 +80,10 @@ moves per cycle. The other residents play five. Turns use one to six beats with
 distinct spacing. The wind-up pose announces body shots. Attacks that enter from
 remote locations put lane warnings on the floor. The bot reads the same active
 lane markers the game draws.
+During wind-up the Bunny pins its ears and puffs its cheeks, the Monster stretches its
+hem, and the Ninja bunches its striped heel before extending its toe into the dash.
+The Hydra plucks with the head taking the next beat. The General winds its key and
+stamps its boot on release, and the Regent draws its button necklace taut for the flick.
 The Dust Bunny fights solo. Little Dust Bunnies appear in regular combat rooms.
 The Sock Ninja telegraphs the dash with a wind-up pose and edge chevrons. The dash
 deals half a heart on contact. Sidestepping after the wind-up starts clears it.
