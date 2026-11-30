@@ -65,6 +65,8 @@ a room much harder than an isolated pattern. See [balancing](balancing.md).
 
 ## Hero-specific bosses
 
+All six encounters currently use the Fluffy King’s standard 1.0× fight camera for playtesting.
+
 | Hero | Resident | Pattern identity |
 | --- | --- | --- |
 | Baby | Dust Bunny | Piles inhaled from the room's edges, a seven-lane sneeze chain, evenly spaced lintels that hang a breath then sweep the lane, and tumbling clumps that read your walk |

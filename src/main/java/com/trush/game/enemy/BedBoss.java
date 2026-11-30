@@ -131,11 +131,6 @@ final class BedBoss extends Enemy {
     }
 
     @Override
-    public float viewZoom() {
-        return 1.8f;
-    }
-
-    @Override
     public boolean isEnraged() {
         float threshold = switch (kind) {
             case SOCK_NINJA -> .5f;
