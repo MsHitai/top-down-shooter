@@ -61,7 +61,7 @@ place for a quarter second on contact. With no target, the shot slows to a stop 
 
 Pinwheel's eight petals and Royal Sceptre's six fragments home toward the hittable enemy
 nearest the burst, including the original target. If that enemy dies, remaining fragments
-seek the next closest one. Walls and cover can stop them.
+seek the next closest one. Fragments tighten their turns as they approach a target. Walls and cover can stop them.
 
 ## Growing guns
 

@@ -2705,7 +2705,13 @@ public class GameWorld {
             b.gape = MathUtils.lerp(b.gape, gape, Math.min(1f, delta * 14f));
         }
         if (best != null) {
-            turnBulletToward(b, best, b.homing * delta);
+            float turnRate = b.homing;
+            if (b.homingOrigin != null) {
+                // A fixed turning radius can put a fast fragment into an orbit around a close target.
+                float distance = Math.max(best.radius, b.pos.dst(best.pos));
+                turnRate = Math.max(turnRate, 2f * b.vel.len() * MathUtils.radiansToDegrees / distance);
+            }
+            turnBulletToward(b, best, turnRate * delta);
         }
     }
 
