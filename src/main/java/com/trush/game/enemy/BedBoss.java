@@ -41,6 +41,7 @@ final class BedBoss extends Enemy {
     private static final float CREASE_STEP = .74f;
     private static final float CREASE_SPEED = 2.5f;
     static final float PROJECTILE_SPEED_BOOST = 1.08f;
+    private static final float GENERAL_BULLET_SCALE = .8f;
     private static final float BLUE_SHELL_SPEED = 1.08f;
 
     private final Boss kind;
@@ -189,7 +190,13 @@ final class BedBoss extends Enemy {
             world.sfx().play("swish", .9f);
             return;
         }
+        int firstNewShot = incoming.size;
         strike(world);
+        if (kind == Boss.WIND_UP_GENERAL) {
+            for (int i = firstNewShot; i < incoming.size; i++) {
+                incoming.get(i).radius *= GENERAL_BULLET_SCALE;
+            }
+        }
         recoil = 1f;
         int beats = beatsInAttack(kind, move());
         if (++pulse >= beats) {

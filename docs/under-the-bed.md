@@ -110,6 +110,9 @@ The hero's own roll reach still matters, particularly for Grandad. See
 [balancing](balancing.md#under-the-bed-boss-calibration) for earlier bot measurements
 and the conditions they used.
 
+The Wind-up General fires all five patterns with bullet diameters and hitbox diameters
+scaled to 80% of each pattern’s specified size.
+
 ## Validation limits
 
 The headless fairness tests sample central and wall-adjacent positions, both phases,
