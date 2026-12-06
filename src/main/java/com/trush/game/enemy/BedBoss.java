@@ -42,6 +42,7 @@ final class BedBoss extends Enemy {
     private static final float CREASE_SPEED = 2.5f;
     static final float PROJECTILE_SPEED_BOOST = 1.08f;
     private static final float GENERAL_BULLET_SCALE = .8f;
+    private static final float LARGE_SHOT_RADIUS = .12f;
     private static final float BLUE_SHELL_SPEED = 1.08f;
 
     private final Boss kind;
@@ -81,6 +82,13 @@ final class BedBoss extends Enemy {
     /** Which move of the cycle is under way (0 is the signature). */
     private int move() {
         return cycle % attacksInCycle(kind);
+    }
+
+    static float shotRadius(Boss kind, float patternRadius) {
+        float scale = kind == Boss.WIND_UP_GENERAL ? GENERAL_BULLET_SCALE : 1f;
+        if ((kind == Boss.WIND_UP_GENERAL || kind == Boss.BED_MONSTER)
+                && patternRadius >= LARGE_SHOT_RADIUS) scale *= .5f;
+        return patternRadius * scale;
     }
 
     BedBoss(float x, float y, Boss kind) {
@@ -192,10 +200,9 @@ final class BedBoss extends Enemy {
         }
         int firstNewShot = incoming.size;
         strike(world);
-        if (kind == Boss.WIND_UP_GENERAL) {
-            for (int i = firstNewShot; i < incoming.size; i++) {
-                incoming.get(i).radius *= GENERAL_BULLET_SCALE;
-            }
+        for (int i = firstNewShot; i < incoming.size; i++) {
+            Bullet shot = incoming.get(i);
+            shot.radius = shotRadius(kind, shot.radius);
         }
         recoil = 1f;
         int beats = beatsInAttack(kind, move());

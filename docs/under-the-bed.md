@@ -111,7 +111,9 @@ The hero's own roll reach still matters, particularly for Grandad. See
 and the conditions they used.
 
 The Wind-up General fires all five patterns with bullet diameters and hitbox diameters
-scaled to 80% of each pattern’s specified size.
+scaled to 80% of each pattern’s specified size. For the General and the Monster
+Under the Bed, shots with a pattern radius of at least 0.12 units get a further
+50% reduction in both visible and collision diameter.
 
 ## Validation limits
 

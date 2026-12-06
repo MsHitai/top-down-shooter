@@ -35,6 +35,15 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
 class BedBossTest {
+    @Test
+    void onlyLargeGeneralAndMonsterShotsGetTheExtraReduction() {
+        assertEquals(.048f, BedBoss.shotRadius(Boss.WIND_UP_GENERAL, .12f), .00001f);
+        assertEquals(.0656f, BedBoss.shotRadius(Boss.WIND_UP_GENERAL, .082f), .00001f);
+        assertEquals(.08f, BedBoss.shotRadius(Boss.BED_MONSTER, .16f));
+        assertEquals(.085f, BedBoss.shotRadius(Boss.BED_MONSTER, .085f));
+        assertEquals(.19f, BedBoss.shotRadius(Boss.DUST_BUNNY, .19f));
+    }
+
     private final Array<Bullet> shots = new Array<>();
     private final Array<Bullet> pending = new Array<>();
     private Arena previous;
