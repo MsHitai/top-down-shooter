@@ -84,8 +84,10 @@ final class BedBoss extends Enemy {
         return cycle % attacksInCycle(kind);
     }
 
-    static float shotSpeedScale(Boss kind, boolean hard) {
-        return !hard && (kind == Boss.WIND_UP_GENERAL || kind == Boss.BED_MONSTER) ? .9f : 1f;
+    static float shotSpeedScale(Boss kind, boolean hard, Color color) {
+        if (hard) return 1f;
+        if (kind == Boss.WIND_UP_GENERAL) return TIN.equals(color) ? .9f * .9f : .9f;
+        return kind == Boss.BED_MONSTER ? .9f : 1f;
     }
 
     static float shotRadius(Boss kind, float patternRadius) {
@@ -187,7 +189,7 @@ final class BedBoss extends Enemy {
                 if (timer > -tailHold() / pace) {
                     for (Bullet shot : incoming) {
                         boolean marchingRank = kind == Boss.WIND_UP_GENERAL && shot.shape == Bullet.Shape.SQUARE;
-                        float fastShot = 3.2f * world.getDifficulty() * shotSpeedScale(kind, world.isHard());
+                        float fastShot = 3.2f * world.getDifficulty() * shotSpeedScale(kind, world.isHard(), shot.color);
                         if (shot.alive && (marchingRank || shot.vel.len() > fastShot)) return;
                     }
                 }
@@ -205,10 +207,10 @@ final class BedBoss extends Enemy {
         }
         int firstNewShot = incoming.size;
         strike(world);
-        float speed = shotSpeedScale(kind, world.isHard());
         for (int i = firstNewShot; i < incoming.size; i++) {
             Bullet shot = incoming.get(i);
             shot.radius = shotRadius(kind, shot.radius);
+            float speed = shotSpeedScale(kind, world.isHard(), shot.color);
             shot.vel.scl(speed);
             shot.accel *= speed;
             shot.minSpeed *= speed;

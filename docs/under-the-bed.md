@@ -114,7 +114,8 @@ The Wind-up General fires all five patterns with bullet diameters and hitbox dia
 scaled to 80% of each pattern’s specified size. For the General and the Monster
 Under the Bed, shots with a pattern radius of at least 0.12 units get a further
 50% reduction in both visible and collision diameter. On Normal, all shots from
-these two bosses also travel 10% slower, including accelerating shots. The
+these two bosses also travel 10% slower, including accelerating shots. The General’s
+yellow shots get a further 10% slowdown (81% of their original speed). The
 threshold for waiting on fast shots falls by the same proportion so the next
 attack cannot start early just because a volley slowed down.
 

@@ -38,9 +38,11 @@ class BedBossTest {
     @Test
     void onlyNormalGeneralAndMonsterShotsSlowDown() {
         for (Boss kind : Boss.values()) {
-            assertEquals(1f, BedBoss.shotSpeedScale(kind, true));
+            assertEquals(1f, BedBoss.shotSpeedScale(kind, true, Color.valueOf("f6ba48")));
             float normal = kind == Boss.WIND_UP_GENERAL || kind == Boss.BED_MONSTER ? .9f : 1f;
-            assertEquals(normal, BedBoss.shotSpeedScale(kind, false));
+            assertEquals(normal, BedBoss.shotSpeedScale(kind, false, Color.valueOf("8fd0ff")));
+            assertEquals(kind == Boss.WIND_UP_GENERAL ? .81f : normal,
+                    BedBoss.shotSpeedScale(kind, false, Color.valueOf("f6ba48")), .00001f);
         }
     }
 
@@ -157,19 +159,19 @@ class BedBossTest {
                 Bullet soldier = shots.get(rank * 4 + file);
                 assertEquals(6f + (file - 1.5f) * .24f, soldier.pos.x, .01f);
                 assertEquals(5f + rank * .32f, soldier.pos.y, .01f);
-                soldier.update(.12f / .9f);
+                soldier.update(.12f / .81f);
             }
         }
         assertTrue(shots.get(11).pos.x - shots.get(8).pos.x > .78f, "the rear rank waited before widening");
         assertTrue(shots.get(8).pos.y - shots.first().pos.y < .62f, "the rear rank waited before catching up");
         float openingSpeed = -shots.first().vel.y;
-        for (Bullet soldier : shots) soldier.update(.18f / .9f);
+        for (Bullet soldier : shots) soldier.update(.18f / .81f);
         assertTrue(shots.get(11).pos.x - shots.get(8).pos.x > 1f);
         assertTrue(shots.get(8).pos.y - shots.first().pos.y < .5f);
         assertTrue(-shots.first().vel.y > openingSpeed);
         assertTrue(-shots.get(8).vel.y > -shots.first().vel.y);
 
-        for (Bullet soldier : shots) soldier.update(.17f / .9f);
+        for (Bullet soldier : shots) soldier.update(.17f / .81f);
         assertTrue(shots.first().pos.y > 4f, "the fold finished too far into the arena");
         for (Bullet soldier : shots) assertEquals(shots.first().pos.y, soldier.pos.y, .01f);
         float[] slots = new float[shots.size];
@@ -179,9 +181,9 @@ class BedBossTest {
             assertEquals(6f + (i - 5.5f) * .18f, slots[i], .01f);
         }
         for (Bullet soldier : shots) {
-            soldier.update((2.4f / (1.9f * 1.05f * 1.08f) - .495f) / .9f);
-            assertTrue(-soldier.vel.y > 3.5f * .9f, "the joined ranks failed to accelerate");
-            soldier.update(.025f / .9f);
+            soldier.update((2.4f / (1.9f * 1.05f * 1.08f) - .495f) / .81f);
+            assertTrue(-soldier.vel.y > 3.5f * .81f, "the joined ranks failed to accelerate");
+            soldier.update(.025f / .81f);
         }
 
         boolean crossedHitbox = false;
@@ -190,7 +192,7 @@ class BedBossTest {
         for (int frame = 0; frame < 120; frame++) {
             for (Bullet soldier : shots) {
                 if (!soldier.alive) continue;
-                soldier.update(1f / 60f / .9f);
+                soldier.update(1f / 60f / .81f);
                 crossedHitbox |= soldier.pos.dst(6f, 2.5f) < Player.HITBOX_RADIUS + soldier.radius * soldier.hitScale;
                 assertTrue(-soldier.vel.y > 1.9f);
                 assertEquals(0f, soldier.vel.x, .01f);
