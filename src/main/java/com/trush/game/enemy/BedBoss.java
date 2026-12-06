@@ -271,7 +271,7 @@ final class BedBoss extends Enemy {
             case SOCK_NINJA -> move == 3 ? 4 : move == 4 ? 6 : 3;
             case YARN_HYDRA -> move == 1 ? 6 : move == 4 ? 5 : move == 2 ? 3 : 4;
             case WIND_UP_GENERAL -> move == 3 ? 2 : 4;
-            case LINT_REGENT -> move == 1 ? 2 : move == 2 ? 4 : 5;
+            case LINT_REGENT -> move <= 2 ? 2 : 5;
             default -> throw new IllegalArgumentException(kind.name());
         };
     }

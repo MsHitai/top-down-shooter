@@ -36,6 +36,31 @@ import static org.mockito.Mockito.withSettings;
 
 class BedBossTest {
     @Test
+    void regentStarsLeaveRoomOnBothSidesForBothVolleys() {
+        BedBoss regent = new BedBoss(6f, 5f, Boss.LINT_REGENT);
+        BedPattern pattern = new BedPattern(Color.WHITE, Color.WHITE);
+        for (int move : new int[]{1, 2}) {
+            assertEquals(2, BedBoss.beatsInAttack(Boss.LINT_REGENT, move));
+            for (int beat = 0; beat < 2; beat++) {
+                shots.clear();
+                pattern.fire(world, regent, Boss.LINT_REGENT, move, beat, 180f);
+                assertEquals(7, shots.size);
+                Bullet star = move == 1 ? shots.peek() : shots.first();
+                assertEquals(Bullet.Shape.STAR, star.shape);
+                int left = 0;
+                for (Bullet shot : shots) {
+                    if (shot == star) continue;
+                    float angle = shot.vel.angleDeg() - star.vel.angleDeg();
+                    if (angle < 0f) left++;
+                    assertTrue(Math.abs(angle) >= (move == 1 ? 9.99f : 21.99f));
+                    assertTrue(Math.abs(shot.curve) <= 12f);
+                }
+                assertEquals(3, left);
+            }
+        }
+    }
+
+    @Test
     void onlyRegentStarWindUpsGainExtraTimeBeforeDifficultyScaling() {
         for (int move : new int[]{1, 2}) {
             assertEquals(.83f, BedBoss.bodyWindUp(Boss.LINT_REGENT, move, false), .0001f);

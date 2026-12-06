@@ -323,26 +323,16 @@ final class BedPattern {
 
     private void royalty(GameWorld w, BedBoss b, int move, int beat) {
         if (move == 1) {
-            // The collectors' patrol: a tax collector rides the bedroom's walls while
-            // the border lights up with button tolls, still where they fall and
-            // short-lived - the middle of the room stays open.
-            Arena arena = Arena.now;
-            boolean east = beat == 0;
-            float x0 = east ? arena.right - .3f : arena.left + .3f;
-            float x1 = east ? arena.left + .3f : arena.right - .3f;
-            Vector2 nearCorner = new Vector2(x1, arena.bottom + .3f);
-            Vector2 farCorner = new Vector2(x0, arena.bottom + .3f);
-            Bullet collector = launch(w, b, 0f, 3.1f, STAR);
-            collector.color.set(accent);
-            collector.followCourse(new Vector2[]{new Vector2(b.pos.x, b.pos.y),
-                    nearCorner, farCorner, new Vector2(x0, arena.top - .3f)});
-            for (int toll = 0; toll < 4; toll++) {
-                float t = (toll + 1) / 5f;
-                float bx = MathUtils.lerp(nearCorner.x, farCorner.x, t);
-                float by = MathUtils.lerp(nearCorner.y, farCorner.y, t);
-                Bullet button = launchAt(w, b, bx, by, 90f, 0f, BALL);
-                button.life = 2.8f;
+            // Leave a walking lane on each side of the central star.
+            int side = beat % 2 == 0 ? -1 : 1;
+            float bearing = formationAim + side * 22f;
+            for (int slot = -4; slot <= 4; slot++) {
+                if (Math.abs(slot) <= 1) continue;
+                Bullet button = launch(w, b, bearing + slot * 5f, 4.1f, BALL);
+                offset(button, bearing, slot * .32f, -Math.abs(slot) * .12f);
             }
+            Bullet collector = launch(w, b, bearing, 4.2f, STAR);
+            heavy(collector, .14f);
         } else if (move == 3) {
             // The sceptre sweep: a wide, slow arc of jewels rolling across the floor.
             for (int jewel = -6; jewel <= 6; jewel++) {
@@ -351,14 +341,17 @@ final class BedPattern {
                 arc.curve = beat * 6f;
             }
         } else {
-            // The necklace flicks out in alternating arcs, led by one heavy seal bead,
-            // and reacquires nothing - walking away from the wind-up defeats it.
-            float heading = formationAim + (beat % 2 == 0 ? -38f : 38f);
-            Bullet seal = launch(w, b, formationAim + 11f + (beat - 1) * 22f, 3.4f, STAR);
-            heavy(seal, .13f);
-            for (int link = -3; link <= 3; link++) {
-                Bullet bead = launch(w, b, heading + link * 20f, 2.8f, BALL);
-                bead.curve = beat % 2 == 0 ? 14f : -14f;
+            // The taut necklace snaps to alternating sides. A seal marks the tip;
+            // two strings of links curl behind it, enclosing an eye-shaped gap.
+            int side = beat % 2 == 0 ? -1 : 1;
+            float bearing = formationAim + side * 28f;
+            Bullet seal = launch(w, b, bearing, 4.1f, STAR);
+            heavy(seal, .14f);
+            for (int string = -1; string <= 1; string += 2) {
+                for (int link = 2; link <= 4; link++) {
+                    Bullet bead = launch(w, b, bearing + string * link * 11f, 3.9f - link * .18f, BALL);
+                    bead.curve = -string * 12f;
+                }
             }
         }
     }

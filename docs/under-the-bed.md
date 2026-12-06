@@ -74,7 +74,7 @@ All six encounters currently use the Fluffy King’s standard 1.0× fight camera
 | Sister | Sock Ninja | A marked dash across the sheets, an evenly spaced shuriken pinwheel, closing scissors, and a full clothesline curtain |
 | Granny | Yarn Hydra | Heads that pluck in turns, knitting Vs, expanding rings of evenly spaced beads, a braid with even initial spacing, and the traded knot that reads your walk |
 | Grandad | Wind-up General | Ricochet banks, four blocks of marching ranks that fan out into charging lines, evenly spaced clock-face rings, spring shells and the tolling bell |
-| King | Lint Regent | Evenly spaced button rows crossing on alternating axes, the collectors' patrol along the walls, the flicking necklace, and a slow sceptre sweep |
+| King | Lint Regent | Evenly spaced button rows crossing on alternating axes, paired diagonal button rows, two curling strings behind the necklace star, and a slow sceptre sweep |
 
 `Boss.underBed(hero)` selects the identity. `BedBoss` owns timing and signatures;
 `BedPattern` builds the follow-up patterns. The Lint Regent plays four distinct
@@ -112,8 +112,10 @@ and the conditions they used.
 
 The Lint Regent raises a star and commits its aim at the start of both star
 attacks. Their first volley gets 0.35 extra seconds of base wind-up (0.83 seconds,
-or 0.74 when enraged). Hard applies its usual 1.2× boss pace. Later volleys
-retain their spacing.
+or 0.74 when enraged). Hard applies its usual 1.2× boss pace. Each star attack
+fires just one left–right pair on both difficulties. Three buttons or beads
+flank each side of the star, leaving the nearest slot empty. Necklace beads
+curl inward at 12 degrees per second.
 
 On Normal and Hard, the Wind-up General fires two rows of blue spring shells per attack,
 even when enraged. The separate bank salvo is unchanged.
