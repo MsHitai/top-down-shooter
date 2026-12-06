@@ -156,6 +156,7 @@ public class Bullet {
     private float bananaSweepRotation;
     private boolean bananaSweepReady;
     private final float phase = MathUtils.random(MathUtils.PI2);
+    private float wobblePhase = phase;
     public float maxSpeed = 12f;
     public float knockback = 0.6f;
     public boolean piercing;
@@ -180,6 +181,17 @@ public class Bullet {
         this.damage = damage;
         this.color.set(color);
         this.life = 6f;
+    }
+
+    /** Volley mates start the same left-right turn together, with no tracking after launch. */
+    public void synchronizedWobble(float strength) {
+        wobble = strength;
+        wobblePhase = MathUtils.PI / 2f;
+    }
+
+    /** Degrees per second, also used to locate a curving projectile’s screen entry. */
+    public float turnRateAfter(float seconds) {
+        return wobble == 0f ? curve : curve + MathUtils.sin((age + seconds) * 9f + wobblePhase) * wobble;
     }
 
     public void onBounce() {
@@ -384,12 +396,7 @@ public class Bullet {
         }
         if (shape == Shape.BANANA) bananaSweepStart = lastHeading + age * BANANA_SPIN;
         age += delta;
-        if (wobble != 0) {
-            vel.rotateDeg(MathUtils.sin(age * 9f + phase) * wobble * delta);
-        }
-        if (curve != 0) {
-            vel.rotateDeg(curve * delta);
-        }
+        if (wobble != 0f || curve != 0f) vel.rotateDeg(turnRateAfter(0f) * delta);
         if (accel != 0 && pinwheelTarget == null) {
             float speed = MathUtils.clamp(vel.len() + accel * delta, minSpeed, maxSpeed);
             vel.setLength(speed);

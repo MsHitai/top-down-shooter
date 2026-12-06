@@ -19,7 +19,7 @@ final class BedPattern {
     /** Non-committed turns swing after the hero like the Traffic Light's green streams -
      * slow enough to outrun by circling, too fast to stand still in. */
     private static final float SWING_PER_BEAT = 18f;
-    private static final float[] GENERAL_RANK_HEADINGS = {270f, 180f, 0f, 90f};
+    private static final float[] GENERAL_RANK_OFFSETS = {0f, -48f, 48f, 180f};
 
     private final Color color;
     private final Color accent;
@@ -35,7 +35,8 @@ final class BedPattern {
 
     void fire(GameWorld world, BedBoss boss, Boss kind, int move, int beat, float aim) {
         boolean committedWall = move == 2 && (kind == Boss.DUST_BUNNY || kind == Boss.BED_MONSTER);
-        boolean committedFinisher = move == (kind == Boss.LINT_REGENT ? 2 : 3);
+        boolean committedFinisher = move == (kind == Boss.LINT_REGENT ? 2 : 3)
+                || kind == Boss.WIND_UP_GENERAL && move == 4;
         if (beat == 0) formationAim = aim;
         else if (kind != Boss.SOCK_NINJA && !committedFinisher && !committedWall) {
             // The ninja's sweeps and everyone's finishers stay on the baited line; the
@@ -48,7 +49,7 @@ final class BedPattern {
             case BED_MONSTER -> sheet(world, boss, move, beat, aim);
             case SOCK_NINJA -> blades(world, boss, move, beat, aim);
             case YARN_HYDRA -> yarn(world, boss, move, beat, aim);
-            case WIND_UP_GENERAL -> clockwork(world, boss, move, beat, aim);
+            case WIND_UP_GENERAL -> clockwork(world, boss, move, beat);
             case LINT_REGENT -> royalty(world, boss, move, beat);
             default -> throw new IllegalArgumentException(kind.name());
         }
@@ -99,28 +100,34 @@ final class BedPattern {
 
     private void sheet(GameWorld w, BedBoss b, int move, int beat, float aim) {
         if (move == 1) {
-            // Two broad pleats travel side by side, with even spacing at the seam.
+            // Pleats flare out, then fold back. One inside fold lifts on the return beat.
+            float turn = beat % 2 == 0 ? 13f : -5f;
             for (int side = -1; side <= 1; side += 2) {
-                for (int fold = 0; fold < 3; fold++) {
-                    Bullet panel = launch(w, b, formationAim, 2.9f, SQUARE);
-                    offset(panel, formationAim, side * (.3f + fold * .6f), -fold * .15f);
+                for (int fold = 0; fold < 4; fold++) {
+                    if (beat % 2 != 0 && fold == 0 && side < 0) continue;
+                    Bullet panel = launch(w, b, formationAim + turn * side, 3.5f, SQUARE);
+                    offset(panel, formationAim, side * (.36f + fold * .38f), -fold * .10f);
                 }
             }
         } else if (move == 2) {
             // A line of folds rides the baited lane, with trailing corners curling inward.
             for (int post = -2; post <= 2; post++) {
-                Bullet fold = launch(w, b, formationAim, 2.3f, SQUARE);
+                Bullet fold = launch(w, b, formationAim, 2.8f, SQUARE);
                 offset(fold, formationAim, post * .6f, 1f);
             }
             for (int side = -1; side <= 1; side += 2) {
-                Bullet corner = launch(w, b, formationAim, 2.3f, SQUARE);
+                Bullet corner = launch(w, b, formationAim, 2.8f, SQUARE);
                 offset(corner, formationAim, side * 1.2f, .45f);
                 corner.curve = -side * 10f; // the sheet wraps as it travels
             }
         } else if (move == 4) {
-            // The mattress quake turns a ring of folds with every beat.
-            for (int i = 0; i < 16; i++) {
-                launch(w, b, 360f * i / 16 + beat * 15f, 2.3f, SQUARE);
+            // Opposite quarters of the mattress spring up together. The fast
+            // and slow quarters trade places with each expanding ring.
+            for (int fold = 0; fold < 20; fold++) {
+                float heading = formationAim + fold * 18f + beat * 9f;
+                boolean crest = (fold / 5 + beat) % 2 == 0;
+                Bullet wave = launch(w, b, heading, crest ? 3.9f : 2.7f, SQUARE);
+                wave.radius = crest ? .13f : .085f;
             }
         } else {
             // Pillow fort: pillows are lobbed to spots around the bait, land and lie
@@ -206,16 +213,19 @@ final class BedPattern {
         // Heads step by one bead spacing, so every fan keeps a bead on the baited line.
         float facing = formationAim + head * 28f;
         if (move == 1) {
-            // The knit: each beat one head lays a V - a fast leg and a slow leg - with
-            // the marker bead between. The Vs march across the sheets; the diamond gaps
-            // between legs are the streets.
-            for (int leg = -1; leg <= 1; leg += 2) {
-                Bullet strand = launch(w, b, facing + leg * 13f, leg < 0 ? 3.1f : 2.3f, BALL);
-                yarnHead(strand, head);
+            // The active head casts an open stitch. The two legs curl back towards
+            // one another while the contrasting shuttle runs straight between them.
+            for (int side = -1; side <= 1; side += 2) {
+                for (int bead = 0; bead < 3; bead++) {
+                    Bullet strand = launch(w, b, facing + side * (18f + bead * 13f),
+                            3.6f - bead * .4f, BALL);
+                    yarnHead(strand, head);
+                    strand.curve = -side * 23f;
+                }
             }
-            Bullet marker = launch(w, b, facing, 2.7f, BALL);
-            yarnHead(marker, head);
-            marker.color.set(accent);
+            Bullet shuttle = launch(w, b, facing, 3.9f, POMPOM);
+            yarnHead(shuttle, head);
+            heavy(shuttle, .13f);
         } else if (move == 2) {
             // Full loops of evenly spaced beads rotate as they expand across the floor.
             float start = aim + 150f + beat * 55f;
@@ -247,30 +257,48 @@ final class BedPattern {
         }
     }
 
-    private void clockwork(GameWorld w, BedBoss b, int move, int beat, float aim) {
+    private void clockwork(GameWorld w, BedBoss b, int move, int beat) {
         if (move == 1) {
-            marchRanks(w, b, GENERAL_RANK_HEADINGS[beat]);
+            marchRanks(w, b, rankHeading(formationAim, beat));
         } else if (move == 2) {
-            // All four rings keep the same evenly spaced spokes.
+            // Advance by half a tooth each beat, so the previous gap becomes a spoke.
             for (int tick = 0; tick < 14; tick++) {
-                launch(w, b, formationAim + tick * (360f / 14f), 3.3f, STAR);
+                Bullet tickShot = launch(w, b, formationAim + (tick + beat * .5f) * (360f / 14f), 4.4f, STAR);
+                tickShot.radius = .12f;
+                tickShot.synchronizedWobble(beat % 2 == 0 ? 150f : -150f);
             }
         } else if (move == 4) {
-            // The bell tolls: a slow star ring rolls out, the missing chime circling round.
-            for (int i = 0; i < 18; i++) {
-                if (i == beat * 3 || i == beat * 3 + 1 || i == (beat * 3 + 2) % 18) continue;
-                launch(w, b, 360f * i / 18, 2.4f, STAR);
+            // The stars sway to a common drumbeat. A missing file leaves a
+            // broad passage that turns with them all the way across the bed.
+            if (beat % 2 == 0) formationAim = b.leadAngle(w, 4f * w.getDifficulty(), .75f);
+            float base = formationAim;
+            int door = beat < 3 ? -1 : 1;
+            for (int file = -5; file <= 5; file++) {
+                if (file == door) continue;
+                Bullet star = launch(w, b, base + file * 12f, 4f, STAR);
+                star.synchronizedWobble(165f);
+                star.radius = .13f;
             }
         } else {
-            // Spring shells fan out slowly, gather speed, and ricochet once.
-            for (int spring = -3; spring <= 3; spring++) {
-                Bullet shell = launch(w, b, aim + spring * 20f, 1.4f + beat * .32f, CARTRIDGE);
-                shell.accel = b.isEnraged() ? 1.65f : 1.1f;
+            // The battery aims once per three-beat phrase. Only the outside files
+            // bank off the walls. The two-file doorway shifts for the second phrase.
+            if (beat % 3 == 0) formationAim = b.leadAngle(w, 4.1f * w.getDifficulty(), .8f);
+            float heading = formationAim;
+            int gate = beat < 3 ? -1 : 0;
+            for (int file = -5; file <= 5; file++) {
+                if (file == gate || file == gate + 1) continue;
+                Bullet shell = launch(w, b, heading + file * 10f, 4.1f, CARTRIDGE);
+                offset(shell, heading, file * .25f, -.10f * Math.abs(file));
+                shell.accel = 1.4f;
                 shell.maxSpeed = 4.6f * w.getDifficulty();
-                shell.bounces = 1;
-                b.heavyShell(shell);
+                shell.bounces = Math.abs(file) >= 2 ? 1 : 0;
+                b.heavyShell(shell, .15f);
             }
         }
+    }
+
+    static float rankHeading(float opening, int beat) {
+        return opening + GENERAL_RANK_OFFSETS[beat];
     }
 
     private void marchRanks(GameWorld world, BedBoss boss, float heading) {
@@ -334,9 +362,9 @@ final class BedPattern {
             Bullet collector = launch(w, b, bearing, 4.2f, STAR);
             heavy(collector, .14f);
         } else if (move == 3) {
-            // The sceptre sweep: a wide, slow arc of jewels rolling across the floor.
+            // The sceptre sweeps a broad arc across the opening bearing.
             for (int jewel = -6; jewel <= 6; jewel++) {
-                Bullet arc = launch(w, b, formationAim + beat * 25f + jewel * 11f, 2.0f,
+                Bullet arc = launch(w, b, formationAim + (beat - 2) * 20f + jewel * 11f, 3.6f,
                         jewel % 2 == 0 ? DIAMOND : BALL);
                 arc.curve = beat * 6f;
             }

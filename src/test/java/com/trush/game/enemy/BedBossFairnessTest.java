@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.trush.game.enemy.Enemy.AttackWarning;
 import com.trush.game.objects.Bullet;
+import com.trush.game.player.Hero;
 import com.trush.game.player.Player;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
@@ -98,7 +99,7 @@ class BedBossFairnessTest {
     }
 
     @Test
-    void generalsClockRingsHaveEvenSpacingAndHoldTheirHeading() {
+    void generalsClockAlternatesSpokesAndGapsWithoutFollowingTheHero() {
         Fixture f = new Fixture(Boss.WIND_UP_GENERAL, true, true, new Vector2(6f, 2.3f));
         int volleys = 0, matched = 0;
         float[] first = null;
@@ -121,13 +122,15 @@ class BedBossFairnessTest {
                 first = headings;
             } else {
                 assertEquals(first.length, headings.length, "the clock's bullet count changed between rings");
-                for (int i = 0; i < first.length; i++)
-                    assertEquals(first[i], headings[i], .001f, "the clock's spokes rotated");
+                float pitch = 360f / first.length;
+                float shift = (headings[0] - first[0] + pitch) % pitch;
+                float nearest = Math.min(shift, pitch - shift);
+                assertEquals(matched % 2 == 0 ? pitch / 2f : 0f, nearest, .05f);
                 matched++;
             }
             f.hero.set(matched % 2 == 0 ? 3f : 9f, 4f);
         }
-        assertEquals(3, matched, "the clock's three follow-up rings must each match the first");
+        assertEquals(3, matched, "the clock's three follow-up rings must complete their cadence");
     }
 
     @Test
@@ -284,6 +287,91 @@ class BedBossFairnessTest {
         }
     }
 
+    @Test
+    void grandadCanRollThroughTheGeneralsGoldStarFronts() {
+        Arena previous = Arena.now;
+        Arena.now = new Arena(Arena.BOSS_COLS, Arena.BOSS_ROWS);
+        Player grandad = new Player(null, Hero.GRANDAD, false);
+        try {
+            for (boolean hard : new boolean[]{false, true}) {
+                for (boolean enraged : new boolean[]{false, true}) {
+                    Fixture f = new Fixture(Boss.WIND_UP_GENERAL, hard, enraged, new Vector2(6f, 2.3f));
+                    for (int move = 0; move < BedBoss.attacksInCycle(Boss.WIND_UP_GENERAL); move++) {
+                        for (int beat = 0; beat < BedBoss.beatsInAttack(Boss.WIND_UP_GENERAL, move); beat++) {
+                            f.shots.clear();
+                            for (int tick = 0; f.shots.isEmpty() && tick < 600; tick++) {
+                                f.boss.behave(GameWorld.bossPace(hard) / 120f, f.world);
+                            }
+                            assertTrue(f.shots.notEmpty());
+                            if (move == 0 || move == 2 || move == 4) {
+                                assertTrue(crossesStarFront(f, grandad, hard),
+                                        "move " + move + " beat " + beat + " hard=" + hard + " enraged=" + enraged);
+                            }
+                            for (Bullet shot : f.shots) shot.alive = false;
+                        }
+                    }
+                }
+            }
+        } finally {
+            Arena.now = previous;
+        }
+    }
+
+    private record Flight(float radius, Array<Vector2> path) {}
+
+    private boolean crossesStarFront(Fixture f, Player grandad, boolean hard) {
+        final float dt = 1f / 120f;
+        final int arrival = 72;
+        Array<Flight> flights = new Array<>();
+        Vector2 start = null;
+        for (Bullet shot : f.shots) {
+            float scale = hard ? 1f : .85f;
+            shot.vel.scl(scale);
+            shot.accel *= scale;
+            shot.maxSpeed *= scale;
+            Array<Vector2> path = new Array<>();
+            path.add(shot.pos.cpy());
+            while (shot.alive) {
+                shot.update(dt);
+                reboundOrDie(shot);
+                if (shot.alive) path.add(shot.pos.cpy());
+            }
+            flights.add(new Flight(shot.radius * .8f, path));
+            if (shot.shape != Bullet.Shape.STAR || path.size <= arrival) continue;
+            Vector2 point = path.get(arrival);
+            if (Arena.now.contains(point.x, point.y, .25f)
+                    && (start == null || point.dst2(f.hero) < start.dst2(f.hero))) start = point;
+        }
+        // Standing here takes a direct star hit at 600 ms. Try one short roll
+        // towards the formation; keep checking its exposed landing and all ricochets.
+        if (start == null) return false;
+        Vector2 toward = f.boss.pos.cpy().sub(start).nor();
+        for (int angle = -60; angle <= 60; angle += 20) {
+            Vector2 direction = toward.cpy().rotateDeg(angle);
+            for (int delay = 22; delay < arrival; delay += 3) {
+                if (clearsWithOneRoll(flights, grandad, f.boss, start, direction, delay, dt)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean clearsWithOneRoll(Array<Flight> flights, Player grandad, BedBoss boss, Vector2 start,
+                                      Vector2 direction, int delay, float dt) {
+        Vector2 hero = new Vector2();
+        for (Flight flight : flights) {
+            for (int frame = 1; frame < flight.path.size; frame++) {
+                float elapsed = (frame - delay) * dt;
+                hero.set(start).mulAdd(direction, grandad.rollDistance(null, elapsed));
+                if (!Arena.now.contains(hero.x, hero.y, .18f)
+                        || hero.dst(boss.pos) < boss.radius + Player.HITBOX_RADIUS) return false;
+                if (elapsed >= 0f && elapsed < Player.ROLL_INVULNERABLE_TIME) continue;
+                if (Intersector.distanceSegmentPoint(flight.path.get(frame - 1), flight.path.get(frame), hero)
+                        < Player.HITBOX_RADIUS + flight.radius) return false;
+            }
+        }
+        return true;
+    }
+
     /** Rolls in every direction; one survivor is enough - the player picks her moment. */
     private boolean rollSurvives(Array<Bullet> volley, Vector2 start, float dt) {
         for (int direction = 0; direction < 16; direction++)
@@ -405,7 +493,7 @@ class BedBossFairnessTest {
         return beats;
     }
 
-    private void reboundOrDie(Bullet shot) {
+    static void reboundOrDie(Bullet shot) {
         Arena a = Arena.now;
         float edge = shot.radius * 1.3f * .7f; // styled size used by scenery collision
         boolean x = shot.pos.x < a.left + edge || shot.pos.x > a.right - edge;

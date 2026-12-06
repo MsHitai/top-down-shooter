@@ -196,6 +196,9 @@ final class BedBoss extends Enemy {
             }
             return;
         }
+        // The mobile battery traverses between its planted salvos. Its destination
+        // is the same independent standing spot used during recovery.
+        if (kind == Boss.WIND_UP_GENERAL && move() >= 2 && pulse > 0) reposition(delta, world);
         if (timer > 0) return; // the wind-up plants the feet: residents stand their ground
         if (pulse == 0 && move() != 0 && !regentStar(kind, move())) sweep = angle(pos, castAt);
         if (isCutAttack() && !cutStarted && pulse < (move() == 0 ? 2 : 1)) {
@@ -267,10 +270,10 @@ final class BedBoss extends Enemy {
         if (move == 0) return kind == Boss.BED_MONSTER ? 2 : 3;
         return switch (kind) {
             case DUST_BUNNY -> move == 1 ? 6 : move == 4 ? 5 : move == 2 ? 6 : 4;
-            case BED_MONSTER -> move == 1 ? 2 : move == 4 ? 4 : move == 2 ? 2 : 4;
+            case BED_MONSTER -> move == 1 ? 3 : move == 2 ? 2 : 4;
             case SOCK_NINJA -> move == 3 ? 4 : move == 4 ? 6 : 3;
             case YARN_HYDRA -> move == 1 ? 6 : move == 4 ? 5 : move == 2 ? 3 : 4;
-            case WIND_UP_GENERAL -> move == 3 ? 2 : 4;
+            case WIND_UP_GENERAL -> move == 3 ? 2 : move == 4 ? 6 : 4;
             case LINT_REGENT -> move <= 2 ? 2 : 5;
             default -> throw new IllegalArgumentException(kind.name());
         };
@@ -282,6 +285,7 @@ final class BedBoss extends Enemy {
         float glide = switch (kind) {
             case SOCK_NINJA -> 1.7f;
             case BED_MONSTER -> 1.05f;
+            case WIND_UP_GENERAL -> 3.45f;
             default -> .85f;
         };
         if (wander.isZero() || pos.dst2(wander) < .04f) pickStandingSpot();
@@ -303,6 +307,13 @@ final class BedBoss extends Enemy {
         // fronts stay in the arena instead of clipping the edge for a wall-camping hero.
         float inset = arena.contains(pos.x, pos.y, 1.6f) ? 1.1f : 2.2f;
         float margin = radius + inset;
+        if (kind == Boss.WIND_UP_GENERAL) {
+            // Parade between the two flanks of the upper bed. The route never
+            // depends on the hero and the ranks always have room to deploy.
+            float flank = pos.x >= arena.centerX ? arena.left + margin : arena.right - margin;
+            wander.set(flank, MathUtils.random(arena.centerY, arena.top - margin));
+            return;
+        }
         float lowY = kind == Boss.SOCK_NINJA ? arena.bottom + margin : arena.centerY - 1.2f;
         wander.set(MathUtils.random(arena.left + margin, arena.right - margin),
                 MathUtils.random(lowY, arena.top - margin));
@@ -326,8 +337,8 @@ final class BedBoss extends Enemy {
     /** Give the General's bank shells and charging ranks time to reach the walls. */
     float tailHold() {
         if (kind == Boss.WIND_UP_GENERAL) {
-            if (move() == 1) return 2.05f;
-            if (move() == 2) return 3f;
+            if (move() == 1) return .95f;
+            if (move() == 2) return 1.3f;
         }
         return .55f;
     }
@@ -530,14 +541,23 @@ final class BedBoss extends Enemy {
         for (int shellIndex = -1; shellIndex <= 1; shellIndex++) {
             Bullet shell = shot(world, pos.x, pos.y, heading + shellIndex * 9f,
                     (alternate() ? 5.6f : 4.9f) + pulse * .2f, Bullet.Shape.CARTRIDGE);
-            heavyShell(shell);
+            heavyShell(shell, .082f);
             shell.bounces = alternate() ? 2 : 1;
+        }
+        // The drum answers each bank with a direct salute aimed at the position committed during wind-up.
+        float salute = angle(pos, target);
+        for (int file = -3; file <= 3; file++) {
+            float across = file * .08f;
+            float x = pos.x - MathUtils.sinDeg(salute) * across;
+            float y = pos.y + MathUtils.cosDeg(salute) * across;
+            Bullet star = shot(world, x, y, salute + file * 12f, 4.3f, Bullet.Shape.STAR);
+            star.synchronizedWobble(pulse % 2 == 0 ? 80f : -80f);
         }
     }
 
-    void heavyShell(Bullet shell) {
+    void heavyShell(Bullet shell, float radius) {
         shell.color.set(accent);
-        shell.radius = .082f;
+        shell.radius = radius;
         shell.vel.scl(BLUE_SHELL_SPEED);
         shell.accel *= BLUE_SHELL_SPEED * PROJECTILE_SPEED_BOOST;
         shell.maxSpeed *= BLUE_SHELL_SPEED * PROJECTILE_SPEED_BOOST;
@@ -655,7 +675,7 @@ final class BedBoss extends Enemy {
         return switch (kind) {
             case SOCK_NINJA -> isCutAttack() && !cutStarted ? 1 : 0;
             case YARN_HYDRA -> move() == 2 ? 0 : 1 + pulse % 3;
-            case LINT_REGENT -> move() == 2 ? 1 : 0;
+            case LINT_REGENT -> move() == 1 || move() == 2 ? 1 : 0;
             case DUST_BUNNY -> move() == 0 || move() == 1 || move() == 4 ? 1 : 0;
             default -> 1;
         };
@@ -676,12 +696,16 @@ final class BedBoss extends Enemy {
         // Hydra projectiles always emerge in world left/centre/right order.
         float facing = isCutAttack() && (phase == Phase.CUT || phase == Phase.ATTACK)
                 ? angle(pos, cutEnd) : aimAngle;
+        if (phase == Phase.ATTACK && move() == 1) {
+            if (kind == Boss.WIND_UP_GENERAL) facing = BedPattern.rankHeading(sweep, pulse);
+            if (kind == Boss.LINT_REGENT || kind == Boss.YARN_HYDRA) facing = sweep;
+        }
         boolean raisingStar = phase == Phase.ATTACK && pulse == 0 && regentStar(kind, move());
         if (raisingStar) facing = sweep;
         boolean flip = kind != Boss.YARN_HYDRA && MathUtils.cosDeg(facing) < -.16f;
         float width = (kind == Boss.SOCK_NINJA ? 2.53f : 2.93f) - stretch * .55f;
         d.bosses.drawLooking(b, art, pos.x, pos.y + 0.53f + breath + recoil * 0.085f, width,
-                3.05f + breath + stretch, flip ? -lean : lean, flip, Color.WHITE, aimAngle, artPose());
+                3.05f + breath + stretch, flip ? -lean : lean, flip, Color.WHITE, isCutAttack() ? aimAngle : facing, artPose());
         if (raisingStar) {
             float x = pos.x + (flip ? -.58f : .58f);
             float y = pos.y + .28f + .88f * charge + breath;

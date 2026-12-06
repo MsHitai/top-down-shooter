@@ -71,11 +71,10 @@ and two cleared the floor. These samples used random layouts and attack sequence
 
 ## Under the Bed boss calibration
 
-The earlier target was about six wins in ten for the average bot in each hero's
-boss room; after the owner's November 22 playtest it is superseded - the fights are
-designed for readable fun first (see the distinct-move redesign below) and the owner
-tunes final difficulty by playtest. Bot samples remain the record of how the average
-profile fares. Each hero starts at full health with their starter loadout.
+The December retune targets roughly 30–40% wins for the average bot in each
+hero's boss room on normal difficulty. Walking routes, readable wind-ups and the
+owner's playtest still govern which patterns are suitable. Each hero starts at
+full health with their starter loadout.
 Baby wins only if the Guardian Lamb survives. A lamb rescue counts as a loss even
 if Baby subsequently defeats Dust Bunny. Room depth and attack decisions vary
 between runs. Use normal difficulty and fresh test preferences. To repeat one
@@ -92,6 +91,26 @@ Count `run` events with `result == "victory"` and `lambSaves == 0` as wins.
 Use a new log path for each sample.
 Full-route fights can start with a better gun or fewer hearts. Hard mode also changes
 boss pace and projectile speed.
+
+### December 1, 2026
+
+Fresh normal-difficulty boss-room runs used the average bot, starter equipment,
+random room depth and the usual random bedroom rule. The baseline is the owner's
+200-fight sample per hero. Baby's two fresh batches scored 56/200 and 73/200
+with the Guardian Lamb criterion above. Baby and Sister served as controls.
+
+| Hero | Owner’s baseline | December wins | December win rate |
+| --- | ---: | ---: | ---: |
+| Boy | 106/200 | 60/200 | 30.0% |
+| Baby | 79/200 | 129/400 | 32.3% |
+| Sister | 63/200 | 64/200 | 32.0% |
+| Granny | 130/200 | 74/200 | 37.0% |
+| King | 133/200 | 67/200 | 33.5% |
+
+The six bosses have 700 HP apiece. At 200 fights a win rate near 35% has
+roughly ±7 percentage points of sampling uncertainty. The attack checks in
+[Under the Bed](under-the-bed.md#validation-limits) exercise walking and rolling
+separately from these full-fight results.
 
 ### Distinct-move redesign, November 22 (late)
 

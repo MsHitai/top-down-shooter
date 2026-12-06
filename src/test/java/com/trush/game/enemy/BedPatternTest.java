@@ -10,8 +10,12 @@ import com.trush.game.player.Player;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
 import com.trush.game.world.Stage;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockMakers;
+
+import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -26,48 +30,50 @@ class BedPatternTest {
      * around her real hitbox, so a passing route is a street a human can actually walk. */
     private static final float ESCAPE_MARGIN = .10f;
 
-    @Test
-    void everyBodyPatternLeavesAComfortableWalkingEscapeAfterAReactionDelay() {
+    static Stream<Boss> residents() {
+        return Arrays.stream(Boss.values()).filter(kind -> kind.stage == Stage.UNDER_BED);
+    }
+
+    @ParameterizedTest
+    @MethodSource("residents")
+    void everyBodyPatternLeavesAComfortableWalkingEscapeAfterAReactionDelay(Boss kind) {
         Arena previous = Arena.now;
         try {
             Arena.now = new Arena(Arena.BOSS_COLS, Arena.BOSS_ROWS);
-            for (Boss kind : Boss.values()) {
-                if (kind.stage != Stage.UNDER_BED) continue;
-                for (boolean hard : new boolean[]{false, true}) {
-                    for (boolean enraged : new boolean[]{false, true}) {
-                        for (int move = 1; move <= 3; move++) {
-                            for (Vector2 start : new Vector2[]{new Vector2(6f, 2.3f),
-                                    new Vector2(1f, 1f), new Vector2(11.8f, 6.5f)}) {
-                                boolean escaped = false;
-                                // Holding a direction (or standing) is deliberately simpler than a human
-                                // weaving, rolling or blanking. Wait 180 ms before reacting to the first
-                                // shot - with the inflated hitbox, only real streets survive this.
-                                for (int direction = -1; direction < 32 && !escaped; direction++) {
-                                    for (float walkTime : new float[]{.35f, .7f, 1.2f, 2f, 15f}) {
-                                        if (survives(kind, move, hard, enraged, start, direction, walkTime,
-                                                Player.HITBOX_RADIUS + ESCAPE_MARGIN)) {
+            for (boolean hard : new boolean[]{false, true}) {
+                for (boolean enraged : new boolean[]{false, true}) {
+                    for (int move = 1; move < BedBoss.attacksInCycle(kind); move++) {
+                        for (Vector2 start : new Vector2[]{new Vector2(6f, 2.3f),
+                                new Vector2(1f, 1f), new Vector2(11.8f, 6.5f)}) {
+                            boolean escaped = false;
+                            // Holding a direction (or standing) is deliberately simpler than a human
+                            // weaving, rolling or blanking. Wait 180 ms before reacting to the first
+                            // shot - with the inflated hitbox, only real streets survive this.
+                            for (int direction = -1; direction < 32 && !escaped; direction++) {
+                                for (float walkTime : new float[]{.35f, .7f, 1.2f, 2f, 15f}) {
+                                    if (survives(kind, move, hard, enraged, start, direction, walkTime,
+                                            Player.HITBOX_RADIUS + ESCAPE_MARGIN)) {
+                                        escaped = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            // A follow-up aimed at your movement may require changing direction.
+                            // Keep the same reaction delay, walking speed and clearance.
+                            for (int direction = 0; direction < 32 && !escaped; direction += 2) {
+                                for (float turnAt : new float[]{.4f, .65f, .9f, 1.2f}) {
+                                    for (int turn : new int[]{-12, -8, -4, 4, 8, 12, 16}) {
+                                        if (survives(kind, move, hard, enraged, start, direction, 15f,
+                                                direction + turn, turnAt, Player.HITBOX_RADIUS + ESCAPE_MARGIN)) {
                                             escaped = true;
                                             break;
                                         }
                                     }
+                                    if (escaped) break;
                                 }
-                                // A follow-up aimed at your movement may require changing direction.
-                                // Keep the same reaction delay, walking speed and clearance.
-                                for (int direction = 0; direction < 32 && !escaped; direction += 2) {
-                                    for (float turnAt : new float[]{.4f, .65f, .9f, 1.2f}) {
-                                        for (int turn : new int[]{-12, -8, -4, 4, 8, 12, 16}) {
-                                            if (survives(kind, move, hard, enraged, start, direction, 15f,
-                                                    direction + turn, turnAt, Player.HITBOX_RADIUS + ESCAPE_MARGIN)) {
-                                                escaped = true;
-                                                break;
-                                            }
-                                        }
-                                        if (escaped) break;
-                                    }
-                                }
-                                assertTrue(escaped, kind + " move " + move + " hard=" + hard
-                                        + " enraged=" + enraged + " at " + start);
                             }
+                            assertTrue(escaped, kind + " move " + move + " hard=" + hard
+                                    + " enraged=" + enraged + " at " + start);
                         }
                     }
                 }
@@ -113,7 +119,7 @@ class BedPatternTest {
                 int from = shots.size;
                 when(player.centerX()).thenReturn(hero.x);
                 when(player.hitboxY()).thenReturn(hero.y);
-                float heading = move == 1 ? aim : new Vector2(hero).sub(boss.pos).angleDeg();
+                float heading = (move == 1 || kind == Boss.WIND_UP_GENERAL && move == 2) ? aim : new Vector2(hero).sub(boss.pos).angleDeg();
                 pattern.fire(world, boss, kind, move, beat++, heading);
                 nextBeatAt += BedBoss.bodyBeatInterval(kind, move, beat, enraged) / GameWorld.bossPace(hard);
                 for (int i = from; i < shots.size; i++) {
@@ -137,7 +143,7 @@ class BedPatternTest {
             for (Bullet shot : shots) {
                 if (!shot.alive) continue;
                 shot.update(dt);
-                if (!Arena.now.contains(shot.pos.x, shot.pos.y, 0f)) shot.alive = false;
+                BedBossFairnessTest.reboundOrDie(shot);
                 if (shot.alive && Intersector.distanceSegmentPoint(shot.prev, shot.pos, hero)
                         < hitbox + shot.radius * .8f) return false;
             }

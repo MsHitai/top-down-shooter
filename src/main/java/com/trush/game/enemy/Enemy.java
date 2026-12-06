@@ -655,7 +655,7 @@ public abstract class Enemy {
      */
     protected void incomingArrow(SpriteBatch b, Draw d, Rectangle view, Bullet shot) {
         if (view.contains(shot.pos)) return;
-        if (shot.curve == 0f && shot.accel == 0f) {
+        if (shot.curve == 0f && shot.wobble == 0f && shot.accel == 0f) {
             if (approachingView(shot, view)) drawWarningLane(b, d, view, shot.pos.x, shot.pos.y, shot.vel.angleDeg(), time);
             return;
         }
@@ -664,7 +664,7 @@ public abstract class Enemy {
         float speed = shot.vel.len();
         float dt = 1f / 120f;
         for (float t = 0f; t < Math.min(shot.life, 4f); t += dt) {
-            heading += shot.curve * dt;
+            heading += shot.turnRateAfter(t + dt) * dt;
             speed = MathUtils.clamp(speed + shot.accel * dt, shot.minSpeed, shot.maxSpeed);
             x += MathUtils.cosDeg(heading) * speed * dt;
             y += MathUtils.sinDeg(heading) * speed * dt;

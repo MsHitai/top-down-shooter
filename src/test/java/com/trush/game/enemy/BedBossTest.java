@@ -165,18 +165,39 @@ class BedBossTest {
     }
 
     @Test
-    void theGeneralsSpringShellsRicochetOnceAndDealHalfAHeart() {
-        advance(new BedBoss(6f, 5f, Boss.WIND_UP_GENERAL), 20);
+    void onlyTheOuterSpringShellsRicochetAndAllDealHalfAHeart() {
+        BedBoss general = new BedBoss(6f, 5f, Boss.WIND_UP_GENERAL);
+        BedPattern pattern = new BedPattern(Color.WHITE, Color.WHITE);
+        pattern.fire(world, general, Boss.WIND_UP_GENERAL, 3, 0, 270f);
 
-        int springShells = 0;
-        for (Bullet shot : shots) {
-            if (shot.shape != Bullet.Shape.CARTRIDGE || shot.accel <= 0f) continue;
-            assertEquals(1, shot.bounces);
-            assertEquals(1, shot.playerDamage);
-            assertEquals(5.365f * .9f, shot.maxSpeed, .01f);
-            springShells++;
+        assertEquals(9, shots.size);
+        for (int i = 0; i < shots.size; i++) {
+            Bullet shell = shots.get(i);
+            assertEquals(Bullet.Shape.CARTRIDGE, shell.shape);
+            assertEquals(i < 4 || i >= 5 ? 1 : 0, shell.bounces);
+            assertEquals(1, shell.playerDamage);
+            assertEquals(5.365f, shell.maxSpeed, .01f);
         }
-        assertTrue(springShells > 0, "the General never fired spring shells");
+    }
+
+    @Test
+    void drumrollStarsTurnBothWaysTogetherAndKeepTheirDoorOpen() {
+        BedBoss general = new BedBoss(6f, 5f, Boss.WIND_UP_GENERAL);
+        BedPattern pattern = new BedPattern(Color.WHITE, Color.WHITE);
+        pattern.fire(world, general, Boss.WIND_UP_GENERAL, 4, 0, 180f);
+
+        assertEquals(10, shots.size);
+        float opening = shots.first().vel.angleDeg();
+        for (int frame = 1; frame <= 64; frame++) {
+            for (Bullet star : shots) star.update(1f / 120f);
+            float turn = shots.first().vel.angleDeg() - opening;
+            if (frame == 21) assertTrue(turn > 12f, "the volley never swung left");
+            if (frame == 63) assertTrue(turn < -12f, "the volley never swung right");
+            for (int i = 1; i < shots.size; i++) {
+                float gap = shots.get(i).vel.angleDeg() - shots.get(i - 1).vel.angleDeg();
+                assertEquals(i == 4 ? 24f : 12f, gap, .05f);
+            }
+        }
     }
 
     @Test
@@ -246,7 +267,7 @@ class BedBossTest {
         assertTrue(lastImpact - firstImpact >= 7, "the wall swallowed the whole row together");
         for (Bullet soldier : shots) assertFalse(soldier.alive);
 
-        float[] headings = {180f, 0f, 90f};
+        float[] headings = {222f, 318f, 90f};
         int next = 0;
         for (int frame = 0; frame < 120 && next < headings.length; frame++) {
             shots.clear();
