@@ -110,12 +110,16 @@ The hero's own roll reach still matters, particularly for Grandad. See
 [balancing](balancing.md#under-the-bed-boss-calibration) for earlier bot measurements
 and the conditions they used.
 
+On Normal and Hard, the Wind-up General fires two rows of blue spring shells per attack,
+even when enraged. The separate bank salvo is unchanged.
+
 The Wind-up General fires all five patterns with bullet diameters and hitbox diameters
 scaled to 80% of each pattern’s specified size. For the General and the Monster
 Under the Bed, shots with a pattern radius of at least 0.12 units get a further
-50% reduction in both visible and collision diameter. On Normal, all shots from
+50% reduction in both visible and collision diameter. On both difficulties, all shots from
 these two bosses also travel 10% slower, including accelerating shots. The General’s
-yellow shots get a further 10% slowdown (81% of their original speed). The
+yellow shots get a further 10% slowdown (81% of their original speed). Normal applies its
+usual 0.85 speed multiplier to these reduced speeds and Hard applies 1.0. The
 threshold for waiting on fast shots falls by the same proportion so the next
 attack cannot start early just because a volley slowed down.
 

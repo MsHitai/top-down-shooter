@@ -36,13 +36,17 @@ import static org.mockito.Mockito.withSettings;
 
 class BedBossTest {
     @Test
-    void onlyNormalGeneralAndMonsterShotsSlowDown() {
+    void generalFiresTwoSpringShellRows() {
+        assertEquals(2, BedBoss.beatsInAttack(Boss.WIND_UP_GENERAL, 3));
+    }
+
+    @Test
+    void onlyGeneralAndMonsterShotsHaveReducedBaseSpeed() {
         for (Boss kind : Boss.values()) {
-            assertEquals(1f, BedBoss.shotSpeedScale(kind, true, Color.valueOf("f6ba48")));
-            float normal = kind == Boss.WIND_UP_GENERAL || kind == Boss.BED_MONSTER ? .9f : 1f;
-            assertEquals(normal, BedBoss.shotSpeedScale(kind, false, Color.valueOf("8fd0ff")));
-            assertEquals(kind == Boss.WIND_UP_GENERAL ? .81f : normal,
-                    BedBoss.shotSpeedScale(kind, false, Color.valueOf("f6ba48")), .00001f);
+            float base = kind == Boss.WIND_UP_GENERAL || kind == Boss.BED_MONSTER ? .9f : 1f;
+            assertEquals(base, BedBoss.shotSpeedScale(kind, Color.valueOf("8fd0ff")));
+            assertEquals(kind == Boss.WIND_UP_GENERAL ? .81f : base,
+                    BedBoss.shotSpeedScale(kind, Color.valueOf("f6ba48")), .00001f);
         }
     }
 

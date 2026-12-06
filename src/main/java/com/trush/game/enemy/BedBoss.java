@@ -84,8 +84,7 @@ final class BedBoss extends Enemy {
         return cycle % attacksInCycle(kind);
     }
 
-    static float shotSpeedScale(Boss kind, boolean hard, Color color) {
-        if (hard) return 1f;
+    static float shotSpeedScale(Boss kind, Color color) {
         if (kind == Boss.WIND_UP_GENERAL) return TIN.equals(color) ? .9f * .9f : .9f;
         return kind == Boss.BED_MONSTER ? .9f : 1f;
     }
@@ -189,7 +188,7 @@ final class BedBoss extends Enemy {
                 if (timer > -tailHold() / pace) {
                     for (Bullet shot : incoming) {
                         boolean marchingRank = kind == Boss.WIND_UP_GENERAL && shot.shape == Bullet.Shape.SQUARE;
-                        float fastShot = 3.2f * world.getDifficulty() * shotSpeedScale(kind, world.isHard(), shot.color);
+                        float fastShot = 3.2f * world.getDifficulty() * shotSpeedScale(kind, shot.color);
                         if (shot.alive && (marchingRank || shot.vel.len() > fastShot)) return;
                     }
                 }
@@ -210,7 +209,7 @@ final class BedBoss extends Enemy {
         for (int i = firstNewShot; i < incoming.size; i++) {
             Bullet shot = incoming.get(i);
             shot.radius = shotRadius(kind, shot.radius);
-            float speed = shotSpeedScale(kind, world.isHard(), shot.color);
+            float speed = shotSpeedScale(kind, shot.color);
             shot.vel.scl(speed);
             shot.accel *= speed;
             shot.minSpeed *= speed;
@@ -271,7 +270,7 @@ final class BedBoss extends Enemy {
             case BED_MONSTER -> move == 1 ? 2 : move == 4 ? 4 : move == 2 ? 2 : 4;
             case SOCK_NINJA -> move == 3 ? 4 : move == 4 ? 6 : 3;
             case YARN_HYDRA -> move == 1 ? 6 : move == 4 ? 5 : move == 2 ? 3 : 4;
-            case WIND_UP_GENERAL -> move == 3 ? 3 : 4;
+            case WIND_UP_GENERAL -> move == 3 ? 2 : 4;
             case LINT_REGENT -> move == 1 ? 2 : move == 2 ? 4 : 5;
             default -> throw new IllegalArgumentException(kind.name());
         };
