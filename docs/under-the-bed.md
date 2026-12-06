@@ -110,6 +110,11 @@ The hero's own roll reach still matters, particularly for Grandad. See
 [balancing](balancing.md#under-the-bed-boss-calibration) for earlier bot measurements
 and the conditions they used.
 
+The Lint Regent raises a star and commits its aim at the start of both star
+attacks. Their first volley gets 0.35 extra seconds of base wind-up (0.83 seconds,
+or 0.74 when enraged). Hard applies its usual 1.2× boss pace. Later volleys
+retain their spacing.
+
 On Normal and Hard, the Wind-up General fires two rows of blue spring shells per attack,
 even when enraged. The separate bank salvo is unchanged.
 

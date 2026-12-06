@@ -197,7 +197,7 @@ final class BedBoss extends Enemy {
             return;
         }
         if (timer > 0) return; // the wind-up plants the feet: residents stand their ground
-        if (pulse == 0 && move() != 0) sweep = angle(pos, castAt);
+        if (pulse == 0 && move() != 0 && !regentStar(kind, move())) sweep = angle(pos, castAt);
         if (isCutAttack() && !cutStarted && pulse < (move() == 0 ? 2 : 1)) {
             cutStarted = true;
             phase = Phase.CUT;
@@ -332,9 +332,18 @@ final class BedBoss extends Enemy {
         return .55f;
     }
 
+    private static boolean regentStar(Boss kind, int move) {
+        return kind == Boss.LINT_REGENT && (move == 1 || move == 2);
+    }
+
+    static float bodyWindUp(Boss kind, int move, boolean enraged) {
+        if (kind == Boss.SOCK_NINJA) return .55f;
+        return (enraged ? .39f : .48f) + (regentStar(kind, move) ? .35f : 0f);
+    }
+
     private float windUp() {
         if (isCutAttack()) return .78f;
-        if (move() != 0) return kind == Boss.SOCK_NINJA ? .55f : isEnraged() ? .39f : .48f;
+        if (move() != 0) return bodyWindUp(kind, move(), isEnraged());
         // The bunny's inhale lanes must stay readable: the warning test holds them to half a second.
         return kind == Boss.DUST_BUNNY ? .6f : kind == Boss.SOCK_NINJA ? .78f
                 : isEnraged() ? .75f : WIND_UP;
@@ -422,7 +431,7 @@ final class BedBoss extends Enemy {
         world.sfx().play(kind == Boss.WIND_UP_GENERAL ? "shotgun" : "enemy_shoot", 0.62f);
         if (move() != 0) {
             // Formations and clock rings keep their opening heading; aimed fans reacquire at release.
-            boolean committed = move() == 1 || (kind == Boss.WIND_UP_GENERAL && move() == 2);
+            boolean committed = regentStar(kind, move()) || move() == 1 || (kind == Boss.WIND_UP_GENERAL && move() == 2);
             float heading = committed ? sweep
                     : MathUtils.atan2Deg360(targetY(world) - pos.y, targetX(world) - pos.x);
             pattern.fire(world, this, kind, move(), pulse, heading);
@@ -667,9 +676,19 @@ final class BedBoss extends Enemy {
         // Hydra projectiles always emerge in world left/centre/right order.
         float facing = isCutAttack() && (phase == Phase.CUT || phase == Phase.ATTACK)
                 ? angle(pos, cutEnd) : aimAngle;
+        boolean raisingStar = phase == Phase.ATTACK && pulse == 0 && regentStar(kind, move());
+        if (raisingStar) facing = sweep;
         boolean flip = kind != Boss.YARN_HYDRA && MathUtils.cosDeg(facing) < -.16f;
         float width = (kind == Boss.SOCK_NINJA ? 2.53f : 2.93f) - stretch * .55f;
         d.bosses.drawLooking(b, art, pos.x, pos.y + 0.53f + breath + recoil * 0.085f, width,
                 3.05f + breath + stretch, flip ? -lean : lean, flip, Color.WHITE, aimAngle, artPose());
+        if (raisingStar) {
+            float x = pos.x + (flip ? -.58f : .58f);
+            float y = pos.y + .28f + .88f * charge + breath;
+            float r = .18f + .08f * charge;
+            d.shape(b, d.star, x, y, r * 1.22f, 0f, Color.BLACK, 1f);
+            d.shape(b, d.star, x, y, r, 0f, accent, 1f);
+            d.shape(b, d.star, x, y, r * .45f, 0f, Color.WHITE, 1f);
+        }
     }
 }

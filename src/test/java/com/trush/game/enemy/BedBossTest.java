@@ -36,6 +36,16 @@ import static org.mockito.Mockito.withSettings;
 
 class BedBossTest {
     @Test
+    void onlyRegentStarWindUpsGainExtraTimeBeforeDifficultyScaling() {
+        for (int move : new int[]{1, 2}) {
+            assertEquals(.83f, BedBoss.bodyWindUp(Boss.LINT_REGENT, move, false), .0001f);
+            assertEquals(.74f, BedBoss.bodyWindUp(Boss.LINT_REGENT, move, true), .0001f);
+        }
+        assertEquals(.48f, BedBoss.bodyWindUp(Boss.LINT_REGENT, 3, false));
+        assertEquals(.39f, BedBoss.bodyWindUp(Boss.BED_MONSTER, 2, true));
+    }
+
+    @Test
     void generalFiresTwoSpringShellRows() {
         assertEquals(2, BedBoss.beatsInAttack(Boss.WIND_UP_GENERAL, 3));
     }
