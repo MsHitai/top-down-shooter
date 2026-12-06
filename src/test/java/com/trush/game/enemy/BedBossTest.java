@@ -36,6 +36,15 @@ import static org.mockito.Mockito.withSettings;
 
 class BedBossTest {
     @Test
+    void onlyNormalGeneralAndMonsterShotsSlowDown() {
+        for (Boss kind : Boss.values()) {
+            assertEquals(1f, BedBoss.shotSpeedScale(kind, true));
+            float normal = kind == Boss.WIND_UP_GENERAL || kind == Boss.BED_MONSTER ? .9f : 1f;
+            assertEquals(normal, BedBoss.shotSpeedScale(kind, false));
+        }
+    }
+
+    @Test
     void onlyLargeGeneralAndMonsterShotsGetTheExtraReduction() {
         assertEquals(.048f, BedBoss.shotRadius(Boss.WIND_UP_GENERAL, .12f), .00001f);
         assertEquals(.0656f, BedBoss.shotRadius(Boss.WIND_UP_GENERAL, .082f), .00001f);
@@ -101,7 +110,7 @@ class BedBossTest {
         Bullet first = shots.get(1); // centre shell follows the committed bank
         assertEquals(1, first.bounces);
         assertEquals(1, first.playerDamage);
-        assertEquals(5.715f, first.vel.len(), .01f);
+        assertEquals(5.715f * .9f, first.vel.len(), .01f);
         assertTrue(first.vel.x < 0f);
         checkBankReachesAim(first, Arena.now.left, 2f * Arena.now.left - 5.4f);
 
@@ -123,7 +132,7 @@ class BedBossTest {
             if (shot.shape != Bullet.Shape.CARTRIDGE || shot.accel <= 0f) continue;
             assertEquals(1, shot.bounces);
             assertEquals(1, shot.playerDamage);
-            assertEquals(5.365f, shot.maxSpeed, .01f);
+            assertEquals(5.365f * .9f, shot.maxSpeed, .01f);
             springShells++;
         }
         assertTrue(springShells > 0, "the General never fired spring shells");
@@ -148,19 +157,19 @@ class BedBossTest {
                 Bullet soldier = shots.get(rank * 4 + file);
                 assertEquals(6f + (file - 1.5f) * .24f, soldier.pos.x, .01f);
                 assertEquals(5f + rank * .32f, soldier.pos.y, .01f);
-                soldier.update(.12f);
+                soldier.update(.12f / .9f);
             }
         }
         assertTrue(shots.get(11).pos.x - shots.get(8).pos.x > .78f, "the rear rank waited before widening");
         assertTrue(shots.get(8).pos.y - shots.first().pos.y < .62f, "the rear rank waited before catching up");
         float openingSpeed = -shots.first().vel.y;
-        for (Bullet soldier : shots) soldier.update(.18f);
+        for (Bullet soldier : shots) soldier.update(.18f / .9f);
         assertTrue(shots.get(11).pos.x - shots.get(8).pos.x > 1f);
         assertTrue(shots.get(8).pos.y - shots.first().pos.y < .5f);
         assertTrue(-shots.first().vel.y > openingSpeed);
         assertTrue(-shots.get(8).vel.y > -shots.first().vel.y);
 
-        for (Bullet soldier : shots) soldier.update(.17f);
+        for (Bullet soldier : shots) soldier.update(.17f / .9f);
         assertTrue(shots.first().pos.y > 4f, "the fold finished too far into the arena");
         for (Bullet soldier : shots) assertEquals(shots.first().pos.y, soldier.pos.y, .01f);
         float[] slots = new float[shots.size];
@@ -170,9 +179,9 @@ class BedBossTest {
             assertEquals(6f + (i - 5.5f) * .18f, slots[i], .01f);
         }
         for (Bullet soldier : shots) {
-            soldier.update(2.4f / (1.9f * 1.05f * 1.08f) - .495f);
-            assertTrue(-soldier.vel.y > 3.5f, "the joined ranks failed to accelerate");
-            soldier.update(.025f);
+            soldier.update((2.4f / (1.9f * 1.05f * 1.08f) - .495f) / .9f);
+            assertTrue(-soldier.vel.y > 3.5f * .9f, "the joined ranks failed to accelerate");
+            soldier.update(.025f / .9f);
         }
 
         boolean crossedHitbox = false;
@@ -181,7 +190,7 @@ class BedBossTest {
         for (int frame = 0; frame < 120; frame++) {
             for (Bullet soldier : shots) {
                 if (!soldier.alive) continue;
-                soldier.update(1f / 60f);
+                soldier.update(1f / 60f / .9f);
                 crossedHitbox |= soldier.pos.dst(6f, 2.5f) < Player.HITBOX_RADIUS + soldier.radius * soldier.hitScale;
                 assertTrue(-soldier.vel.y > 1.9f);
                 assertEquals(0f, soldier.vel.x, .01f);
