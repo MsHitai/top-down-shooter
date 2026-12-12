@@ -301,6 +301,103 @@ class BedEnemiesTest {
         }
     }
 
+    @Test void volumeUpSweepsSevenChannelsAndVolumeDownSkipsAlternateLanes() {
+        BedHeavy remote = new BedHeavy(3f, 4f, BedHeavy.Kind.REMOTE);
+        firstVolley(remote);
+        float start = shots.first().vel.angleDeg();
+        target.set(1f, 1f);
+        for (int i = 0; i < 80; i++) tick(remote);
+        int[] offsets = {0, 15, 30, 45, 60, 75, 90, 90, 60, 30, 0};
+        assertEquals(offsets.length, shots.size);
+        for (int i = 0; i < offsets.length; i++) {
+            assertEquals(offsets[i], (shots.get(i).vel.angleDeg() - start + 360f) % 360f, .1f);
+        }
+    }
+
+    @Test void nightLightSwapsItsThreeMissingSpokesWhenItBlinks() {
+        BedHeavy light = new BedHeavy(3f, 4f, BedHeavy.Kind.LIGHT);
+        firstVolley(light);
+        assertEquals(15, shots.size);
+        target.set(3f, 7f);
+        for (int i = 0; i < 55; i++) tick(light);
+        assertEquals(30, shots.size);
+        for (int i = 0; i < 15; i++) {
+            Vector2 first = shots.get(i).vel;
+            assertTrue(first.x < first.len() * .87f, "right eye leaves the right side open");
+            assertEquals(0f, first.cpy().add(shots.get(i + 15).vel).len(), .01f);
+            if (i > 0) assertEquals(20f, first.angleDeg(shots.get(i - 1).vel), .1f);
+        }
+    }
+
+    @Test void teethSendTwoParallelFilesThenFillTheMiddleOnTheSecondClack() {
+        BedCritter teeth = new BedCritter(3f, 4f, BedCritter.Kind.TEETH);
+        firstVolley(teeth);
+        assertEquals(6, shots.size);
+        Vector2 centre = teeth.pos.cpy();
+        Vector2 forward = shots.first().vel.cpy().nor();
+        for (int i = 0; i < 6; i++) {
+            Bullet tooth = shots.get(i);
+            assertEquals(i % 3 * .12f, tooth.delay, .001f);
+            assertEquals(i < 3 ? -.23f : .23f, forward.crs(tooth.pos.cpy().sub(teeth.pos)), .002f);
+            assertEquals(4f, tooth.vel.dot(forward), .01f);
+        }
+        target.set(0f, 0f);
+        for (int i = 0; i < 42; i++) tick(teeth);
+        assertEquals(7, shots.size);
+        assertEquals(5f, shots.peek().vel.dot(forward), .01f);
+        assertEquals(centre, shots.peek().pos);
+    }
+
+    @Test void socksTakeTurnsThroughABlankAndTheSurvivorContinuesAlone() {
+        BedCritter odd = new BedCritter(3f, 4f, BedCritter.Kind.SOCK);
+        BedCritter other = new BedCritter(4f, 4f, BedCritter.Kind.OTHER_SOCK);
+        odd.spawnTimer = other.spawnTimer = 0;
+        when(world.getEnemies()).thenReturn(Array.with(odd, other));
+        when(world.getEnemyBullets()).thenReturn(shots);
+        when(world.rule(Dream.Rule.MIXED_UP)).thenReturn(true);
+        for (int i = 0; i < 90 && shots.isEmpty(); i++) {
+            odd.update(STEP, world);
+            other.update(STEP, world);
+        }
+        assertTrue(odd.paired() && other.paired());
+        assertEquals(.55f, odd.pos.dst(other.pos), .01f);
+        assertEquals(5, shots.size);
+        when(world.getBlankCalm()).thenReturn(1f);
+        shots.clear();
+        for (int i = 0; i < 60; i++) {
+            odd.update(STEP, world);
+            other.update(STEP, world);
+        }
+        assertTrue(shots.isEmpty());
+        when(world.getBlankCalm()).thenReturn(0f);
+        for (int i = 0; i < 120 && shots.size < 8; i++) {
+            odd.update(STEP, world);
+            other.update(STEP, world);
+        }
+        assertEquals(8, shots.size);
+        for (int i = 0; i < 8; i++) assertEquals(i < 4 ? odd.pos : other.pos, shots.get(i).pos);
+        other.alive = false;
+        shots.clear();
+        firstVolley(odd);
+        assertFalse(odd.paired());
+        assertEquals(5, shots.size);
+    }
+
+    @Test void socksCannotJoinAcrossCoverAndTheOtherSockReversesTheFans() {
+        BedCritter odd = new BedCritter(3f, 4f, BedCritter.Kind.SOCK);
+        BedCritter other = new BedCritter(4f, 4f, BedCritter.Kind.OTHER_SOCK);
+        odd.spawnTimer = other.spawnTimer = 0;
+        when(world.getEnemies()).thenReturn(Array.with(odd, other));
+        when(world.walkable(anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat())).thenReturn(false);
+        firstVolley(other);
+        assertFalse(other.paired());
+        assertEquals(4, shots.size);
+        target.set(0f, 0f);
+        for (int i = 0; i < 24; i++) tick(other);
+        assertEquals(9, shots.size);
+        assertEquals(0f, shots.get(6).vel.angleDeg(), .1f);
+    }
+
     @Test void sockFillsAllFourGapsOnTheOriginalBearingAfterTheHeroDodges() {
         BedCritter sock = new BedCritter(3f, 4f, BedCritter.Kind.SOCK);
         firstVolley(sock);

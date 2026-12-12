@@ -9,14 +9,16 @@ import com.trush.game.objects.Bullet;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
 
-/** Lost toys with distinct, readable formations: closing jaws, cloth waves and an expanding square. */
+/** Under the Bed residents whose attacks share the room’s formation limit. */
 public final class BedHeavy extends Enemy {
     private static final float CROC_SHOT_SPEED_SCALE = .93f;
 
     public enum Kind {
         PEG_CROC("PegCroc", "f0cc92", 22f),
         QUILT_MOTH("QuiltMoth", "e4abd7", 28f),
-        TUMBLE_DIE("TumbleDie", "a9e4ca", 30f);
+        TUMBLE_DIE("TumbleDie", "a9e4ca", 30f),
+        REMOTE("ChannelChanger", "ff5e3a", 26f),
+        LIGHT("NightLight", "ff5e3a", 30f);
 
         final String id;
         final Color color;
@@ -36,6 +38,7 @@ public final class BedHeavy extends Enemy {
     private boolean preparing;
     private float heading;
     private int turn;
+    private int beat;
     private int threads;
     private float threadTimer;
     private float ribbonSide;
@@ -52,6 +55,14 @@ public final class BedHeavy extends Enemy {
     @Override public float feetY() { return pos.y - radius * .75f; }
 
     @Override protected void behave(float delta, GameWorld world) {
+        if (beat > 0) {
+            timer -= delta;
+            if (timer <= 0) {
+                if (kind == Kind.REMOTE) sweep(world);
+                else blink(world);
+            }
+            return;
+        }
         if (threads > 0) {
             threadTimer -= delta;
             if (threadTimer <= 0) {
@@ -73,6 +84,13 @@ public final class BedHeavy extends Enemy {
         if (timer > 0) return;
         // Aim when the attack leaves the toy, then keep the whole formation on that course.
         origin.set(pos);
+        if (kind == Kind.REMOTE || kind == Kind.LIGHT) {
+            preparing = false;
+            heading = aimAngle;
+            if (kind == Kind.REMOTE) sweep(world);
+            else blink(world);
+            return;
+        }
         mark.set(targetX(world), targetY(world));
         if (!world.hasDecoy()) mark.mulAdd(world.getPlayer().getVelocity(), kind == Kind.PEG_CROC ? .3f : .25f);
         Arena.now.clamp(mark, .2f);
@@ -97,6 +115,46 @@ public final class BedHeavy extends Enemy {
         timer = kind == Kind.TUMBLE_DIE ? 1.7f : 1.15f;
     }
 
+    // A held volume button sweeps seven channels. On the way down skip alternate
+    // channels in the same time per shot, doubling the angular speed.
+    private void sweep(GameWorld world) {
+        int channel = beat < 7 ? beat : 6 - 2 * (beat - 7);
+        shoot(world, pos, heading + (channel - 3) * 15f, 4f, Bullet.Shape.BALL);
+        if (beat == 0 || beat == 7) world.sfx().play("zap", .35f);
+        beat++;
+        if (beat == 11) {
+            turn++;
+            beat = 0;
+            timer = 1f;
+        } else {
+            timer += beat == 7 ? .28f : .095f;
+        }
+    }
+
+    private boolean rightEye() { return (turn + beat) % 2 == 0; }
+
+    private void blink(GameWorld world) {
+        // Keep a spoke on the original aim. Centre the missing three on the
+        // horizontal spoke closest to the illuminated eye, even on diagonal aim.
+        int gap = Math.round(((rightEye() ? 0f : 180f) - heading) / 20f);
+        for (int i = 2; i <= 16; i++) {
+            shoot(world, pos, heading + (gap + i) * 20f, 3.45f, Bullet.Shape.BALL);
+        }
+        world.sfx().play("twang", .35f);
+        if (beat == 0) {
+            beat = 1;
+            timer = .82f;
+        } else {
+            beat = 0;
+            turn++;
+            timer = 1.65f;
+        }
+    }
+
+    @Override public void dropLoot(GameWorld world) {
+        if (kind == Kind.LIGHT) world.toast("Please leave the light on...");
+    }
+
     private void reposition(float delta, GameWorld world) {
         if (kind == Kind.PEG_CROC) {
             // Walk to a useful firing range and flank furniture, without trying to touch the hero.
@@ -107,6 +165,7 @@ public final class BedHeavy extends Enemy {
             case PEG_CROC -> aimAngle + (turn % 2 == 0 ? 90f : -90f);
             case QUILT_MOTH -> aimAngle + 110f * (turn % 2 == 0 ? 1 : -1);
             case TUMBLE_DIE -> turn * 90f;
+            case REMOTE, LIGHT -> aimAngle + (turn % 2 == 0 ? 90f : -90f);
         };
         // Off screen, slowly enter view so a distant survivor cannot strand the fight.
         if (!canSeePlayer || !world.onScreen(pos.x, pos.y, .5f)) {
@@ -203,6 +262,15 @@ public final class BedHeavy extends Enemy {
     }
 
     @Override protected void drawBody(SpriteBatch b, Draw d) {
+        if (kind == Kind.LIGHT || kind == Kind.REMOTE) {
+            int pose = timer < .4f ? 4 : (int) (walkTime * 8) % 2;
+            if (preparing || beat > 0) {
+                if (kind == Kind.LIGHT) pose = beat > 0 && timer > .62f ? 5 : rightEye() ? 2 : 3;
+                else pose = beat >= 7 ? 3 : 2;
+            }
+            d.cast.centeredPose(b, kind.id, pos.x, pos.y, pose, true, flash > 0, c(Color.WHITE), 1.25f);
+            return;
+        }
         float animation = preparing || threads > 0 || timer < .4f ? 0f : walkTime;
         d.cast.centered(b, kind.id, pos.x, pos.y, animation, facingRight(), preparing || threads > 0,
                 flash > 0, c(Color.WHITE), 1.48f, 1.48f, 1f);

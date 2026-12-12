@@ -74,11 +74,14 @@ a normal build ignores them. Pass them as JVM options, e.g.
 - `-Dfluffy.play=underbed` - straight to Under the Bed. Pair with `-Dfluffy.hero=baby`
   (or another hero) and `-Dfluffy.bossRoom=true` to try their boss.
   Add `-Dfluffy.fight=true` to start in a combat room, and `-Dfluffy.enemy=dust_mite`,
-  `wind_up_beetle`, `lost_marble`, `odd_sock`, `sir_slips_a_lot`, `peg_croc`, `quilt_moth` or `tumble_die` to try one
+  `wind_up_beetle`, `lost_marble`, `odd_sock`, `sir_slips_a_lot`, `chattering_teeth`, `other_sock`,
+  `channel_changer`, `night_light`, `peg_croc`, `quilt_moth` or `tumble_die` to try one
   resident's attacks. `dust_bunny_kit` selects the Little Dust Bunny from regular combat rooms.
 - `-Dfluffy.play=underbed -Dfluffy.bedTest=pair -Dfluffy.prefs=bed-test` starts
   in a roomy fight with Odd Sock and Sir Slips-a-Lot, the floor modifier suspended and no
-  reinforcements. Use `sock` or `slipper` for one enemy. Use `dust` for a Dust
+  reinforcements. Use `sock`, `slipper`, `remote`, `teeth`, `other`, `light`, `croc` or `moth`
+  for one enemy. Use `socks` for the reunion of Odd Sock and The Other Sock.
+  Use `dust` for a Dust
   Mite and a Little Dust Bunny. Hold **B** in that room to draw their shots as
   round bullets, including ones already in flight. Release to restore the
   original art. Colour, speed, hitboxes, timing and damage stay the same.
@@ -88,7 +91,7 @@ a normal build ignores them. Pass them as JVM options, e.g.
 - `-Dfluffy.dreamFloor=N` - a dream (or the boss rush) starts on its floor N (`5`: a dream boss; with `-Dfluffy.boss=nightmare` any dream floor gets that boss, `-Dfluffy.bossRoom=true` starts in its arena)
 - `-Dfluffy.dreamRule=glass_cannon` - forces a floor-wide Dream rule (`world/Dream.Rule` name: bouncy, gold_rush, tough_crowd, fast_forward, moon_boots, lights_out, glass_cannon, mixed_up, soft_landing, quick_draw, cross_draft, slow_reload, small_blanks, falling_dust). This also works Under the Bed.
   Use `-Dfluffy.play=underbed -Dfluffy.dreamRule=tough_crowd -Dfluffy.prefs=bed-test`
-  for a full floor of moths, crocs, socks and slippers.
+  for a full floor drawn from the [eight Tough Crowd candidates](under-the-bed.md#floor-modifier).
 - `-Dfluffy.record=clip.mp4` - films the game into a video (needs `ffmpeg` on the PATH): every frame is drawn as exactly 1/30 s of game time and piped to ffmpeg, so the video is smooth however slowly it's drawn; the window opens at 1120x800 (the view's 7:5), fullscreen is ignored and the main menu's DEV BUILD tag hidden. `-Dfluffy.recordSeconds=N` quits after N seconds of video, `-Dfluffy.recordSkip=N` leaves out the first N. With the bot, `-Dfluffy.botSpeed=2` (its two 1/60 s steps are one frame) and boss cards play out instead of being skipped - e.g. `-Dfluffy.play=story -Dfluffy.bot=true -Dfluffy.botSpeed=2 -Dfluffy.god=true -Dfluffy.floor=3 -Dfluffy.fight=true -Dfluffy.record=city.mp4 -Dfluffy.recordSeconds=30`.
 - `-Dfluffy.rocket=N` - the living room's cardboard rocket shows as built by the first N of the family (boy, sister, granny, grandad - the baby never helps; 0-4, not saved) - try it with `-Dfluffy.play=home`
 

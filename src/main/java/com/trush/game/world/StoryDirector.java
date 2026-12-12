@@ -147,7 +147,7 @@ public class StoryDirector implements Director {
     /** The sea's creatures by SeaCreatures kind (dev builds: -Dfluffy.enemy=crab). */
     private static final String[] SEA_NAMES = {"flufferfish", "starfish", "diver", "turtle", "swordfish", "crab", "octopus"};
     private static final String[] BED_NAMES = {"dust_mite", "wind_up_beetle", "lost_marble", "dust_bunny_kit", "odd_sock", "sir_slips_a_lot",
-            "peg_croc", "quilt_moth", "tumble_die"};
+            "chattering_teeth", "other_sock", "peg_croc", "quilt_moth", "tumble_die", "channel_changer", "night_light"};
     /** Moon rooms this deep (hard mode: one sooner) send in the folk's veterans, this share of them. */
     static final int MOON_VETERAN_DEPTH = 2;
     static final float MOON_VETERAN_SHARE = 0.5f;
@@ -190,7 +190,11 @@ public class StoryDirector implements Director {
             BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal(),
             BED_HEAVY + BedHeavy.Kind.QUILT_MOTH.ordinal(),
             BED_CRITTER + BedCritter.Kind.SOCK.ordinal(),
-            BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal()
+            BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal(),
+            BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
+            BED_CRITTER + BedCritter.Kind.OTHER_SOCK.ordinal(),
+            BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
+            BED_HEAVY + BedHeavy.Kind.LIGHT.ordinal()
     };
     private int bedHeaviesLeft;
 
@@ -454,18 +458,28 @@ public class StoryDirector implements Director {
     }
 
     private Room playtestRoom;
-    private BedCritter.Kind[] playtestResidents;
+    private int[] playtestResidents;
 
     boolean dustPlaytest() {
-        return playtestRoom != null && playtestRoom == room && playtestResidents[0] == BedCritter.Kind.MITE;
+        return playtestRoom != null && playtestRoom == room && playtestResidents[0] == BED_CRITTER + BedCritter.Kind.MITE.ordinal();
     }
 
     private void configureBedPlaytest() {
+        int sock = BED_CRITTER + BedCritter.Kind.SOCK.ordinal();
+        int other = BED_CRITTER + BedCritter.Kind.OTHER_SOCK.ordinal();
+        int slipper = BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal();
         playtestResidents = switch (Dev.text("bedTest")) {
-            case "dust" -> new BedCritter.Kind[]{BedCritter.Kind.MITE, BedCritter.Kind.DUST_KIT};
-            case "sock" -> new BedCritter.Kind[]{BedCritter.Kind.SOCK};
-            case "slipper" -> new BedCritter.Kind[]{BedCritter.Kind.SLIPPER};
-            case "pair" -> new BedCritter.Kind[]{BedCritter.Kind.SOCK, BedCritter.Kind.SLIPPER};
+            case "dust" -> new int[]{BED_CRITTER + BedCritter.Kind.MITE.ordinal(), BED_CRITTER + BedCritter.Kind.DUST_KIT.ordinal()};
+            case "sock" -> new int[]{sock};
+            case "slipper" -> new int[]{slipper};
+            case "pair" -> new int[]{sock, slipper};
+            case "croc" -> new int[]{BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal()};
+            case "moth" -> new int[]{BED_HEAVY + BedHeavy.Kind.QUILT_MOTH.ordinal()};
+            case "remote" -> new int[]{BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal()};
+            case "teeth" -> new int[]{BED_CRITTER + BedCritter.Kind.TEETH.ordinal()};
+            case "other" -> new int[]{other};
+            case "light" -> new int[]{BED_HEAVY + BedHeavy.Kind.LIGHT.ordinal()};
+            case "socks" -> new int[]{sock, other};
             case null, default -> null;
         };
         if (playtestResidents != null) playtestRoom = deepestFight(map);
@@ -730,7 +744,7 @@ public class StoryDirector implements Director {
             StringJoiner line = new StringJoiner("   ");
             for (Dream.Rule rule : rules) {
                 String description = dream.underBed() && rule == Dream.Rule.TOUGH_CROWD
-                        ? "Moths, crocs, socks and slippers" : rule.description;
+                        ? "Only the toughest residents" : rule.description;
                 line.add(language.text(rule.title) + ": " + language.text(description));
             }
             return line.toString();
@@ -901,7 +915,8 @@ public class StoryDirector implements Director {
             return;
         }
         if (room == playtestRoom) {
-            for (BedCritter.Kind kind : playtestResidents) queue.add(BED_CRITTER + kind.ordinal());
+            if ("socks".equals(Dev.text("bedTest")) && spawnSockPair(world)) return;
+            queue.addAll(playtestResidents);
             return;
         }
         // a small trap room (pits, no space to run) gets about half the enemies, fewer at a time
@@ -1228,6 +1243,21 @@ public class StoryDirector implements Director {
         if (type >= BED_HEAVY) return 3;
         if (type >= BED_CRITTER) return type == BED_CRITTER ? 1 : 2;
         return type == MANCER || type == SPIRALMANCER || type == BLOOMANCER || type == SHAPESHIFTER || type == LEAD_CUBE || type == GATOR || type == TANKER ? 3 : type == KIN || type == VETERAN ? 1 : 2;
+    }
+
+    /** Put the reunion within hopping distance in the dedicated test room. */
+    private boolean spawnSockPair(GameWorld world) {
+        float px = world.getPlayer().centerX(), py = world.getPlayer().hitboxY();
+        for (int i = 0; i < 32; i++) {
+            float x = px + MathUtils.cosDeg(i * 45f) * (2.6f - i / 32f);
+            float y = py + MathUtils.sinDeg(i * 45f) * (1.95f - i / 64f);
+            if (!world.pointIsFree(x - .5f, y, .25f) || !world.pointIsFree(x + .5f, y, .25f)
+                    || !world.walkable(x - .5f, y, x + .5f, y, .22f)) continue;
+            world.spawnEnemy(new BedCritter(x - .5f, y, BedCritter.Kind.SOCK));
+            world.spawnEnemy(new BedCritter(x + .5f, y, BedCritter.Kind.OTHER_SOCK));
+            return true;
+        }
+        return false;
     }
 
     private void spawn(GameWorld world, int type) {

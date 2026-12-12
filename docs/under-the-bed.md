@@ -25,10 +25,11 @@ Mixed Up, Cross Draft and Falling Dust only operate in regular combat rooms.
 They pause elsewhere, including the boss arena. Glass Cannon doubles damage
 in both directions throughout the floor, including the boss fight.
 
-For this playtest, Tough Crowd draws equally from Quilt Moth, Clothespeg Croc,
-Odd Sock and Sir Slips-a-Lot in regular encounters and reinforcements. The first
-two cost three points each, the newcomers two. All use their usual stats and
-active role limits. The personal boss stays the same.
+For this playtest, Tough Crowd draws equally from eight residents in regular
+encounters and reinforcements. Odd Sock, Sir Slips-a-Lot, The Other Sock and
+Chattering Teeth cost two points. Quilt Moth, Clothespeg Croc, Channel Changer
+and Night Light cost three and share the heavy formation cap. All keep their
+regular stats. The personal boss stays the same.
 
 ## Encounter rules
 
@@ -52,6 +53,10 @@ before any world boss styling, which does not apply to these regular enemies).
 | Dust Mite | Five-shot fan, then three shots chosen from four gaps, leaving a rotating opening |
 | Odd Sock | Hops sideways, inflates and locks its aim. Five round shots 22° apart, then four through the gaps 0.35 s later as the sock turns inside out |
 | Sir Slips-a-Lot | Backs up with wiggling ears, then skids straight for one second. Fires to both sides every 0.30 s and brakes for a forward three-shot sneeze. Hitting a wall, pit edge or solid obstacle during the skid makes it tumble and lose the sneeze |
+| The Other Sock | Reverses Odd Sock's volley, firing four bullets then five on the original bearing |
+| Chattering Teeth | The first clack sends out two parallel files of three bullets. The second fires a faster shot down the middle 0.66 s later |
+| Channel Changer | Volume up sweeps seven shots over 90°. Volume down sweeps back twice as fast, skipping alternate channels |
+| Night Light | Two rings 0.82 s apart, each missing three of 18 spokes on the open eye's side. The gap switches sides after a blink |
 | Wind-up Beetle | Pursuit with sideways exhaust, then a ten-shot ring after stopping |
 | Lost Marble | Two bank shots toward each side wall, three direct shots, then one reacquired shot |
 | Little Dust Bunny | Three-shot fan, then a two-shot follow-up; can be squished |
@@ -59,9 +64,12 @@ before any world boss styling, which does not apply to these regular enemies).
 | Quilt Moth | Four parallel ribbons of six bullets; fixed heading and shared translated courses |
 | Tumble Die | Two thirteen-shot open squares, 0.22 s apart, second rotated 12 degrees |
 
-Both newcomers cost two encounter points. Their regular attacks use round
-enemy bullets. The [dev shortcuts](debugging.md#shortcut-reference) isolate
-either enemy or the pair and provide a separate dust projectile comparison.
+When Odd Sock and The Other Sock are both resting in view within 2.4 units
+with a clear path, they hop together. Odd Sock goes first. Each finishes both
+volleys before the partner winds up. Mixed Up leaves the duet alone. Cover,
+separation, freezing or a partner's death ends the duet. A blank pauses both.
+The [dev shortcuts](debugging.md#shortcut-reference) isolate all eight candidates
+individually, the sock reunion, and a separate dust projectile comparison.
 
 Before difficulty scaling, the Croc's closing teeth travel at about 4.19 world units
 per second and its central fan at about 3.53.

@@ -47,6 +47,10 @@ public final class Flufficon {
     /** Every regular enemy in the book, by stage (secret stages' folk too - they stay "?" until met). */
     public static final Array<Entry> ENEMIES = new Array<>(new Entry[]{
             new Entry("DustBunnyKit", "Little Dust Bunny", "UNDER THE BED", (x, y) -> new BedCritter(x, y, BedCritter.Kind.DUST_KIT)),
+            new Entry("ChannelChanger", "Channel Changer", "UNDER THE BED", (x, y) -> new BedHeavy(x, y, BedHeavy.Kind.REMOTE)),
+            new Entry("ChatteringTeeth", "Chattering Teeth", "UNDER THE BED", (x, y) -> new BedCritter(x, y, BedCritter.Kind.TEETH)),
+            new Entry("OtherSock", "The Other Sock", "UNDER THE BED", (x, y) -> new BedCritter(x, y, BedCritter.Kind.OTHER_SOCK)),
+            new Entry("NightLight", "Night Light", "UNDER THE BED", (x, y) -> new BedHeavy(x, y, BedHeavy.Kind.LIGHT)),
             new Entry("OddSock", "Odd Sock", "UNDER THE BED", (x, y) -> new BedCritter(x, y, BedCritter.Kind.SOCK)),
             new Entry("SirSlipsALot", "Sir Slips-a-Lot", "UNDER THE BED", (x, y) -> new BedCritter(x, y, BedCritter.Kind.SLIPPER)),
             new Entry("DustMite", "Dust Mite", "UNDER THE BED", (x, y) -> new BedCritter(x, y, BedCritter.Kind.MITE)),

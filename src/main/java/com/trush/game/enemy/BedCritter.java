@@ -20,7 +20,9 @@ public final class BedCritter extends Enemy {
         MARBLE("LostMarble", "83e8e3", 24f),
         DUST_KIT("DustBunnyKit", "cbbadf", 12f),
         SOCK("OddSock", "ff5e3a", 21f),
-        SLIPPER("SirSlipsALot", "ff5e3a", 29f);
+        SLIPPER("SirSlipsALot", "ff5e3a", 29f),
+        TEETH("ChatteringTeeth", "ff5e3a", 23f),
+        OTHER_SOCK("OtherSock", "ff5e3a", 21f);
 
         public boolean pursuer() { return this == BEETLE || this == SLIPPER; }
 
@@ -44,6 +46,9 @@ public final class BedCritter extends Enemy {
     private float heading;
     private float attackHeading;
     private int turn;
+    private BedCritter partner;
+    private boolean waiting;
+    private float hopSpeed;
 
     public BedCritter(float x, float y, Kind kind) {
         super(x, y, kind.health);
@@ -59,13 +64,19 @@ public final class BedCritter extends Enemy {
     @Override public float feetY() { return pos.y - radius * .6f; }
 
     @Override protected void behave(float delta, GameWorld world) {
+        if (partner != null && (!partner.alive || partner.isFrozen() || !partner.ready(world)
+                || !ready(world) || !canMeet(partner, world))) {
+            partner.partner = null;
+            partner = null;
+        }
         if (phase == Phase.REST && (!canSeePlayer || !world.onScreen(pos.x, pos.y, .3f))) {
             keepDistance(delta, world, 3.1f, .6f);
             return;
         }
         timer -= delta;
         switch (kind) {
-            case SOCK -> sock(delta, world);
+            case SOCK, OTHER_SOCK -> sock(delta, world);
+            case TEETH -> teeth(delta, world);
             case SLIPPER -> slipper(delta, world);
             case MITE -> sneezer(delta, world);
             case BEETLE -> beetle(delta, world);
@@ -77,30 +88,94 @@ public final class BedCritter extends Enemy {
     private static final float SKID = 1f;
     private static final float TUMBLE = .65f;
 
+    private void teeth(float delta, GameWorld world) {
+        switch (phase) {
+            case REST -> {
+                if (timer > .25f) keepDistance(delta, world, 2.8f, .8f);
+                if (timer <= 0) {
+                    phase = Phase.WINDUP;
+                    timer = .35f;
+                }
+            }
+            case WINDUP -> {
+                if (timer > 0) return;
+                attackHeading = aimAngle;
+                // Two parallel files, offset from the same centreline.
+                for (int side = -1; side <= 1; side += 2) {
+                    float x = pos.x - side * .23f * MathUtils.sinDeg(attackHeading);
+                    float y = pos.y + side * .23f * MathUtils.cosDeg(attackHeading);
+                    for (int i = 0; i < 3; i++) {
+                        Bullet tooth = world.spawnEnemyBullet(x, y, attackHeading, 4f * world.getDifficulty());
+                        tooth.delay = i * .12f;
+                        tooth.life = 3.2f;
+                    }
+                }
+                world.sfx().play("reload", .5f);
+                phase = Phase.RECOVER;
+                timer = .66f;
+            }
+            case RECOVER -> {
+                if (timer > 0) return;
+                fire(world, attackHeading, 5f, Bullet.Shape.BALL);
+                world.sfx().play("reload", .5f);
+                rest(1.05f);
+            }
+        }
+    }
+
+    boolean paired() { return partner != null && partner.alive; }
+
+    private boolean canMeet(BedCritter other, GameWorld world) {
+        return pos.dst2(other.pos) <= 2.4f * 2.4f
+                && world.walkable(pos.x, pos.y, other.pos.x, other.pos.y, radius);
+    }
+
+    private void meetSock(GameWorld world) {
+        for (int i = 0; i < world.getEnemies().size; i++) {
+            if (!(world.getEnemies().get(i) instanceof BedCritter other)
+                    || other.kind == kind || (other.kind != Kind.SOCK && other.kind != Kind.OTHER_SOCK)
+                    || other.partner != null || other.phase != Phase.REST || !other.alive
+                    || other.isSpawning() || other.isFrozen() || !other.ready(world) || !canMeet(other, world)) continue;
+            join(other);
+            other.join(this);
+            world.sfx().play("twang", .35f);
+            return;
+        }
+    }
+
+    private void join(BedCritter other) {
+        partner = other;
+        waiting = kind == Kind.OTHER_SOCK;
+        heading = MathUtils.atan2Deg360(other.pos.y - pos.y, other.pos.x - pos.x);
+        hopSpeed = Math.max(0, pos.dst(other.pos) - .55f) / (2 * HOP);
+        phase = Phase.MOVE;
+        timer = HOP;
+    }
+
     private void sock(float delta, GameWorld world) {
         switch (phase) {
             case REST -> {
-                if (timer <= 0) {
+                if (partner == null) meetSock(world);
+                if (phase == Phase.MOVE || timer > 0) return;
+                if (partner != null) {
+                    if (!waiting) inflate();
+                } else {
                     heading = aimAngle + (turn++ % 2 == 0 ? 90 : -90);
+                    hopSpeed = 1.8f;
                     phase = Phase.MOVE;
                     timer = HOP;
                 }
             }
             case MOVE -> {
-                step(world, heading, 1.8f * delta);
+                step(world, heading, hopSpeed * (delta + Math.min(timer, 0f)));
                 if (timer <= 0) {
-                    if (!ready(world)) {
-                        rest(.2f);
-                        return;
-                    }
-                    attackHeading = aimAngle;
-                    phase = Phase.WINDUP;
-                    timer = .38f;
+                    if (!ready(world) || partner != null && waiting) rest(.2f);
+                    else inflate();
                 }
             }
             case WINDUP -> {
                 if (timer <= 0) {
-                    for (int i = -2; i <= 2; i++) fire(world, attackHeading + i * 22f, 4f, Bullet.Shape.BALL);
+                    sockFan(world, kind == Kind.OTHER_SOCK);
                     world.sfx().play("pop", .5f);
                     phase = Phase.RECOVER;
                     timer = .35f;
@@ -108,13 +183,28 @@ public final class BedCritter extends Enemy {
             }
             case RECOVER -> {
                 if (timer <= 0) {
-                    // Same bearing, even if the hero crossed behind us during the pop.
-                    for (int i = -3; i <= 3; i += 2) fire(world, attackHeading + i * 11f, 4f, Bullet.Shape.BALL);
+                    sockFan(world, kind == Kind.SOCK);
                     world.sfx().play("pop", .35f);
+                    if (partner != null) {
+                        waiting = true;
+                        partner.waiting = false;
+                        partner.timer = .28f;
+                    }
                     rest(.85f);
                 }
             }
         }
+    }
+
+    private void inflate() {
+        attackHeading = aimAngle;
+        phase = Phase.WINDUP;
+        timer = .38f;
+    }
+
+    private void sockFan(GameWorld world, boolean gaps) {
+        int edge = gaps ? 3 : 4;
+        for (int i = -edge; i <= edge; i += 2) fire(world, attackHeading + i * 11f, 4f, Bullet.Shape.BALL);
     }
 
     private void slipper(float delta, GameWorld world) {
@@ -328,13 +418,20 @@ public final class BedCritter extends Enemy {
     }
 
     @Override protected void drawBody(SpriteBatch b, Draw d) {
-        if (kind == Kind.SOCK) {
+        if (kind == Kind.TEETH) {
+            int pose = phase == Phase.WINDUP ? 5 : phase == Phase.RECOVER ? (timer > .43f ? 2 : 3)
+                    : timer > .95f ? 2 : (int) (walkTime * 9) % 2;
+            d.cast.centeredPose(b, kind.id, pos.x, pos.y, pose, facingRight(), flash > 0, c(Color.WHITE), 1f);
+            return;
+        }
+        if (kind == Kind.SOCK || kind == Kind.OTHER_SOCK) {
             float jump = phase == Phase.MOVE ? MathUtils.sin(MathUtils.PI * timer / HOP) : 0f;
             boolean aiming = phase == Phase.WINDUP || phase == Phase.RECOVER;
             int pose = phase == Phase.RECOVER ? 3 : phase == Phase.WINDUP ? 5
                     : phase == Phase.MOVE ? (int) (timer / HOP * 2.99f) : 4;
-            d.cast.centeredPose(b, kind.id, pos.x, pos.y + .15f * jump, pose,
-                    aiming ? MathUtils.cosDeg(attackHeading) >= 0 : facingRight(), flash > 0, c(Color.WHITE), 1f);
+            boolean right = partner != null ? partner.pos.x >= pos.x : facingRight();
+            if (aiming) right = MathUtils.cosDeg(attackHeading) >= 0;
+            d.cast.centeredPose(b, kind.id, pos.x, pos.y + .15f * jump, pose, right, flash > 0, c(Color.WHITE), 1f);
             return;
         }
         if (kind == Kind.SLIPPER) {

@@ -220,7 +220,8 @@ That gives each hero nine possible boss pairings before the personal fight.
 
 **New residents and their bullet patterns**
 
-Keep the seven existing residents in rotation. Introduce two newcomers per
+All six newcomers are playable on the current floor for comparison. When
+splitting the route, keep the seven original residents and introduce two newcomers per
 floor and bring earlier ones back in new pairings. Give all six the game's
 ordinary bright round enemy bullets initially. Put the joke in the animation
 and the rhythm of the shots. Telegraph on the enemy, never with aim lines.
@@ -296,9 +297,9 @@ needs another pass before expanding the roster.
    on the existing floor. Can he predict the second volley and use the skid
    against the slipper? Which enemy would he want to meet again?
    Both newcomers were fun in the first playtest. Leave the slipper's difficulty
-   unchanged for now. Try a single floor-wide modifier and compare both newcomers
-   with the moth and croc in Tough Crowd before deciding which enemies to keep
-   in that pool.
+   unchanged for now. Try a single floor-wide modifier and compare all six
+   newcomers with the moth and croc in Tough Crowd before deciding which enemies
+   to keep in that pool.
 2. **Run structure.** Prototype three short floors using temporary encounters,
    the personal finale, a few Lost Toys and both curse choices. Time the main
    route and watch whether the choices change how he plays. Check that he

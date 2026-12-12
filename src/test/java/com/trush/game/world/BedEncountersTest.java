@@ -90,7 +90,8 @@ class BedEncountersTest {
             }
             assertTrue(pursuersSeen > 0 && heavies > 0, "exercise both occupied roles");
             assertTrue(littleDustBunnies > 0, "ordinary combat rooms can spawn Little Dust Bunnies");
-            assertEquals(Set.of("PegCroc", "QuiltMoth", "OddSock", "SirSlipsALot"), toughResidents);
+            assertEquals(Set.of("PegCroc", "QuiltMoth", "OddSock", "SirSlipsALot",
+                    "ChannelChanger", "ChatteringTeeth", "NightLight", "OtherSock"), toughResidents);
         } finally {
             MathUtils.random = previousRandom;
             Arena.now = original;

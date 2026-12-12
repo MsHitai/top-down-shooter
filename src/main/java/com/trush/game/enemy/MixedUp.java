@@ -27,6 +27,7 @@ final class MixedUp {
     }
 
     static boolean replaceVolley(Enemy shooter, GameWorld world, int first) {
+        if (shooter instanceof BedCritter critter && critter.paired()) return false;
         // These enemies release independent projectiles. Other enemies may keep a reference
         // to a shot for a remote detonation or use a telegraph tied to its exact trajectory.
         if (!(shooter instanceof BedCritter || shooter instanceof BedHeavy
