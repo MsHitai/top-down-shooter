@@ -187,14 +187,10 @@ public class StoryDirector implements Director {
     private static final int BED_CRITTER = 300;
     private static final int BED_HEAVY = BED_CRITTER + BedCritter.Kind.values().length;
     private static final int[] BED_TOUGH_CROWD = {
-            BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal(),
-            BED_HEAVY + BedHeavy.Kind.QUILT_MOTH.ordinal(),
             BED_CRITTER + BedCritter.Kind.SOCK.ordinal(),
-            BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal(),
-            BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
             BED_CRITTER + BedCritter.Kind.OTHER_SOCK.ordinal(),
-            BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
-            BED_HEAVY + BedHeavy.Kind.LIGHT.ordinal()
+            BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
+            BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal()
     };
     private int bedHeaviesLeft;
 

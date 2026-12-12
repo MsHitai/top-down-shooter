@@ -289,15 +289,12 @@ a raft of floorboards with the dragon's head and claws rising on different sides
 Stop after each milestone for Egor to play. Use his feedback to decide what
 needs another pass before expanding the roster.
 
-1. **Combat first (ready for playtesting).** See [bedTest](docs/debugging.md#shortcut-reference). Replay the same Dust Mite and Little Dust Bunny room with
-   the original cloud and dust art, then round bullets. Keep collision, timing,
-   difficulty and gear identical. Ask which shots felt dangerous and which he
-   lost track of. Then play Odd Sock and Sir Slips-a-Lot alone and together
-   on the existing floor. The first patterns felt too close to the campaign's
-   shotgun fans and paired shots. Can Egor now identify each enemy from the
-   dodge alone? Try a single floor-wide modifier and compare all six
-   newcomers with the moth and croc in Tough Crowd before deciding which enemies
-   to keep in that pool.
+1. **Combat first (playtested).** The first attacks felt too similar to the
+   campaign's shotgun fans and paired shots. After the redesign, Odd Sock,
+   The Other Sock, Channel Changer and Chattering Teeth made the Tough Crowd
+   roster. Sir Slips-a-Lot, Night Light, Quilt Moth and Clothespeg Croc stay
+   in ordinary fights. See [bedTest](docs/debugging.md#shortcut-reference)
+   for solo comparisons and the sock reunion.
 2. **Run structure.** Prototype three short floors using temporary encounters,
    the personal finale, a few Lost Toys and both curse choices. Time the main
    route and watch whether the choices change how he plays. Check that he

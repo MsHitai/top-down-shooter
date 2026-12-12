@@ -25,11 +25,10 @@ Mixed Up, Cross Draft and Falling Dust only operate in regular combat rooms.
 They pause elsewhere, including the boss arena. Glass Cannon doubles damage
 in both directions throughout the floor, including the boss fight.
 
-For this playtest, Tough Crowd draws equally from eight residents in regular
-encounters and reinforcements. Odd Sock, Sir Slips-a-Lot, The Other Sock and
-Chattering Teeth cost two points. Quilt Moth, Clothespeg Croc, Channel Changer
-and Night Light cost three and share the heavy formation cap. All keep their
-regular stats. The personal boss stays the same.
+Tough Crowd draws equally from four residents for regular encounters and
+reinforcements. Odd Sock, The Other Sock and Chattering Teeth cost two points
+each. Channel Changer costs three and counts toward the heavy formation cap.
+All four keep their regular stats. The personal boss stays the same.
 
 ## Encounter rules
 
@@ -68,8 +67,8 @@ When Odd Sock and The Other Sock are both resting in view within 2.4 units
 with a clear path, they hop together. Odd Sock goes first. Each launches one
 sock and recovers before the partner winds up. Mixed Up leaves the duet alone. Cover,
 separation, freezing or a partner's death ends the duet. A blank pauses both.
-The [dev shortcuts](debugging.md#shortcut-reference) isolate all eight candidates
-individually, the sock reunion, and a separate dust projectile comparison.
+The [dev shortcuts](debugging.md#shortcut-reference) offer solo fights for all four,
+plus the sock reunion and a separate dust projectile comparison.
 
 Sock shots flip colour, slow down and flash a white rim for 0.18 s before
 bursting. Cover, hits and blanks can stop the sock or an individual kernel.
