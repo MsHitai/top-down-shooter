@@ -203,6 +203,67 @@ then the rest.
   The Dust Bunny gun is now Grey Goo (Egor's name). Old saves still recognize the gun.
 
 
+### Under the Bed expansion (proposed)
+
+Three floors and an optional fourth. Aim for 15–25 minutes for a skilled player
+on the main route, then measure it with Egor. Give each floor its own music,
+scenery and enemies. Roll one of three new bosses independently on each of the
+first two floors. The six existing residents keep their personal fights on floor 3.
+That gives each hero nine possible boss pairings before the personal fight.
+
+| Floor | Place | Bosses and signature moves (working ideas) |
+|---|---|---|
+| 1 | The Dustlands, sunlit gaps between slippers and forgotten toys | **Dust Devil** winds lint into spirals that unwind backwards. **The Vacuum** pulls the hero towards its nozzle, then spits out the marbles it swallowed. **Domino Rex** topples rows of dominoes, sending out waves from each falling tile. |
+| 2 | Lost & Found, towers of toy bricks and tangles of cables | **Jack-in-the-Box** pops from whichever box is winding up. **The Claw** rearranges cover between volleys. **Queen of Cards** folds a house of cards into rotating fans with gaps in alternating suits. |
+| 3 | The Deep Dark, where the family's fears live | The hero's personal boss, with a new nightmare phase. Defeating it always offers the normal trip home. |
+| Secret 4 | Under the Floorboards, a cavern of joists and stolen treasure | **Cinderwing**, a dragon so large it coils around the arena. |
+
+**What carries through the run**
+
+- Offer one of three Lost Toys at the entrance and after each of the first two
+  bosses. Keep them for the run, including the secret floor. Start with 10–12
+  toys and test combinations such as the Yo-Yo's returning shots with a Toy
+  Soldier that copies every third shot.
+- At each of those two floor transitions, choose one of two curses with a visible
+  reward. For example, take Fast Forward for an extra chest or Lights Out for
+  another toy. Keep both chosen curses through the finale. Reserve room rules
+  for occasional challenges and check combinations for readability.
+- Roll at least one special encounter per main floor, such as a sock that trades
+  unwanted guns or a toy box offering a safe prize or three waves for better loot.
+  Track best times separately for the main and dragon routes.
+
+**Finding the dragon**
+
+Borrow the Slums' environmental puzzle and shop hints. In a guaranteed side room
+on floor 3, a loose board rises and falls with a deep snore. A tiny brass bell
+hangs above it, missing its clapper. Baa-llo hints that the dragon sleeps on
+every lost coin. Shoot a coin from the nearby toy till into the bell to wake it.
+The till refills on a miss, so any starter can solve it without spending money.
+The dragon opens one eye under the boards. After the personal boss falls, the
+same eye opens beside the normal exit and a claw peels back the floor.
+Let players descend on their first run if they figure it out. No six-hero gate.
+
+**Cinderwing's fight**
+
+Keep the secret floor short. Follow scorch marks past heaps of coins, then
+discover that the gold beneath the walkway is a single enormous scaled back.
+Use Kaiju's sense of scale with a different arena silhouette. The hero stands on
+a raft of floorboards with the dragon's head and claws rising on different sides.
+
+1. **The hoard.** A claw scoops up coins and flicks them in skipping arcs.
+   The dragon's cheeks glow before it breathes a rolling wave of embers.
+2. **Take flight.** Wings lift the dragon above the boards. A wingbeat bends
+   drifting embers, then the head returns at another edge. Keep flight brief
+   and the planted claws vulnerable so the player can keep dealing damage.
+3. **The last match.** The dragon coils around the boards and inhales every
+   ember. A glow travels up its throat as the music falls silent. On the
+   downbeat it exhales a spiral of fire with a walkable opening. Test the
+   escape route with every hero and both difficulties. Telegraph attacks on
+   the dragon itself, with no warning lines.
+
+Prototype the route, toys and curses first, then playtest pacing before building
+all seven new fights. Give the first dragon clear a bedroom trophy.
+
 **Practical**
 
 - **Russian** - so Egor can read everything himself: a Cyrillic pixel font (Press Start 2P is Latin only)
