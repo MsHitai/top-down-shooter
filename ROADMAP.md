@@ -218,6 +218,29 @@ That gives each hero nine possible boss pairings before the personal fight.
 | 3 | The Deep Dark, where the family's fears live | The hero's personal boss, with a new nightmare phase. Defeating it always offers the normal trip home. |
 | Secret 4 | Under the Floorboards, a cavern of joists and stolen treasure | **Cinderwing**, a dragon so large it coils around the arena. |
 
+**New residents and their bullet patterns**
+
+Keep the seven existing residents in rotation. Introduce two newcomers per
+floor and bring earlier ones back in new pairings. Give all six the game's
+ordinary bright round enemy bullets initially. Put the joke in the animation
+and the rhythm of the shots. Telegraph on the enemy, never with aim lines.
+Counts and timings below are starting points for playtesting.
+
+| Debut | Resident | What Egor sees and how to dodge it |
+|---|---|---|
+| Dustlands | **Odd Sock** | A striped sock hops on its heel, plants its toe and inflates like a balloon. It spits five bullets in a fan, then turns inside out with a pop and fires four through the original gaps 0.35 s later. Both volleys use the same aim. Step through the first fan and slip into a lane it just vacated. |
+| Dustlands | **Sir Slips-a-Lot** | A fuzzy slipper with a tiny crown backs up, wiggles its ears and skids in a straight line. It spits a pair of bullets sideways every 0.3 s, leaving two moving combs. Get behind it before it brakes and sneezes a three-shot fan straight ahead. If it hits a wall first, it tumbles heel over toe instead. |
+| Lost & Found | **Channel Changer** | A lost TV remote runs on two leaking batteries. Its volume buttons light up in turn. Volume up sweeps seven single shots across a 90° arc. Volume down sweeps back twice as fast, skipping every other shot. Follow the first sweep, then cut through a gap on the way back. |
+| Lost & Found | **Chattering Teeth** | Wind-up dentures snap twice. The first clack launches two parallel files of three bullets with a walking lane between them. The second sends one fast shot down the middle after the files pass. Step out of the lane on the second clack. |
+| Deep Dark | **The Other Sock** | The missing half of the pair wears its stripes backwards. It fires the four gap shots first, then the five-shot fan. When the socks meet they hop together, touch toes and alternate attacks. Give each a full turn so the two fans never seal each other's gaps. |
+| Deep Dark | **Night Light** | A plug-in moon on tiny legs yawns and shuts one eye. It fires an 18-position ring with three adjacent shots missing on the open-eye side. It blinks, swaps eyes and fires the mirrored ring. Circle toward the open eye or roll through the second ring. When defeated it asks for the light to stay on. |
+
+Use the existing room and pursuer caps. Count the slipper as a pursuer alongside
+the Wind-up Beetle. Start with one sweeping or ring attack at a time in small
+rooms. Keep the sock duet out of Mixed Up so its call and response stays intact.
+Test the duet against cover, one sock dying mid-turn and a blank interrupting
+the pair. Keep the friendly sock trader visually distinct from both enemies.
+
 **What carries through the run**
 
 - Offer one of three Lost Toys at the entrance and after each of the first two
@@ -261,8 +284,30 @@ a raft of floorboards with the dragon's head and claws rising on different sides
    escape route with every hero and both difficulties. Telegraph attacks on
    the dragon itself, with no warning lines.
 
-Prototype the route, toys and curses first, then playtest pacing before building
-all seven new fights. Give the first dragon clear a bedroom trophy.
+**Implementation and playtests**
+
+Stop after each milestone for Egor to play. Use his feedback to decide what
+needs another pass before expanding the roster.
+
+1. **Combat first.** Replay the same Dust Mite and Little Dust Bunny room with
+   the original cloud and dust art, then round bullets. Keep collision, timing,
+   difficulty and gear identical. Ask which shots felt dangerous and which he
+   lost track of. Then play Odd Sock and Sir Slips-a-Lot alone and together
+   on the existing floor. Can he predict the second volley and use the skid
+   against the slipper? Which enemy would he want to meet again?
+2. **Run structure.** Prototype three short floors using temporary encounters,
+   the personal finale, a few Lost Toys and both curse choices. Time the main
+   route and watch whether the choices change how he plays. Check that he
+   wants another run before committing to all the new art.
+3. **First two floors.** Finish each floor separately, with its own scenery,
+   music, residents, one special encounter and one boss first. Playtest each
+   before filling out its three-boss pool. Try all nine pairings over time.
+4. **Deep Dark.** Test the sock reunion, Night Light and one personal nightmare
+   phase first. Expand to all six heroes and the full toy pool. Check stacked
+   curses on Normal and Hard, including Fast Forward.
+5. **Under the Floorboards.** Let Egor try to find the entrance without hints
+   from us. Test Cinderwing phase by phase, then the complete secret route.
+   Give the first dragon clear a bedroom trophy.
 
 **Practical**
 
