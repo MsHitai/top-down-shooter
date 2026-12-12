@@ -77,7 +77,7 @@ a normal build ignores them. Pass them as JVM options, e.g.
   `wind_up_beetle`, `lost_marble`, `odd_sock`, `sir_slips_a_lot`, `peg_croc`, `quilt_moth` or `tumble_die` to try one
   resident's attacks. `dust_bunny_kit` selects the Little Dust Bunny from regular combat rooms.
 - `-Dfluffy.play=underbed -Dfluffy.bedTest=pair -Dfluffy.prefs=bed-test` starts
-  in a roomy fight with Odd Sock and Sir Slips-a-Lot, no room modifier and no
+  in a roomy fight with Odd Sock and Sir Slips-a-Lot, the floor modifier suspended and no
   reinforcements. Use `sock` or `slipper` for one enemy. Use `dust` for a Dust
   Mite and a Little Dust Bunny. Hold **B** in that room to draw their shots as
   round bullets, including ones already in flight. Release to restore the
@@ -86,7 +86,9 @@ a normal build ignores them. Pass them as JVM options, e.g.
 - `-Dfluffy.play=home -Dfluffy.bedroom=true -Dfluffy.underBed=true` - try the unlocked
   entrance at the foot of the bed.
 - `-Dfluffy.dreamFloor=N` - a dream (or the boss rush) starts on its floor N (`5`: a dream boss; with `-Dfluffy.boss=nightmare` any dream floor gets that boss, `-Dfluffy.bossRoom=true` starts in its arena)
-- `-Dfluffy.dreamRule=glass_cannon` - forces a floor-wide Dream rule (`world/Dream.Rule` name: bouncy, gold_rush, tough_crowd, fast_forward, moon_boots, lights_out, glass_cannon, mixed_up, soft_landing, quick_draw, cross_draft, slow_reload, small_blanks, falling_dust). Under the Bed rolls its own room modifiers.
+- `-Dfluffy.dreamRule=glass_cannon` - forces a floor-wide Dream rule (`world/Dream.Rule` name: bouncy, gold_rush, tough_crowd, fast_forward, moon_boots, lights_out, glass_cannon, mixed_up, soft_landing, quick_draw, cross_draft, slow_reload, small_blanks, falling_dust). This also works Under the Bed.
+  Use `-Dfluffy.play=underbed -Dfluffy.dreamRule=tough_crowd -Dfluffy.prefs=bed-test`
+  for a full floor of moths, crocs, socks and slippers.
 - `-Dfluffy.record=clip.mp4` - films the game into a video (needs `ffmpeg` on the PATH): every frame is drawn as exactly 1/30 s of game time and piped to ffmpeg, so the video is smooth however slowly it's drawn; the window opens at 1120x800 (the view's 7:5), fullscreen is ignored and the main menu's DEV BUILD tag hidden. `-Dfluffy.recordSeconds=N` quits after N seconds of video, `-Dfluffy.recordSkip=N` leaves out the first N. With the bot, `-Dfluffy.botSpeed=2` (its two 1/60 s steps are one frame) and boss cards play out instead of being skipped - e.g. `-Dfluffy.play=story -Dfluffy.bot=true -Dfluffy.botSpeed=2 -Dfluffy.god=true -Dfluffy.floor=3 -Dfluffy.fight=true -Dfluffy.record=city.mp4 -Dfluffy.recordSeconds=30`.
 - `-Dfluffy.rocket=N` - the living room's cardboard rocket shows as built by the first N of the family (boy, sister, granny, grandad - the baby never helps; 0-4, not saved) - try it with `-Dfluffy.play=home`
 

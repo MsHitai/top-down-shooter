@@ -202,7 +202,7 @@ Egor also came up with the Fluffy Kingdom. See [ROADMAP.md](ROADMAP.md) for idea
 
 - **Under the Bed** opens in the bedroom after you finish a regular or daily dream. Crawl in with any
   available hero to find a floor of toy and dust creatures, two locked treasure chests and Baa-llo's shop.
-  Dream rules change from room to room, and each hero faces a different boss. Defeat yours to return to
+  One Dream rule lasts the whole floor, and each hero faces a different boss. Defeat yours to return to
   the bedroom.
 
 - **[Full trailer from the 0.12.0 release](https://github.com/MsHitai/top-down-shooter/releases/download/v0.12.0/enter-the-fluffy-trailer-full.mp4)**

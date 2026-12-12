@@ -16,18 +16,19 @@ gun-and-item split when both rewards are available. This trip has no disk save.
 Beating the boss returns the hero to the bedroom entrance, with dream completion
 records and kingdom wins unaffected.
 
-## Room modifiers
+## Floor modifier
 
-Each room has one [Dream rule](dreams.md), including the boss arena. The shop and
-treasure rooms are exempt. The entrance rolls Bouncy Bullets or Moon Boots, so players
-can try the modifier before the first fight. A room keeps its rule on revisits, and
-the HUD shows which rule is active. Generation draws combat modifiers without
-repeats from the shared Dream pool.
+Under the Bed rolls one [Dream rule](dreams.md) at the start of the floor.
+The entrance announces it once. The HUD shows it while active. Revisiting a
+room, shopping, opening a chest or reaching the boss never rolls a new rule.
+Mixed Up, Cross Draft and Falling Dust only operate in regular combat rooms.
+They pause elsewhere, including the boss arena. Glass Cannon doubles damage
+in both directions throughout the floor, including the boss fight.
 
-Tough Crowd fills the encounter budget with Quilt Moths and Clothespeg Crocs, using
-their ordinary stats and the room's active formation caps. Mixed Up lets eligible
-residents borrow other enemies' volleys. The boss arena draws from the modifiers
-that apply to a boss fight. Glass Cannon doubles damage in both directions there too.
+For this playtest, Tough Crowd draws equally from Quilt Moth, Clothespeg Croc,
+Odd Sock and Sir Slips-a-Lot in regular encounters and reinforcements. The first
+two cost three points each, the newcomers two. All use their usual stats and
+active role limits. The personal boss stays the same.
 
 ## Encounter rules
 

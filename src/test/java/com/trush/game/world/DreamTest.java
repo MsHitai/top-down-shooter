@@ -3,6 +3,7 @@ package com.trush.game.world;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.utils.Array;
 import com.trush.game.enemy.Boss;
+import com.trush.game.i18n.Language;
 import com.trush.game.launcher.ETGFanfic;
 import com.trush.game.objects.Item;
 import com.trush.game.objects.Weapon;
@@ -14,7 +15,7 @@ import org.mockito.MockMakers;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.EnumSet;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -57,7 +58,7 @@ class DreamTest {
         assertEquals(Stage.UNDER_BED, floor.getStage());
         assertEquals("UNDER THE BED", floor.stageTitle());
         assertTrue(trip.lastFloor());
-        assertTrue(trip.rules().isEmpty());
+        assertEquals(1, trip.rules().size);
         assertEquals(expected, floor.getBoss());
         StageMap map = floor.getMap();
         assertEquals(expected.arenaTheme(), map.boss.theme);
@@ -75,53 +76,37 @@ class DreamTest {
     }
 
     @Test
-    void underBedRulesFollowTheAssignedRoom() {
+    void underBedKeepsOneRuleAcrossRoomsAndAnnouncesItOnlyOnce() {
         Arena previous = Arena.now;
         try {
-            StoryDirector floor = floorOf(Dream.start(Dream.Kind.UNDER_BED));
-            StageMap map = floor.getMap();
-            GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS));
-            when(world.getPlayer()).thenReturn(new Player(null, Hero.BOY));
-            EnumSet<Dream.Rule> combatRules = EnumSet.noneOf(Dream.Rule.class);
-            Room firstFight = null;
-            for (Room room : map.rooms) {
-                if (room.type == Room.Type.COMBAT) {
-                    assertNotNull(room.dreamRule);
-                    if (firstFight == null) firstFight = room;
-                    assertTrue(combatRules.add(room.dreamRule), "combat modifiers are drawn without repeats");
-                } else if (room.type == Room.Type.BOSS) {
-                    assertNotNull(room.dreamRule);
-                    assertNotEquals(Dream.Rule.TOUGH_CROWD, room.dreamRule);
-                    assertFalse(room.dreamRule.requiresCombatRoom());
-                } else if (room.type == Room.Type.START) {
-                    assertTrue(room.dreamRule == Dream.Rule.BOUNCY || room.dreamRule == Dream.Rule.MOON_BOOTS);
-                } else {
-                    assertNull(room.dreamRule);
-                }
-                checkRoomRule(floor, world, room);
+            for (Dream.Rule chosen : Dream.Rule.values()) {
+                Dream dream = Dream.start(Dream.Kind.UNDER_BED);
+                StoryDirector floor = floorOf(dream);
+                dream.rules.set(0, chosen.name());
+                StageMap map = floor.getMap();
+                GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS));
+                when(world.getPlayer()).thenReturn(new Player(null, Hero.BOY));
+                for (Room room : map.rooms) checkFloorRule(floor, world, room, chosen);
+                checkFloorRule(floor, world, map.shop, chosen);
+                checkFloorRule(floor, world, map.start, chosen);
+                checkFloorRule(floor, world, StoryDirector.deepestFight(map), chosen);
+                verify(world).toast(argThat((Function<Language, String> text) ->
+                        text.apply(Language.ENGLISH).startsWith(chosen.title + ": ")));
             }
-            assertNotNull(firstFight);
-            checkRoomRule(floor, world, map.shop);
-            checkRoomRule(floor, world, firstFight);
-            checkRoomRule(floor, world, map.start);
         } finally {
             Arena.now = previous;
         }
     }
 
-    private void checkRoomRule(StoryDirector floor, GameWorld world, Room room) {
+    private void checkFloorRule(StoryDirector floor, GameWorld world, Room room, Dream.Rule chosen) {
         Arena.now = room.arena;
-        boolean first = !room.visited;
-        clearInvocations(world);
         floor.onRoomEntered(room, world);
+        assertNull(room.dreamRule);
+        boolean active = !chosen.requiresCombatRoom() || room.type == Room.Type.COMBAT;
         for (Dream.Rule rule : Dream.Rule.values()) {
-            assertEquals(room.dreamRule == rule, floor.rule(rule), room.type + ": " + rule);
+            assertEquals(active && chosen == rule, floor.rule(rule), room.type + ": " + rule);
         }
-        assertEquals(room.dreamRule == null ? null : room.dreamRule.title, floor.hudNote());
-        verify(world).setEnemyHealth(1f);
-        if (first && room.dreamRule == Dream.Rule.TOUGH_CROWD) {
-            verify(world).toast("%s: %s", "TOUGH CROWD", "Quilt Moths and Clothespeg Crocs");
-        }
+        assertEquals(active ? chosen.title : null, floor.hudNote());
     }
 
     @Test

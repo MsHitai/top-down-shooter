@@ -174,12 +174,11 @@ public class Dream {
     // ------------------------------------------------------------ what a floor is
 
     /**
-     * Rolls this floor's twists: one, two from the fourth floor on (the boss rush: one every other boss). Dev
+     * Rolls this floor's twists: one under the bed, two from ordinary dream floor four, one every other rush boss. Dev
      * builds can force one with -Dfluffy.dreamRule=glass_cannon.
      */
     void rollRules() {
         rules.clear();
-        if (underBed()) return;
         String forced = Dev.text("dreamRule");
         if (forced != null) {
             for (Rule r : Rule.values()) {
@@ -187,7 +186,9 @@ public class Dream {
             }
             if (rules.size > 0) return;
         }
-        int n = bossRush() ? floor % 2 == 0 ? 1 : 0 : floor >= 4 ? 2 : 1;
+        int n = 1;
+        if (bossRush()) n = floor % 2 == 0 ? 1 : 0;
+        else if (!underBed() && floor >= 4) n = 2;
         Array<Rule> pool = rulePool(!bossRush());
         pool.shuffle();
         for (int i = 0; i < n && i < pool.size; i++) {
@@ -195,7 +196,7 @@ public class Dream {
         }
     }
 
-    static Array<Rule> rulePool(boolean includesCombatRooms) {
+    private static Array<Rule> rulePool(boolean includesCombatRooms) {
         Array<Rule> pool = new Array<>();
         for (Rule rule : Rule.values()) {
             if (includesCombatRooms || !rule.requiresCombatRoom()) pool.add(rule);

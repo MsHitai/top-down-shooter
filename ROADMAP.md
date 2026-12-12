@@ -249,8 +249,8 @@ the pair. Keep the friendly sock trader visually distinct from both enemies.
   Soldier that copies every third shot.
 - At each of those two floor transitions, choose one of two curses with a visible
   reward. For example, take Fast Forward for an extra chest or Lights Out for
-  another toy. Keep both chosen curses through the finale. Reserve room rules
-  for occasional challenges and check combinations for readability.
+  another toy. Keep both chosen curses through the finale. Only change
+  modifiers between floors and check combinations for readability.
 - Roll at least one special encounter per main floor, such as a sock that trades
   unwanted guns or a toy box offering a safe prize or three waves for better loot.
   Track best times separately for the main and dragon routes.
@@ -295,6 +295,10 @@ needs another pass before expanding the roster.
    lost track of. Then play Odd Sock and Sir Slips-a-Lot alone and together
    on the existing floor. Can he predict the second volley and use the skid
    against the slipper? Which enemy would he want to meet again?
+   Both newcomers were fun in the first playtest. Leave the slipper's difficulty
+   unchanged for now. Try a single floor-wide modifier and compare both newcomers
+   with the moth and croc in Tough Crowd before deciding which enemies to keep
+   in that pool.
 2. **Run structure.** Prototype three short floors using temporary encounters,
    the personal finale, a few Lost Toys and both curse choices. Time the main
    route and watch whether the choices change how he plays. Check that he

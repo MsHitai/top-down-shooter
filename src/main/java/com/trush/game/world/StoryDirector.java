@@ -186,6 +186,12 @@ public class StoryDirector implements Director {
     /** BED_CRITTER + a shared Under the Bed enemy kind. */
     private static final int BED_CRITTER = 300;
     private static final int BED_HEAVY = BED_CRITTER + BedCritter.Kind.values().length;
+    private static final int[] BED_TOUGH_CROWD = {
+            BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal(),
+            BED_HEAVY + BedHeavy.Kind.QUILT_MOTH.ordinal(),
+            BED_CRITTER + BedCritter.Kind.SOCK.ordinal(),
+            BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal()
+    };
     private int bedHeaviesLeft;
 
     private final StageMap map;
@@ -394,7 +400,7 @@ public class StoryDirector implements Director {
         map = rushBoss != null ? StageMap.bossRush(stage, rushBoss == Boss.WALKING_BUILDING, rushShop(dream.floor, stage))
                 : new StageMap(stage.roomCount(), stage, false);
         map.forgetSecrets();
-        if (dream.underBed()) assignBedRules();
+        if (dream.underBed()) configureBedPlaytest();
         boss = dream.underBed() ? Boss.underBed(Hero.current) : rushBoss != null ? rushBoss : pickDreamBoss();
         floor = dream.level(boss);
         bossTier = dream.bossTier(boss);
@@ -454,19 +460,7 @@ public class StoryDirector implements Director {
         return playtestRoom != null && playtestRoom == room && playtestResidents[0] == BedCritter.Kind.MITE;
     }
 
-    private void assignBedRules() {
-        // Both effects can be tried at the entrance before meeting a resident.
-        map.start.dreamRule = MathUtils.randomBoolean() ? Dream.Rule.BOUNCY : Dream.Rule.MOON_BOOTS;
-        Array<Dream.Rule> pool = Dream.rulePool(true);
-        pool.shuffle();
-        int i = 0;
-        for (Room r : map.rooms) {
-            if (r.type != Room.Type.COMBAT) continue;
-            r.dreamRule = pool.get(i++);
-        }
-        Array<Dream.Rule> bossPool = Dream.rulePool(false);
-        bossPool.removeValue(Dream.Rule.TOUGH_CROWD, true);
-        map.boss.dreamRule = bossPool.random();
+    private void configureBedPlaytest() {
         playtestResidents = switch (Dev.text("bedTest")) {
             case "dust" -> new BedCritter.Kind[]{BedCritter.Kind.MITE, BedCritter.Kind.DUST_KIT};
             case "sock" -> new BedCritter.Kind[]{BedCritter.Kind.SOCK};
@@ -474,19 +468,17 @@ public class StoryDirector implements Director {
             case "pair" -> new BedCritter.Kind[]{BedCritter.Kind.SOCK, BedCritter.Kind.SLIPPER};
             case null, default -> null;
         };
-        if (playtestResidents != null) {
-            playtestRoom = deepestFight(map);
-            if (playtestRoom != null) playtestRoom.dreamRule = null;
-        }
+        if (playtestResidents != null) playtestRoom = deepestFight(map);
     }
 
     public EnumSet<Dare> getDares() {
         return dares.clone();
     }
 
-    /** The active rules for the current Story trip, Under the Bed room, or Dream floor. */
+    /** The active rules for the current Story trip, rematch or Dream floor. */
     public boolean rule(Dream.Rule r) {
-        if (rematch != null || stage == Stage.UNDER_BED) return room != null && room.dreamRule == r;
+        if (rematch != null) return room != null && room.dreamRule == r;
+        if (playtestRoom != null && room == playtestRoom) return false;
         if (r.requiresCombatRoom() && (room == null || room.type != Room.Type.COMBAT)) return false;
         if (dream != null) return dream.has(r);
         if (modifier != null && modifier.rule == r) return true;
@@ -638,9 +630,7 @@ public class StoryDirector implements Director {
         // floor 2: +15% health, floor 3: +30%; in the skyscraper +4% more each stop up
         world.setEnemyHealth(1f + 0.15f * (level - 1) + (stage.isTower() ? 0.04f * r.depth : 0f));
         if (first && r.dreamRule != null) {
-            String description = r.dreamRule == Dream.Rule.TOUGH_CROWD
-                    ? "Quilt Moths and Clothespeg Crocs" : r.dreamRule.description;
-            world.toast("%s: %s", r.dreamRule.title, description);
+            world.toast("%s: %s", r.dreamRule.title, r.dreamRule.description);
         }
         switch (r.type) {
             case START:
@@ -739,7 +729,9 @@ public class StoryDirector implements Director {
         world.toast(language -> {
             StringJoiner line = new StringJoiner("   ");
             for (Dream.Rule rule : rules) {
-                line.add(language.text(rule.title) + ": " + language.text(rule.description));
+                String description = dream.underBed() && rule == Dream.Rule.TOUGH_CROWD
+                        ? "Moths, crocs, socks and slippers" : rule.description;
+                line.add(language.text(rule.title) + ": " + language.text(description));
             }
             return line.toString();
         });
@@ -1000,9 +992,9 @@ public class StoryDirector implements Director {
         while (budget > 0) {
             if (stage == Stage.UNDER_BED) {
                 if (rule(Dream.Rule.TOUGH_CROWD)) {
-                    BedHeavy.Kind kind = MathUtils.randomBoolean() ? BedHeavy.Kind.PEG_CROC : BedHeavy.Kind.QUILT_MOTH;
-                    into.add(BED_HEAVY + kind.ordinal());
-                    budget -= 3;
+                    int type = BED_TOUGH_CROWD[MathUtils.random(BED_TOUGH_CROWD.length - 1)];
+                    into.add(type);
+                    budget -= cost(type);
                     continue;
                 }
                 if (bedHeaviesLeft > 0 && budget >= 4 && (into.isEmpty() || MathUtils.randomBoolean(.45f))) {

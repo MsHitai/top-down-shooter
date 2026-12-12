@@ -1,5 +1,7 @@
 package com.trush.game.world;
 
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.trush.game.enemy.BedCritter;
@@ -9,6 +11,11 @@ import com.trush.game.objects.Item;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockMakers;
 
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -21,7 +28,10 @@ import static org.mockito.Mockito.withSettings;
 class BedEncountersTest {
     @Test void queuedAndPendingResidentsRespectBothRoleLimitsAndEveryFightCanFinish() {
         Arena original = Arena.now;
-        int pursuersSeen = 0, heavies = 0, littleDustBunnies = 0, toughResidents = 0;
+        int pursuersSeen = 0, heavies = 0, littleDustBunnies = 0;
+        Set<String> toughResidents = new HashSet<>();
+        Random previousRandom = MathUtils.random;
+        MathUtils.random = new RandomXS128(47L);
         try {
             for (int run = 0; run < 24; run++) {
                 StoryDirector director = new StoryDirector(Dream.start(Dream.Kind.UNDER_BED), new Array<>(), new Array<Item>());
@@ -31,7 +41,7 @@ class BedEncountersTest {
                 }
                 assertTrue(room != null);
                 boolean toughCrowd = run % 3 == 0;
-                room.dreamRule = toughCrowd ? Dream.Rule.TOUGH_CROWD : null;
+                director.getDream().rules.set(0, (toughCrowd ? Dream.Rule.TOUGH_CROWD : Dream.Rule.BOUNCY).name());
                 Arena.now = room.arena;
                 Array<Enemy> active = new Array<>(), pending = new Array<>();
                 GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS).defaultAnswer(RETURNS_DEEP_STUBS));
@@ -66,10 +76,7 @@ class BedEncountersTest {
                             if (enemy instanceof BedCritter critter && critter.isPursuer()) pursuersSeen++;
                             if (enemy instanceof BedHeavy) heavies++;
                             if (enemy.dexId().equals("DustBunnyKit")) littleDustBunnies++;
-                            if (toughCrowd) {
-                                assertTrue(enemy.dexId().equals("PegCroc") || enemy.dexId().equals("QuiltMoth"));
-                                toughResidents++;
-                            }
+                            if (toughCrowd) toughResidents.add(enemy.dexId());
                         }
                         active.addAll(pending);
                         pending.clear();
@@ -83,8 +90,9 @@ class BedEncountersTest {
             }
             assertTrue(pursuersSeen > 0 && heavies > 0, "exercise both occupied roles");
             assertTrue(littleDustBunnies > 0, "ordinary combat rooms can spawn Little Dust Bunnies");
-            assertTrue(toughResidents > 0, "exercise Tough Crowd alongside the ordinary roster");
+            assertEquals(Set.of("PegCroc", "QuiltMoth", "OddSock", "SirSlipsALot"), toughResidents);
         } finally {
+            MathUtils.random = previousRandom;
             Arena.now = original;
         }
     }
