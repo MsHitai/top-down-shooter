@@ -216,8 +216,98 @@ def die(a, pose):
         a.box(22,11,4,2,'#fff2b1');a.box(23,10,2,4,'#ffda72')
 
 
+def sock(a, pose):
+    # Strawberry stripes on cream wool. Inside out, the teal darn and seams show.
+    inside, puff = pose == 3, pose == 5
+    lean = (2, 0, -2, 2, 0, -1)[pose]
+    x = 10 + lean
+    wool, shade, stripe, dark = ('#80dfcc', '#45939b', '#fff1c4', '#396071') if inside else (
+        '#fff0d0', '#cca0a1', '#ed5463', '#963956')
+    a.poly([(x,9),(x+18,9),(29,25),(37,27),(40,39),(33,42),(14,42),(9,35)], shade)
+    a.poly([(x,10),(x+15,10),(26,27),(36,29),(34,39),(12,38)], wool)
+    for y in (12, 21):
+        a.box(x,y,18,4,dark)
+        a.box(x,y,15,3,stripe)
+    a.oval(7,29,14,13,dark)
+    a.oval(7,29,12,10,stripe)
+    a.box(9,31,5,2,'#ffb998')
+    a.box(x-2,5,22,6,dark)
+    a.box(x-2,5,19,5,stripe)
+    for i in range(5):
+        a.box(x+i*4,5,2,3,'#ffbf95' if not inside else '#ffffff')
+    a.line([(x,4),(x+16,4)],'#ffe1aa',2)
+    if puff:
+        a.oval(5,14,37,28,shade)
+        a.oval(6,13,33,26,wool)
+        a.box(8,24,7,4,stripe)
+        a.box(9,29,4,2,'#ffbba5')
+    a.oval(28,26,17,16,dark)
+    a.oval(28,26,15,13,stripe)
+    a.oval(31,27,8,3,'#ffba94' if not inside else '#ffffff')
+    if inside:
+        for i in range(4):
+            a.line([(14+i*4,37),(16+i*4,34)],dark)
+        a.line([(x,6),(x-4,2),(x-7,5),(x-5,8)],shade,2)
+    for i, (cx,cy) in enumerate(((15,16),(26,14))):
+        cy += 2 if puff else 0
+        a.oval(cx,cy,12,13,INK)
+        a.oval(cx+1,cy+1,10,10,'#fffdf4')
+        px = cx+5+(lean if i else 0)
+        a.oval(px,cy+3+i,5,6,INK)
+        a.box(px+1,cy+3+i,2,2,'#ffffff')
+    if puff or inside:
+        a.oval(23,29,8,8,INK)
+        a.box(25,34,4,2,'#f77b76')
+    else:
+        a.line([(22,30),(25,32),(29,31)],INK,2)
+
+
+def slipper(a, pose):
+    # The hollow heel and rubber tread keep the royal rabbit recognisably a slipper.
+    skid = pose == 2
+    for x, tilt in ((19, -6), (35, 3)):
+        dx = (-12 if skid else tilt + (-4, 3, 0, 0, 0, -2)[pose])
+        y = 12 if skid else 6
+        a.poly([(x-3,24),(x+dx-4,y+3),(x+dx-2,y),(x+dx+3,y),(x+dx+4,y+4),(x+4,24)], '#955680')
+        a.line([(x,21),(x+dx,y+3)],'#ffb5bc',6)
+        a.line([(x,20),(x+dx,y+4)],'#de6985',3)
+    a.oval(3,25,40,17,'#713e5f')
+    a.box(8,38,31,4,'#713e5f')
+    for x in range(9,39,5):
+        a.box(x,40,3,2,'#d78479')
+    a.oval(3,23,29,16,'#e47897')
+    a.oval(4,22,25,11,'#ffd3c6')
+    a.oval(6,24,20,7,'#723950')
+    a.oval(8,27,14,4,'#a65071')
+    a.oval(15,17,30,23,'#a44f76')
+    a.oval(15,16,29,21,'#f590a3')
+    a.oval(16,16,23,13,'#ffbeb9')
+    for x,y in ((14,23),(17,19),(38,19),(40,26),(16,30)):
+        a.oval(x,y,5,6,'#ffb5b4')
+    for x in (23,35):
+        a.oval(x,23,6,8,INK)
+        a.box(x+1,24,2,2,'#fffce7')
+    if pose in (0,1,2):
+        a.line([(21,21),(28,24)],INK,2)
+        a.line([(35,24),(41,21)],INK,2)
+    a.oval(25,29,15,8,'#ffe5cd')
+    a.poly([(29,29),(35,29),(32,32)],'#8b375f')
+    if pose == 5:
+        a.oval(29,32,7,6,INK)
+    else:
+        a.line([(29,33),(32,34),(35,33)],'#904666')
+    # A slightly crooked, jewel-studded crown.
+    a.poly([(21,10),(26,13),(29,6),(33,12),(37,8),(36,18),(23,19)],INK)
+    a.poly([(23,12),(27,15),(29,8),(33,14),(36,11),(35,17),(24,18)],'#ffbd37')
+    a.line([(24,16),(34,15)],'#fff089',2)
+    a.box(28,14,3,3,'#bf3556')
+    a.box(28,14,1,1,'#ffcfca')
+
+
 def draw(a, kind, pose):
-    if kind=='DustMite':dust(a,pose)
+    if kind=='OddSock':sock(a,pose)
+    elif kind=='SirSlipsALot':slipper(a,pose)
+    elif kind=='DustMite':dust(a,pose)
     elif kind=='DustBunnyKit':dust(a,pose,True)
     elif kind=='WindUpBeetle':beetle(a,pose)
     elif kind=='LostMarble':marble(a,pose)

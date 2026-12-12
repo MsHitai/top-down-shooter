@@ -89,9 +89,12 @@ or full-scene pixelation is applied to these sprites.
 
 The first six columns hold four steps, idle and preparation. Alley Dog adds lunge
 and howl columns. Row two is an alpha-identical white hit silhouette.
-All seven Under the Bed residents use this same format, drawn by `tools/bed_enemy_art.py`
+All nine Under the Bed residents use this same format, drawn by `tools/bed_enemy_art.py`
 through `enemy_art.py`: clustered dust fibres, enamelled tin and brass, swirled glass,
-wood grain and a steel spring, stitched quilt panels, and bevelled, chipped ivory.
+wood grain and a steel spring, stitched quilt panels, bevelled ivory, striped wool
+and a fuzzy slipper with a rubber sole. Odd Sock uses poses 0–2 to hop, 3 for
+the inside-out reveal and 5 to inflate. Sir Slips-a-Lot alternates 0–1 to wiggle
+its ears, skids in 2, tumbles by rotating idle pose 4 and brakes in 5.
 Their collision circles remain independent of the larger artwork.
 Multipart creatures retain their original animated appendages and combat effects: wing beats,
 pincers, shields, rotating shells/craters, veteran marks/medals, emerging worm segments, jumping

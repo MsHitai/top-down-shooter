@@ -146,7 +146,7 @@ public class StoryDirector implements Director {
             "veteran_bunnies", "veteran_asteroid", "veteran_astronaut", "veteran_alien"};
     /** The sea's creatures by SeaCreatures kind (dev builds: -Dfluffy.enemy=crab). */
     private static final String[] SEA_NAMES = {"flufferfish", "starfish", "diver", "turtle", "swordfish", "crab", "octopus"};
-    private static final String[] BED_NAMES = {"dust_mite", "wind_up_beetle", "lost_marble", "dust_bunny_kit",
+    private static final String[] BED_NAMES = {"dust_mite", "wind_up_beetle", "lost_marble", "dust_bunny_kit", "odd_sock", "sir_slips_a_lot",
             "peg_croc", "quilt_moth", "tumble_die"};
     /** Moon rooms this deep (hard mode: one sooner) send in the folk's veterans, this share of them. */
     static final int MOON_VETERAN_DEPTH = 2;
@@ -447,6 +447,13 @@ public class StoryDirector implements Director {
         return dream;
     }
 
+    private Room playtestRoom;
+    private BedCritter.Kind[] playtestResidents;
+
+    boolean dustPlaytest() {
+        return playtestRoom != null && playtestRoom == room && playtestResidents[0] == BedCritter.Kind.MITE;
+    }
+
     private void assignBedRules() {
         // Both effects can be tried at the entrance before meeting a resident.
         map.start.dreamRule = MathUtils.randomBoolean() ? Dream.Rule.BOUNCY : Dream.Rule.MOON_BOOTS;
@@ -460,6 +467,17 @@ public class StoryDirector implements Director {
         Array<Dream.Rule> bossPool = Dream.rulePool(false);
         bossPool.removeValue(Dream.Rule.TOUGH_CROWD, true);
         map.boss.dreamRule = bossPool.random();
+        playtestResidents = switch (Dev.text("bedTest")) {
+            case "dust" -> new BedCritter.Kind[]{BedCritter.Kind.MITE, BedCritter.Kind.DUST_KIT};
+            case "sock" -> new BedCritter.Kind[]{BedCritter.Kind.SOCK};
+            case "slipper" -> new BedCritter.Kind[]{BedCritter.Kind.SLIPPER};
+            case "pair" -> new BedCritter.Kind[]{BedCritter.Kind.SOCK, BedCritter.Kind.SLIPPER};
+            case null, default -> null;
+        };
+        if (playtestResidents != null) {
+            playtestRoom = deepestFight(map);
+            if (playtestRoom != null) playtestRoom.dreamRule = null;
+        }
     }
 
     public EnumSet<Dare> getDares() {
@@ -567,6 +585,7 @@ public class StoryDirector implements Director {
 
     public Room startRoom() {
         if (rematch != null) return map.start;
+        if (playtestRoom != null) return playtestRoom;
         if (Dev.flag("shop") && map.shop != null) { // dev builds: -Dfluffy.shop=true starts in the shop
             return map.shop;
         }
@@ -889,6 +908,10 @@ public class StoryDirector implements Director {
             world.sfx().play("boss", 1f);
             return;
         }
+        if (room == playtestRoom) {
+            for (BedCritter.Kind kind : playtestResidents) queue.add(BED_CRITTER + kind.ordinal());
+            return;
+        }
         // a small trap room (pits, no space to run) gets about half the enemies, fewer at a time
         boolean small = smallRoom();
         int budget = small ? 2 + room.depth / 2 + MathUtils.random(0, 1)
@@ -947,7 +970,8 @@ public class StoryDirector implements Director {
         }
         for (int i = queue.size - 1; i >= 0; i--) {
             int type = queue.get(i);
-            if (pursuer && type == BED_CRITTER + BedCritter.Kind.BEETLE.ordinal()) continue;
+            if (pursuer && type >= BED_CRITTER && type < BED_HEAVY
+                    && BedCritter.Kind.values()[type - BED_CRITTER].pursuer()) continue;
             if (formations >= formationLimit && type >= BED_HEAVY && type < BED_HEAVY + BedHeavy.Kind.values().length) continue;
             return i;
         }
@@ -987,7 +1011,7 @@ public class StoryDirector implements Director {
                     budget -= 3;
                     continue;
                 }
-                int kind = budget == 1 ? 0 : MathUtils.random(3);
+                int kind = budget == 1 ? 0 : MathUtils.random(BedCritter.Kind.values().length - 1);
                 into.add(BED_CRITTER + kind);
                 budget -= kind == 0 ? 1 : 2;
                 continue;

@@ -42,6 +42,7 @@ import java.util.Properties;
  *   <li>{@code skull} - show the living-room skull for Hard Mode and Story dares</li>
  *   <li>{@code hard} - every story run is in hard mode (not the baby's)</li>
  *   <li>{@code play=dream} / {@code play=daily} / {@code play=rush} - straight into a dream, today's dream or the boss rush</li>
+ *   <li>{@code play=underbed} with {@code bedTest=sock|slipper|pair|dust} - isolated fight (hold B in dust for round shots)</li>
  *   <li>{@code bedroom} - the kids' bedroom is there (right of the living room) without a win, and home opens in it</li>
  *   <li>{@code dreamFloor=N} - a dream (or the boss rush) starts on its floor N ({@code dreamFloor=5}: a dream boss; {@code boss=nightmare} picks any dream floor's boss)</li>
  *   <li>{@code dreamRule=glass_cannon} - every dream floor has that rule (world/Dream.Rule name)</li>

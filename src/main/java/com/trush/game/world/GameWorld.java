@@ -1,5 +1,7 @@
 package com.trush.game.world;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -5440,8 +5442,10 @@ public class GameWorld {
         for (Bullet b : playerBullets) {
             b.draw(batch, game.draw);
         }
+        boolean roundDust = Dev.ENABLED && director instanceof StoryDirector story && story.dustPlaytest()
+                && Gdx.input.isKeyPressed(Input.Keys.B);
         for (Bullet b : enemyBullets) {
-            b.draw(batch, game.draw);
+            b.draw(batch, game.draw, roundDust);
         }
         for (Grenade g : grenades) {
             g.draw(batch, game.draw);

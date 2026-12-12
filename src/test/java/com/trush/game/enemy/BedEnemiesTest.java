@@ -301,6 +301,57 @@ class BedEnemiesTest {
         }
     }
 
+    @Test void sockFillsAllFourGapsOnTheOriginalBearingAfterTheHeroDodges() {
+        BedCritter sock = new BedCritter(3f, 4f, BedCritter.Kind.SOCK);
+        firstVolley(sock);
+        assertEquals(5, shots.size);
+        target.set(1f, 1f);
+        int frames = 0;
+        while (shots.size == 5 && frames < 30) {
+            tick(sock);
+            frames++;
+        }
+        assertEquals(.35f, frames * STEP, STEP + .001f);
+        assertEquals(9, shots.size);
+        float start = shots.first().vel.angleDeg();
+        for (int i = 0; i < 9; i++) {
+            Bullet shot = shots.get(i);
+            assertEquals(Bullet.Shape.BALL, shot.shape);
+            assertEquals(4f, shot.vel.len(), .01f);
+            assertEquals(i < 5 ? i * 22f : (i - 5) * 22f + 11f,
+                    (shot.vel.angleDeg() - start + 360f) % 360f, .1f);
+        }
+    }
+
+    @Test void slipperSkidsStraightAndSneezesAlongTheSkidAfterBraking() {
+        BedCritter slipper = new BedCritter(3f, 4f, BedCritter.Kind.SLIPPER);
+        firstVolley(slipper);
+        assertEquals(2, shots.size);
+        target.set(2f, 7f);
+        for (int frame = 0; frame < 60; frame++) tick(slipper);
+        assertEquals(9, shots.size);
+        for (int i = 0; i < 6; i += 2) {
+            assertEquals(270f, shots.get(i).vel.angleDeg(), .1f);
+            assertEquals(90f, shots.get(i + 1).vel.angleDeg(), .1f);
+            if (i > 0) assertEquals(4.2f * .3f, shots.get(i).pos.x - shots.get(i - 2).pos.x, .08f);
+        }
+        assertEquals(338f, shots.get(6).vel.angleDeg(), .1f);
+        assertEquals(0f, shots.get(7).vel.angleDeg(), .1f);
+        assertEquals(22f, shots.get(8).vel.angleDeg(), .1f);
+        assertEquals(4f, slipper.pos.y, .01f);
+        for (Bullet shot : shots) assertEquals(Bullet.Shape.BALL, shot.shape);
+    }
+
+    @Test void crashingStopsTheSkidAndCancelsTheSneeze() {
+        BedCritter slipper = new BedCritter(3f, 4f, BedCritter.Kind.SLIPPER);
+        firstVolley(slipper);
+        Vector2 stopped = slipper.pos.cpy();
+        when(world.walkable(anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat())).thenReturn(false);
+        for (int frame = 0; frame < 90; frame++) tick(slipper);
+        assertEquals(stopped, slipper.pos);
+        assertEquals(2, shots.size);
+    }
+
     @Test void theMitesSecondSneezeThreadsTheFirstFansGapsAndRotatesTheSkippedOne() {
         BedCritter mite = new BedCritter(3f, 4f, BedCritter.Kind.MITE);
         firstVolley(mite);

@@ -289,7 +289,7 @@ a raft of floorboards with the dragon's head and claws rising on different sides
 Stop after each milestone for Egor to play. Use his feedback to decide what
 needs another pass before expanding the roster.
 
-1. **Combat first.** Replay the same Dust Mite and Little Dust Bunny room with
+1. **Combat first (ready for playtesting).** See [bedTest](docs/debugging.md#shortcut-reference). Replay the same Dust Mite and Little Dust Bunny room with
    the original cloud and dust art, then round bullets. Keep collision, timing,
    difficulty and gear identical. Ask which shots felt dangerous and which he
    lost track of. Then play Odd Sock and Sir Slips-a-Lot alone and together

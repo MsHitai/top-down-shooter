@@ -10,7 +10,7 @@ import com.trush.game.player.Player;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
 
-/** A sneezer, one clockwork pursuer, a banking marble, and a little dust bunny.
+/** Small residents of Under the Bed.
  * Their rests are deliberately a touch different, so a room's volleys drift in and out of step. */
 public final class BedCritter extends Enemy {
     private static final Color BANKED_GLASS = Color.valueOf("50a8b0");
@@ -18,7 +18,11 @@ public final class BedCritter extends Enemy {
         MITE("DustMite", "d5b9db", 15f),
         BEETLE("WindUpBeetle", "f0cb81", 29f),
         MARBLE("LostMarble", "83e8e3", 24f),
-        DUST_KIT("DustBunnyKit", "cbbadf", 12f);
+        DUST_KIT("DustBunnyKit", "cbbadf", 12f),
+        SOCK("OddSock", "ff5e3a", 21f),
+        SLIPPER("SirSlipsALot", "ff5e3a", 29f);
+
+        public boolean pursuer() { return this == BEETLE || this == SLIPPER; }
 
         final String id;
         final Color color;
@@ -31,7 +35,7 @@ public final class BedCritter extends Enemy {
         }
     }
 
-    private enum Phase { REST, MOVE, WINDUP, RECOVER }
+    private enum Phase { REST, MOVE, WINDUP, RECOVER, TUMBLE }
     private final Kind kind;
     private final Vector2 bankTarget = new Vector2();
     private Phase phase = Phase.REST;
@@ -49,8 +53,8 @@ public final class BedCritter extends Enemy {
         squishable = kind == Kind.DUST_KIT;
     }
 
-    /** Only this resident actively runs into the player. The director allows one at a time. */
-    public boolean isPursuer() { return kind == Kind.BEETLE; }
+    /** Pursuers actively run into the player. The director allows one at a time. */
+    public boolean isPursuer() { return kind.pursuer(); }
     @Override public String dexId() { return kind.id; }
     @Override public float feetY() { return pos.y - radius * .6f; }
 
@@ -61,9 +65,104 @@ public final class BedCritter extends Enemy {
         }
         timer -= delta;
         switch (kind) {
+            case SOCK -> sock(delta, world);
+            case SLIPPER -> slipper(delta, world);
             case MITE -> sneezer(delta, world);
             case BEETLE -> beetle(delta, world);
             case MARBLE, DUST_KIT -> sideways(delta, world);
+        }
+    }
+
+    private static final float HOP = .24f;
+    private static final float SKID = 1f;
+    private static final float TUMBLE = .65f;
+
+    private void sock(float delta, GameWorld world) {
+        switch (phase) {
+            case REST -> {
+                if (timer <= 0) {
+                    heading = aimAngle + (turn++ % 2 == 0 ? 90 : -90);
+                    phase = Phase.MOVE;
+                    timer = HOP;
+                }
+            }
+            case MOVE -> {
+                step(world, heading, 1.8f * delta);
+                if (timer <= 0) {
+                    if (!ready(world)) {
+                        rest(.2f);
+                        return;
+                    }
+                    attackHeading = aimAngle;
+                    phase = Phase.WINDUP;
+                    timer = .38f;
+                }
+            }
+            case WINDUP -> {
+                if (timer <= 0) {
+                    for (int i = -2; i <= 2; i++) fire(world, attackHeading + i * 22f, 4f, Bullet.Shape.BALL);
+                    world.sfx().play("pop", .5f);
+                    phase = Phase.RECOVER;
+                    timer = .35f;
+                }
+            }
+            case RECOVER -> {
+                if (timer <= 0) {
+                    // Same bearing, even if the hero crossed behind us during the pop.
+                    for (int i = -3; i <= 3; i += 2) fire(world, attackHeading + i * 11f, 4f, Bullet.Shape.BALL);
+                    world.sfx().play("pop", .35f);
+                    rest(.85f);
+                }
+            }
+        }
+    }
+
+    private void slipper(float delta, GameWorld world) {
+        switch (phase) {
+            case REST -> {
+                if (timer <= 0) {
+                    heading = aimAngle;
+                    phase = Phase.WINDUP;
+                    timer = .5f;
+                    world.sfx().play("swish", .35f);
+                }
+            }
+            case WINDUP -> {
+                if (timer > .2f) step(world, heading + 180f, delta);
+                if (timer <= 0) {
+                    phase = Phase.MOVE;
+                    timer = SKID;
+                    exhaustTimer = .3f;
+                }
+            }
+            case MOVE -> {
+                if (!step(world, heading, 4.2f * delta)) {
+                    phase = Phase.TUMBLE;
+                    timer = TUMBLE;
+                    world.sfx().play("body_fall", .45f);
+                    return;
+                }
+                exhaustTimer -= delta;
+                if (exhaustTimer <= 0) {
+                    fire(world, heading - 90f, 3.6f, Bullet.Shape.BALL);
+                    fire(world, heading + 90f, 3.6f, Bullet.Shape.BALL);
+                    exhaustTimer += .3f;
+                }
+                if (timer <= 0) {
+                    phase = Phase.RECOVER;
+                    timer = .22f;
+                }
+            }
+            case RECOVER -> {
+                if (timer <= 0) {
+                    for (int i = -1; i <= 1; i++) fire(world, heading + i * 22f, 4f, Bullet.Shape.BALL);
+                    world.sfx().play("hiss", .35f);
+                    rest(.9f);
+                }
+            }
+            case TUMBLE -> {
+                if (timer <= 0) rest(.9f);
+            }
         }
     }
 
@@ -229,6 +328,32 @@ public final class BedCritter extends Enemy {
     }
 
     @Override protected void drawBody(SpriteBatch b, Draw d) {
+        if (kind == Kind.SOCK) {
+            float jump = phase == Phase.MOVE ? MathUtils.sin(MathUtils.PI * timer / HOP) : 0f;
+            boolean aiming = phase == Phase.WINDUP || phase == Phase.RECOVER;
+            int pose = phase == Phase.RECOVER ? 3 : phase == Phase.WINDUP ? 5
+                    : phase == Phase.MOVE ? (int) (timer / HOP * 2.99f) : 4;
+            d.cast.centeredPose(b, kind.id, pos.x, pos.y + .15f * jump, pose,
+                    aiming ? MathUtils.cosDeg(attackHeading) >= 0 : facingRight(), flash > 0, c(Color.WHITE), 1f);
+            return;
+        }
+        if (kind == Kind.SLIPPER) {
+            boolean right = phase == Phase.REST ? facingRight() : MathUtils.cosDeg(heading) >= 0;
+            if (phase == Phase.TUMBLE) {
+                float t = 1f - timer / TUMBLE;
+                d.cast.rotated(b, kind.id, pos.x, pos.y + .18f * MathUtils.sin(t * MathUtils.PI),
+                        right ? 1f : -1f, 1f, (right ? -360 : 360) * t, false, flash > 0, c(Color.WHITE));
+            } else {
+                int pose = switch (phase) {
+                    case WINDUP -> (int) (timer * 16) % 2;
+                    case MOVE -> 2;
+                    case RECOVER -> 5;
+                    default -> 4;
+                };
+                d.cast.centeredPose(b, kind.id, pos.x, pos.y, pose, right, flash > 0, c(Color.WHITE), 1f);
+            }
+            return;
+        }
         boolean preparing = phase == Phase.WINDUP || phase == Phase.RECOVER;
         float scale = kind == Kind.MITE ? .84f : kind == Kind.DUST_KIT ? .9f : 1.04f;
         float hop = kind == Kind.DUST_KIT && phase == Phase.MOVE

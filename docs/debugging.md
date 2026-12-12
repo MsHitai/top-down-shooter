@@ -74,8 +74,15 @@ a normal build ignores them. Pass them as JVM options, e.g.
 - `-Dfluffy.play=underbed` - straight to Under the Bed. Pair with `-Dfluffy.hero=baby`
   (or another hero) and `-Dfluffy.bossRoom=true` to try their boss.
   Add `-Dfluffy.fight=true` to start in a combat room, and `-Dfluffy.enemy=dust_mite`,
-  `wind_up_beetle`, `lost_marble`, `peg_croc`, `quilt_moth` or `tumble_die` to try one
+  `wind_up_beetle`, `lost_marble`, `odd_sock`, `sir_slips_a_lot`, `peg_croc`, `quilt_moth` or `tumble_die` to try one
   resident's attacks. `dust_bunny_kit` selects the Little Dust Bunny from regular combat rooms.
+- `-Dfluffy.play=underbed -Dfluffy.bedTest=pair -Dfluffy.prefs=bed-test` starts
+  in a roomy fight with Odd Sock and Sir Slips-a-Lot, no room modifier and no
+  reinforcements. Use `sock` or `slipper` for one enemy. Use `dust` for a Dust
+  Mite and a Little Dust Bunny. Hold **B** in that room to draw their shots as
+  round bullets, including ones already in flight. Release to restore the
+  original art. Colour, speed, hitboxes, timing and damage stay the same.
+  The rest of the floor uses normal encounters.
 - `-Dfluffy.play=home -Dfluffy.bedroom=true -Dfluffy.underBed=true` - try the unlocked
   entrance at the foot of the bed.
 - `-Dfluffy.dreamFloor=N` - a dream (or the boss rush) starts on its floor N (`5`: a dream boss; with `-Dfluffy.boss=nightmare` any dream floor gets that boss, `-Dfluffy.bossRoom=true` starts in its arena)

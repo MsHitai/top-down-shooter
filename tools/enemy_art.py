@@ -179,7 +179,7 @@ EXTRA_CAST = ('Biker','LampMimic','CubeIce','CubeLead','Angel','AngelBow','Cheru
               'Ufo','MoonGolem','GolemHead','CheeseWorm','WormHead','Starfish','Swordfish',
               'ShapeCircle','ShapeSquare','ShapeTriangle','ShapeStar',
               'CrabClaw','GolemFist','RustDrum','RaccoonHead')
-BED_CAST = ('DustMite', 'WindUpBeetle', 'LostMarble', 'DustBunnyKit', 'PegCroc', 'QuiltMoth', 'TumbleDie')
+BED_CAST = ('OddSock', 'SirSlipsALot', 'DustMite', 'WindUpBeetle', 'LostMarble', 'DustBunnyKit', 'PegCroc', 'QuiltMoth', 'TumbleDie')
 CAST_SHEETS += EXTRA_CAST + BED_CAST
 
 def extra(a,kind,pose):

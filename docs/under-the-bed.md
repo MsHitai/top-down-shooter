@@ -37,8 +37,8 @@ the hero multiplier, and a fractional point gives a chance to round up. Hard mod
 its own larger groups. See the [floor benchmark](balancing.md#under-the-bed-floor-calibration)
 for the survival target and measured routes.
 
-Simultaneous residents cap at four normal or five hard. Only
-one Wind-up Beetle may pursue at a time. Heavy formation caps are one in small rooms,
+Simultaneous residents cap at four normal or five hard. Wind-up Beetles
+and Sir Slips-a-Lot share a single pursuer slot. Heavy formation caps are one in small rooms,
 two in roomy fights, or three in deep hard-mode fights. Both active and pending actors
 count. Rolling the total budget and admitting the next spawn are separate constraints.
 
@@ -49,12 +49,18 @@ before any world boss styling, which does not apply to these regular enemies).
 | Resident | Current attack |
 | --- | --- |
 | Dust Mite | Five-shot fan, then three shots chosen from four gaps, leaving a rotating opening |
+| Odd Sock | Hops sideways, inflates and locks its aim. Five round shots 22° apart, then four through the gaps 0.35 s later as the sock turns inside out |
+| Sir Slips-a-Lot | Backs up with wiggling ears, then skids straight for one second. Fires to both sides every 0.30 s and brakes for a forward three-shot sneeze. Hitting a wall, pit edge or solid obstacle during the skid makes it tumble and lose the sneeze |
 | Wind-up Beetle | Pursuit with sideways exhaust, then a ten-shot ring after stopping |
 | Lost Marble | Two bank shots toward each side wall, three direct shots, then one reacquired shot |
 | Little Dust Bunny | Three-shot fan, then a two-shot follow-up; can be squished |
 | Clothespeg Croc | Two five-tooth closing courses and a four-shot central fan |
 | Quilt Moth | Four parallel ribbons of six bullets; fixed heading and shared translated courses |
 | Tumble Die | Two thirteen-shot open squares, 0.22 s apart, second rotated 12 degrees |
+
+Both newcomers cost two encounter points. Their regular attacks use round
+enemy bullets. The [dev shortcuts](debugging.md#shortcut-reference) isolate
+either enemy or the pair and provide a separate dust projectile comparison.
 
 Before difficulty scaling, the Croc's closing teeth travel at about 4.19 world units
 per second and its central fan at about 3.53.

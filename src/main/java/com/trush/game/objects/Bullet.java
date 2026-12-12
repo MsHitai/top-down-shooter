@@ -422,6 +422,11 @@ public class Bullet {
     }
 
     public void draw(SpriteBatch b, Draw d) {
+        draw(b, d, false);
+    }
+
+    /** Preview the same shots as orbs without changing their simulation or stored shape. */
+    public void draw(SpriteBatch b, Draw d, boolean roundDust) {
         if (delay > 0) {
             return; // still in the pod
         }
@@ -447,7 +452,7 @@ public class Bullet {
             d.ring(b, pos.x, pos.y, radius, color, 0.9f);
             d.ring(b, pos.x - radius * 0.08f, pos.y + radius * 0.1f, radius * 0.75f, Color.WHITE, 0.3f);
             d.circle(b, pos.x - radius * 0.35f, pos.y + radius * 0.35f, radius * 0.25f, Color.WHITE, 0.9f);
-        } else if (shape != Shape.BALL) {
+        } else if (shape != Shape.BALL && !(roundDust && (shape == Shape.CLOUD || shape == Shape.DUST))) {
             drawShape(b, d);
         } else if (fromPlayer) {
             d.circle(b, pos.x, pos.y, radius * 1.9f, color, 0.25f);
