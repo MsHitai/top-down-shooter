@@ -222,19 +222,18 @@ That gives each hero nine possible boss pairings before the personal fight.
 
 All six newcomers are playable on the current floor for comparison. When
 splitting the route, keep the seven original residents and introduce two newcomers per
-floor and bring earlier ones back in new pairings. Give all six the game's
-ordinary bright round enemy bullets initially. Put the joke in the animation
-and the rhythm of the shots. Telegraph on the enemy, never with aim lines.
+floor. Bring earlier ones back in new pairings. Telegraph on the enemy, never
+with aim lines. See the [current patterns](docs/under-the-bed.md#encounter-rules).
 Counts and timings below are starting points for playtesting.
 
 | Debut | Resident | What Egor sees and how to dodge it |
 |---|---|---|
-| Dustlands | **Odd Sock** | A striped sock hops on its heel, plants its toe and inflates like a balloon. It spits five bullets in a fan, then turns inside out with a pop and fires four through the original gaps 0.35 s later. Both volleys use the same aim. Step through the first fan and slip into a lane it just vacated. |
-| Dustlands | **Sir Slips-a-Lot** | A fuzzy slipper with a tiny crown backs up, wiggles its ears and skids in a straight line. It spits a pair of bullets sideways every 0.3 s, leaving two moving combs. Get behind it before it brakes and sneezes a three-shot fan straight ahead. If it hits a wall first, it tumbles heel over toe instead. |
-| Lost & Found | **Channel Changer** | A lost TV remote runs on two leaking batteries. Its volume buttons light up in turn. Volume up sweeps seven single shots across a 90° arc. Volume down sweeps back twice as fast, skipping every other shot. Follow the first sweep, then cut through a gap on the way back. |
-| Lost & Found | **Chattering Teeth** | Wind-up dentures snap twice. The first clack launches two parallel files of three bullets with a walking lane between them. The second sends one fast shot down the middle after the files pass. Step out of the lane on the second clack. |
-| Deep Dark | **The Other Sock** | The missing half of the pair wears its stripes backwards. It fires the four gap shots first, then the five-shot fan. When the socks meet they hop together, touch toes and alternate attacks. Give each a full turn so the two fans never seal each other's gaps. |
-| Deep Dark | **Night Light** | A plug-in moon on tiny legs yawns and shuts one eye. It fires an 18-position ring with three adjacent shots missing on the open-eye side. It blinks, swaps eyes and fires the mirrored ring. Circle toward the open eye or roll through the second ring. When defeated it asks for the light to stay on. |
+| Dustlands | **Odd Sock** | The flying sock flips inside out halfway to you. Move away from the flash to get space between the straight and wobbling spokes. |
+| Dustlands | **Sir Slips-a-Lot** | Seven pairs curl out behind the skidding slipper. Bait a crash to cancel the three ricochets. |
+| Lost & Found | **Channel Changer** | Three rapid bursts of static. Change lanes between bursts as the remote takes fresh aim. |
+| Lost & Found | **Chattering Teeth** | Each clack sends a fresh row of three shots. Step between teeth and shift again when the next row comes. |
+| Deep Dark | **The Other Sock** | The sock scatters four kernels that pop separately. Choose a gap between them. The reunited pair takes turns. |
+| Deep Dark | **Night Light** | A wide hoop rolls across the floor with an opening on the lit side. Draw the golden fireflies away, then cut back as they turn red. |
 
 Use the existing room and pursuer caps. Count the slipper as a pursuer alongside
 the Wind-up Beetle. Start with one sweeping or ring attack at a time in small
@@ -294,10 +293,9 @@ needs another pass before expanding the roster.
    the original cloud and dust art, then round bullets. Keep collision, timing,
    difficulty and gear identical. Ask which shots felt dangerous and which he
    lost track of. Then play Odd Sock and Sir Slips-a-Lot alone and together
-   on the existing floor. Can he predict the second volley and use the skid
-   against the slipper? Which enemy would he want to meet again?
-   Both newcomers were fun in the first playtest. Leave the slipper's difficulty
-   unchanged for now. Try a single floor-wide modifier and compare all six
+   on the existing floor. The first patterns felt too close to the campaign's
+   shotgun fans and paired shots. Can Egor now identify each enemy from the
+   dodge alone? Try a single floor-wide modifier and compare all six
    newcomers with the moth and croc in Tough Crowd before deciding which enemies
    to keep in that pool.
 2. **Run structure.** Prototype three short floors using temporary encounters,

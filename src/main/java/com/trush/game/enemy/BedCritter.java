@@ -97,28 +97,25 @@ public final class BedCritter extends Enemy {
                     timer = .35f;
                 }
             }
-            case WINDUP -> {
+            case WINDUP, RECOVER -> {
                 if (timer > 0) return;
-                attackHeading = aimAngle;
-                // Two parallel files, offset from the same centreline.
-                for (int side = -1; side <= 1; side += 2) {
-                    float x = pos.x - side * .23f * MathUtils.sinDeg(attackHeading);
-                    float y = pos.y + side * .23f * MathUtils.cosDeg(attackHeading);
-                    for (int i = 0; i < 3; i++) {
-                        Bullet tooth = world.spawnEnemyBullet(x, y, attackHeading, 4f * world.getDifficulty());
-                        tooth.delay = i * .12f;
-                        tooth.life = 3.2f;
-                    }
+                // Re-aim the whole row on each clack. Leave a walking gap between teeth.
+                float dx = -.44f * MathUtils.sinDeg(aimAngle);
+                float dy = .44f * MathUtils.cosDeg(aimAngle);
+                for (int side = -1; side <= 1; side++) {
+                    float x = pos.x + side * dx, y = pos.y + side * dy;
+                    if (side != 0 && !world.hasLineOfSight(pos.x, pos.y, x, y, .065f)) continue;
+                    Bullet tooth = world.spawnEnemyBullet(x, y, aimAngle, 4f * world.getDifficulty());
+                    tooth.life = 3.2f;
                 }
                 world.sfx().play("reload", .5f);
-                phase = Phase.RECOVER;
-                timer = .66f;
-            }
-            case RECOVER -> {
-                if (timer > 0) return;
-                fire(world, attackHeading, 5f, Bullet.Shape.BALL);
-                world.sfx().play("reload", .5f);
-                rest(1.05f);
+                if (++turn == 3) {
+                    turn = 0;
+                    rest(1.05f);
+                } else {
+                    phase = Phase.RECOVER;
+                    timer = .18f;
+                }
             }
         }
     }
@@ -175,22 +172,21 @@ public final class BedCritter extends Enemy {
             }
             case WINDUP -> {
                 if (timer <= 0) {
-                    sockFan(world, kind == Kind.OTHER_SOCK);
-                    world.sfx().play("pop", .5f);
+                    Bullet sock = fire(world, attackHeading, 3.8f, Bullet.Shape.SOCK);
+                    BedShots.sock(sock, distanceToPlayer(world), kind == Kind.OTHER_SOCK);
+                    world.sfx().play("swish", .5f);
                     phase = Phase.RECOVER;
-                    timer = .35f;
+                    timer = .68f;
                 }
             }
             case RECOVER -> {
                 if (timer <= 0) {
-                    sockFan(world, kind == Kind.SOCK);
-                    world.sfx().play("pop", .35f);
                     if (partner != null) {
                         waiting = true;
                         partner.waiting = false;
                         partner.timer = .28f;
                     }
-                    rest(.85f);
+                    rest(kind == Kind.OTHER_SOCK ? 1.65f : 1.1f);
                 }
             }
         }
@@ -200,11 +196,6 @@ public final class BedCritter extends Enemy {
         attackHeading = aimAngle;
         phase = Phase.WINDUP;
         timer = .38f;
-    }
-
-    private void sockFan(GameWorld world, boolean gaps) {
-        int edge = gaps ? 3 : 4;
-        for (int i = -edge; i <= edge; i += 2) fire(world, attackHeading + i * 11f, 4f, Bullet.Shape.BALL);
     }
 
     private void slipper(float delta, GameWorld world) {
@@ -222,7 +213,8 @@ public final class BedCritter extends Enemy {
                 if (timer <= 0) {
                     phase = Phase.MOVE;
                     timer = SKID;
-                    exhaustTimer = .3f;
+                    exhaustTimer = .14f;
+                    turn = 0;
                 }
             }
             case MOVE -> {
@@ -234,9 +226,12 @@ public final class BedCritter extends Enemy {
                 }
                 exhaustTimer -= delta;
                 if (exhaustTimer <= 0) {
-                    fire(world, heading - 90f, 3.6f, Bullet.Shape.BALL);
-                    fire(world, heading + 90f, 3.6f, Bullet.Shape.BALL);
-                    exhaustTimer += .3f;
+                    float angle = 100f + 8f * turn++;
+                    for (int side = -1; side <= 1; side += 2) {
+                        Bullet wake = fire(world, heading + side * angle, 2.8f, Bullet.Shape.BALL);
+                        wake.curve = -side * 32f;
+                    }
+                    exhaustTimer += .14f;
                 }
                 if (timer <= 0) {
                     phase = Phase.RECOVER;
@@ -245,7 +240,10 @@ public final class BedCritter extends Enemy {
             }
             case RECOVER -> {
                 if (timer <= 0) {
-                    for (int i = -1; i <= 1; i++) fire(world, heading + i * 22f, 4f, Bullet.Shape.BALL);
+                    for (int i = -1; i <= 1; i++) {
+                        Bullet bounced = fire(world, heading + i * 38f, 4f, Bullet.Shape.BALL);
+                        bounced.bounces = 1;
+                    }
                     world.sfx().play("hiss", .35f);
                     rest(.9f);
                 }
@@ -419,7 +417,7 @@ public final class BedCritter extends Enemy {
 
     @Override protected void drawBody(SpriteBatch b, Draw d) {
         if (kind == Kind.TEETH) {
-            int pose = phase == Phase.WINDUP ? 5 : phase == Phase.RECOVER ? (timer > .43f ? 2 : 3)
+            int pose = phase == Phase.WINDUP ? 5 : phase == Phase.RECOVER ? (timer > .09f ? 2 : 3)
                     : timer > .95f ? 2 : (int) (walkTime * 9) % 2;
             d.cast.centeredPose(b, kind.id, pos.x, pos.y, pose, facingRight(), flash > 0, c(Color.WHITE), 1f);
             return;

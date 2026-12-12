@@ -58,7 +58,7 @@ public final class BedHeavy extends Enemy {
         if (beat > 0) {
             timer -= delta;
             if (timer <= 0) {
-                if (kind == Kind.REMOTE) sweep(world);
+                if (kind == Kind.REMOTE) staticBurst(world);
                 else blink(world);
             }
             return;
@@ -87,7 +87,7 @@ public final class BedHeavy extends Enemy {
         if (kind == Kind.REMOTE || kind == Kind.LIGHT) {
             preparing = false;
             heading = aimAngle;
-            if (kind == Kind.REMOTE) sweep(world);
+            if (kind == Kind.REMOTE) staticBurst(world);
             else blink(world);
             return;
         }
@@ -115,40 +115,52 @@ public final class BedHeavy extends Enemy {
         timer = kind == Kind.TUMBLE_DIE ? 1.7f : 1.15f;
     }
 
-    // A held volume button sweeps seven channels. On the way down skip alternate
-    // channels in the same time per shot, doubling the angular speed.
-    private void sweep(GameWorld world) {
-        int channel = beat < 7 ? beat : 6 - 2 * (beat - 7);
-        shoot(world, pos, heading + (channel - 3) * 15f, 4f, Bullet.Shape.BALL);
-        if (beat == 0 || beat == 7) world.sfx().play("zap", .35f);
-        beat++;
-        if (beat == 11) {
+    // Three short runs of static. Each locks on once, then drifts off the old aim.
+    private void staticBurst(GameWorld world) {
+        if (beat % 5 == 0) {
+            heading = aimAngle;
+            world.sfx().play("zap", .35f);
+        }
+        int index = beat % 5;
+        float offset = (index % 2 == 0 ? 1 : -1) * index * 1.8f;
+        Bullet pulse = shoot(world, pos, heading + offset, 4.5f, Bullet.Shape.BALL);
+        if (index != 0) pulse.synchronizedWobble((index % 2 == 0 ? 1 : -1) * 145f);
+        if (++beat == 15) {
             turn++;
             beat = 0;
-            timer = 1f;
+            timer = 1.05f;
         } else {
-            timer += beat == 7 ? .28f : .095f;
+            timer += beat % 5 == 0 ? .19f : .065f;
         }
     }
 
-    private boolean rightEye() { return (turn + beat) % 2 == 0; }
+    private boolean rightEye() { return turn % 2 == 0; }
 
     private void blink(GameWorld world) {
-        // Keep a spoke on the original aim. Centre the missing three on the
-        // horizontal spoke closest to the illuminated eye, even on diagonal aim.
-        int gap = Math.round(((rightEye() ? 0f : 180f) - heading) / 20f);
-        for (int i = 2; i <= 16; i++) {
-            shoot(world, pos, heading + (gap + i) * 20f, 3.45f, Bullet.Shape.BALL);
-        }
-        world.sfx().play("twang", .35f);
         if (beat == 0) {
+            // An expanding hoop rolls towards the target. Each spoke grows from
+            // the lamp, so a wall can cut a section out before it reaches full size.
+            float dx = MathUtils.cosDeg(heading), dy = MathUtils.sinDeg(heading);
+            int gap = rightEye() ? 0 : 12;
+            for (int i = 2; i <= 22; i++) {
+                float angle = (gap + i) * 15f;
+                Vector2 rim = new Vector2(pos).add(dx * 1.45f + MathUtils.cosDeg(angle) * 1.15f,
+                        dy * 1.45f + MathUtils.sinDeg(angle) * 1.15f);
+                Vector2 end = new Vector2(rim).add(dx * 12f, dy * 12f);
+                Bullet bead = shoot(world, pos, heading, 3.1f, Bullet.Shape.BALL);
+                bead.followCourse(new Vector2[]{pos.cpy(), rim, end}, 1.45f, 1f);
+            }
             beat = 1;
             timer = .82f;
         } else {
+            for (int i = -1; i <= 1; i++) {
+                BedShots.firefly(shoot(world, pos, aimAngle + i * 52f, 2.65f, Bullet.Shape.BALL));
+            }
             beat = 0;
             turn++;
             timer = 1.65f;
         }
+        world.sfx().play("twang", .35f);
     }
 
     @Override public void dropLoot(GameWorld world) {
@@ -265,7 +277,7 @@ public final class BedHeavy extends Enemy {
         if (kind == Kind.LIGHT || kind == Kind.REMOTE) {
             int pose = timer < .4f ? 4 : (int) (walkTime * 8) % 2;
             if (preparing || beat > 0) {
-                if (kind == Kind.LIGHT) pose = beat > 0 && timer > .62f ? 5 : rightEye() ? 2 : 3;
+                if (kind == Kind.LIGHT) pose = beat > 0 && timer < .32f ? 5 : rightEye() ? 2 : 3;
                 else pose = beat >= 7 ? 3 : 2;
             }
             d.cast.centeredPose(b, kind.id, pos.x, pos.y, pose, true, flash > 0, c(Color.WHITE), 1.25f);

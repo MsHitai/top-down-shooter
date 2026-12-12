@@ -114,6 +114,33 @@ class DreamModifiersTest {
         assertEquals(0f, world.getBlankCalm());
     }
 
+    @Test void onlyLiveShotsSplitAndChildrenWaitUntilTheNextFrame() {
+        GameWorld world = underBed(Dream.Rule.BOUNCY);
+        world.getRoom().props.clear();
+        float x = world.getPlayer().centerX() + 1f;
+        float y = world.getPlayer().hitboxY();
+        Bullet.Flight split = (b, w, age, step) -> {
+            b.alive = false;
+            w.spawnEnemyBullet(b.pos.x, b.pos.y, 0f, 4f);
+        };
+        Bullet blanked = world.spawnEnemyBullet(x, y, 0f, 1f);
+        blanked.flight = split;
+        world.clearEnemyBullets(x, y, .5f);
+        Bullet blocked = world.spawnEnemyBullet(x, y, 0f, 1f);
+        blocked.flight = split;
+        blocked.pos.x = Arena.now.worldW + .3f;
+        Bullet live = world.spawnEnemyBullet(x, y, 0f, 1f);
+        live.flight = split;
+        world.updateEnemyBullets(.02f);
+        assertTrue(blanked.blanked);
+        assertFalse(blocked.alive);
+        assertEquals(1, world.getEnemyBullets().size);
+        Bullet child = world.getEnemyBullets().first();
+        assertEquals(live.pos, child.pos);
+        world.updateEnemyBullets(.02f);
+        assertEquals(live.pos.x + .08f, child.pos.x, .001f);
+    }
+
     @Test void fallingDustMarksAFixedSpotBeforeHittingAndStopsOnClear() {
         GameWorld world = underBed(Dream.Rule.FALLING_DUST);
         world.getRoom().setLocked(true);

@@ -9,6 +9,12 @@ synergies. `GameWorld` owns projectile movement and collision, with special path
 beams, melee, flashes, shouts, lobbed explosives and meteors. `Bullet` stores motion and
 behavior flags; its drawing shape does not define its collision geometry.
 
+An enemy shot can carry a `Bullet.Flight` callback. After movement and collision,
+`GameWorld.updateEnemyBullets` advances it only for surviving shots, using the
+same time scaling as movement. Fragments start moving the next frame.
+[Under the Bed](under-the-bed.md#encounter-rules) uses this for sock bursts,
+popping kernels and short-lived tracking.
+
 Projectile hits are circle-based. The player's belly hitbox is smaller than the visible
 body; enemy subclasses can override `bodyContains` for large or multipart targets.
 Fast player shots use path checks so a target between frames can still be hit.

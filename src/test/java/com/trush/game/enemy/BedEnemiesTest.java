@@ -264,7 +264,8 @@ class BedEnemiesTest {
                     tick(enemy);
                     if (enemy instanceof BedCritter critter && critter.isPursuer()
                             && enemy.pos.dst(target) < enemy.radius * .8f + .1f) hit = true;
-                    for (Bullet shot : shots) {
+                    for (int i = shots.size - 1; i >= 0; i--) {
+                        Bullet shot = shots.get(i);
                         if (!shot.alive) continue;
                         if (shot.delay > 0) { shot.update(STEP); continue; }
                         shot.update(STEP);
@@ -278,6 +279,7 @@ class BedEnemiesTest {
                             shot.onBounce();
                         }
                         if (shot.pos.dst(target) < shot.radius * shot.hitScale + .1f) hit = true;
+                        shot.advanceFlight(world, STEP);
                     }
                 }
                 assertTrue(hit, enemy.dexId() + " must hit a stationary hero from direction " + direction);
@@ -290,62 +292,105 @@ class BedEnemiesTest {
         for (BedCritter.Kind kind : BedCritter.Kind.values()) {
             shots.clear();
             Enemy enemy = new BedCritter(3f, 4f, kind);
-            for (int frame = 0; frame < 720; frame++) tick(enemy);
+            for (int frame = 0; frame < 720; frame++) {
+                tick(enemy);
+                advanceShots(STEP);
+            }
             assertTrue(shots.size >= 20 && shots.size <= 80, kind + " must keep moderate pressure over twelve seconds: " + shots.size);
         }
         for (BedHeavy.Kind kind : BedHeavy.Kind.values()) {
             shots.clear();
             Enemy enemy = new BedHeavy(3f, 4f, kind);
-            for (int frame = 0; frame < 720; frame++) tick(enemy);
+            for (int frame = 0; frame < 720; frame++) {
+                tick(enemy);
+                advanceShots(STEP);
+            }
             assertTrue(shots.size >= 45 && shots.size <= 165, kind + " must leave breathing room between formations over twelve seconds: " + shots.size);
         }
     }
 
-    @Test void volumeUpSweepsSevenChannelsAndVolumeDownSkipsAlternateLanes() {
+    private void advanceShots(float seconds) {
+        for (int frame = 0; frame < Math.round(seconds / STEP); frame++) {
+            for (int i = shots.size - 1; i >= 0; i--) {
+                Bullet b = shots.get(i);
+                if (!b.alive) continue;
+                b.update(STEP);
+                b.advanceFlight(world, STEP);
+            }
+        }
+    }
+
+    @Test void remoteLocksFiveShotsPerChannelThenReacquires() {
         BedHeavy remote = new BedHeavy(3f, 4f, BedHeavy.Kind.REMOTE);
         firstVolley(remote);
         float start = shots.first().vel.angleDeg();
-        target.set(1f, 1f);
+        target.set(remote.pos.x, remote.pos.y + 2f);
         for (int i = 0; i < 80; i++) tick(remote);
-        int[] offsets = {0, 15, 30, 45, 60, 75, 90, 90, 60, 30, 0};
-        assertEquals(offsets.length, shots.size);
-        for (int i = 0; i < offsets.length; i++) {
-            assertEquals(offsets[i], (shots.get(i).vel.angleDeg() - start + 360f) % 360f, .1f);
+        assertEquals(15, shots.size);
+        for (int i = 0; i < 15; i++) {
+            int index = i % 5;
+            Bullet b = shots.get(i);
+            float offset = (b.vel.angleDeg() - (i < 5 ? start : 90f) + 540f) % 360f - 180f;
+            assertEquals(index * 1.8f * (index % 2 == 0 ? 1 : -1), offset, .1f);
+            assertEquals(index == 0, b.wobble == 0);
         }
     }
 
-    @Test void nightLightSwapsItsThreeMissingSpokesWhenItBlinks() {
+    @Test void lightUnfoldsAWideMovingHoopThenReleasesFireflies() {
         BedHeavy light = new BedHeavy(3f, 4f, BedHeavy.Kind.LIGHT);
         firstVolley(light);
-        assertEquals(15, shots.size);
-        target.set(3f, 7f);
-        for (int i = 0; i < 55; i++) tick(light);
-        assertEquals(30, shots.size);
-        for (int i = 0; i < 15; i++) {
-            Vector2 first = shots.get(i).vel;
-            assertTrue(first.x < first.len() * .87f, "right eye leaves the right side open");
-            assertEquals(0f, first.cpy().add(shots.get(i + 15).vel).len(), .01f);
-            if (i > 0) assertEquals(20f, first.angleDeg(shots.get(i - 1).vel), .1f);
+        assertEquals(21, shots.size);
+        Vector2 centre = light.pos.cpy().mulAdd(shots.first().vel, .6f);
+        for (Bullet b : shots) {
+            b.update(.6f);
+            assertEquals(1.15f, centre.dst(b.pos), .005f);
+            assertTrue(b.pos.x - centre.x < 1.01f, "leave a gap on the open eye side");
         }
+        for (int i = 0; i < 55; i++) tick(light);
+        assertEquals(24, shots.size);
+        assertTrue(shots.peek().flight != null);
     }
 
-    @Test void teethSendTwoParallelFilesThenFillTheMiddleOnTheSecondClack() {
+    @Test void firefliesFollowTheDecoyThenCommitEvenIfTheTargetMovesBehindThem() {
+        Bullet b = world.spawnEnemyBullet(3f, 4f, 0f, 1f);
+        BedShots.firefly(b);
+        when(world.hasDecoy()).thenReturn(true);
+        when(world.decoyX()).thenReturn(3f);
+        when(world.decoyY()).thenReturn(7f);
+        advanceShots(.4f);
+        assertEquals(30f, b.vel.angleDeg(), .1f);
+        advanceShots(.5f);
+        Vector2 locked = b.vel.cpy();
+        assertTrue(locked.angleDeg() <= 64f);
+        when(world.hasDecoy()).thenReturn(false);
+        advanceShots(.5f);
+        assertEquals(locked, b.vel);
+
+        Bullet close = world.spawnEnemyBullet(target.x - .3f, target.y, 90f, 1f);
+        BedShots.firefly(close);
+        advanceShots(.1f);
+        assertEquals(90f, close.vel.angleDeg(), .1f);
+    }
+
+    @Test void teethReAimThreeParallelLanesOnEachClack() {
         BedCritter teeth = new BedCritter(3f, 4f, BedCritter.Kind.TEETH);
         firstVolley(teeth);
-        assertEquals(6, shots.size);
+        assertEquals(3, shots.size);
         Vector2 centre = teeth.pos.cpy();
-        Vector2 forward = shots.first().vel.cpy().nor();
-        for (int i = 0; i < 6; i++) {
+        target.set(centre.x, centre.y + 2f);
+        for (int i = 0; i < 12; i++) tick(teeth);
+        assertEquals(6, shots.size);
+        target.set(centre.x - 2f, centre.y);
+        for (int i = 0; i < 12; i++) tick(teeth);
+        assertEquals(9, shots.size);
+        assertEquals(90f, shots.get(4).vel.angleDeg(), .1f);
+        assertEquals(180f, shots.get(7).vel.angleDeg(), .1f);
+        for (int i = 0; i < 9; i++) {
+            Vector2 forward = shots.get(i / 3 * 3 + 1).vel.cpy().nor();
             Bullet tooth = shots.get(i);
-            assertEquals(i % 3 * .12f, tooth.delay, .001f);
-            assertEquals(i < 3 ? -.23f : .23f, forward.crs(tooth.pos.cpy().sub(teeth.pos)), .002f);
+            assertEquals((i % 3 - 1) * .44f, forward.crs(tooth.pos.cpy().sub(centre)), .002f);
             assertEquals(4f, tooth.vel.dot(forward), .01f);
         }
-        target.set(0f, 0f);
-        for (int i = 0; i < 42; i++) tick(teeth);
-        assertEquals(7, shots.size);
-        assertEquals(5f, shots.peek().vel.dot(forward), .01f);
-        assertEquals(centre, shots.peek().pos);
     }
 
     @Test void socksTakeTurnsThroughABlankAndTheSurvivorContinuesAlone() {
@@ -361,7 +406,8 @@ class BedEnemiesTest {
         }
         assertTrue(odd.paired() && other.paired());
         assertEquals(.55f, odd.pos.dst(other.pos), .01f);
-        assertEquals(5, shots.size);
+        assertEquals(1, shots.size);
+        assertEquals(odd.pos, shots.first().pos);
         when(world.getBlankCalm()).thenReturn(1f);
         shots.clear();
         for (int i = 0; i < 60; i++) {
@@ -370,20 +416,21 @@ class BedEnemiesTest {
         }
         assertTrue(shots.isEmpty());
         when(world.getBlankCalm()).thenReturn(0f);
-        for (int i = 0; i < 120 && shots.size < 8; i++) {
+        for (int i = 0; i < 120 && shots.isEmpty(); i++) {
             odd.update(STEP, world);
             other.update(STEP, world);
         }
-        assertEquals(8, shots.size);
-        for (int i = 0; i < 8; i++) assertEquals(i < 4 ? odd.pos : other.pos, shots.get(i).pos);
+        assertEquals(1, shots.size);
+        assertEquals(other.pos, shots.first().pos);
         other.alive = false;
         shots.clear();
         firstVolley(odd);
         assertFalse(odd.paired());
-        assertEquals(5, shots.size);
+        assertEquals(1, shots.size);
+        assertEquals(odd.pos, shots.first().pos);
     }
 
-    @Test void socksCannotJoinAcrossCoverAndTheOtherSockReversesTheFans() {
+    @Test void socksCannotJoinAcrossCoverAndTheOtherSockPopsTwice() {
         BedCritter odd = new BedCritter(3f, 4f, BedCritter.Kind.SOCK);
         BedCritter other = new BedCritter(4f, 4f, BedCritter.Kind.OTHER_SOCK);
         odd.spawnTimer = other.spawnTimer = 0;
@@ -391,52 +438,51 @@ class BedEnemiesTest {
         when(world.walkable(anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat())).thenReturn(false);
         firstVolley(other);
         assertFalse(other.paired());
-        assertEquals(4, shots.size);
-        target.set(0f, 0f);
-        for (int i = 0; i < 24; i++) tick(other);
-        assertEquals(9, shots.size);
-        assertEquals(0f, shots.get(6).vel.angleDeg(), .1f);
+        assertEquals(1, shots.size);
+        advanceShots(.64f);
+        assertEquals(5, shots.size);
+        Bullet cleared = shots.peek();
+        cleared.alive = false;
+        cleared.blanked = true;
+        advanceShots(.4f);
+        assertEquals(14, shots.size, "only three surviving kernels should each pop into three");
     }
 
-    @Test void sockFillsAllFourGapsOnTheOriginalBearingAfterTheHeroDodges() {
+    @Test void oddSockFlipsHalfwayThenBurstsOnTheOriginalBearing() {
         BedCritter sock = new BedCritter(3f, 4f, BedCritter.Kind.SOCK);
         firstVolley(sock);
-        assertEquals(5, shots.size);
+        Bullet parent = shots.first();
+        assertEquals(Bullet.Shape.SOCK, parent.shape);
+        float distance = target.dst(sock.pos);
         target.set(1f, 1f);
-        int frames = 0;
-        while (shots.size == 5 && frames < 30) {
-            tick(sock);
-            frames++;
-        }
-        assertEquals(.35f, frames * STEP, STEP + .001f);
-        assertEquals(9, shots.size);
-        float start = shots.first().vel.angleDeg();
-        for (int i = 0; i < 9; i++) {
-            Bullet shot = shots.get(i);
-            assertEquals(Bullet.Shape.BALL, shot.shape);
-            assertEquals(4f, shot.vel.len(), .01f);
-            assertEquals(i < 5 ? i * 22f : (i - 5) * 22f + 11f,
-                    (shot.vel.angleDeg() - start + 360f) % 360f, .1f);
+        advanceShots(distance * .5f / parent.vel.len() + .04f);
+        assertEquals(Bullet.Shape.SOCK_LINING, parent.shape);
+        assertEquals(distance * .5f, parent.pos.dst(sock.pos), .1f);
+        advanceShots(.2f);
+        assertFalse(parent.alive);
+        assertEquals(13, shots.size);
+        for (int i = 0; i < 12; i++) {
+            Bullet thread = shots.get(i + 1);
+            assertEquals(Bullet.Shape.BALL, thread.shape);
+            assertEquals(i % 2 == 1, thread.wobble != 0);
         }
     }
 
-    @Test void slipperSkidsStraightAndSneezesAlongTheSkidAfterBraking() {
+    @Test void slipperLeavesACurvingWakeAndBanksItsLastThreeShots() {
         BedCritter slipper = new BedCritter(3f, 4f, BedCritter.Kind.SLIPPER);
         firstVolley(slipper);
         assertEquals(2, shots.size);
         target.set(2f, 7f);
-        for (int frame = 0; frame < 60; frame++) tick(slipper);
-        assertEquals(9, shots.size);
-        for (int i = 0; i < 6; i += 2) {
-            assertEquals(270f, shots.get(i).vel.angleDeg(), .1f);
-            assertEquals(90f, shots.get(i + 1).vel.angleDeg(), .1f);
-            if (i > 0) assertEquals(4.2f * .3f, shots.get(i).pos.x - shots.get(i - 2).pos.x, .08f);
+        for (int frame = 0; frame < 70; frame++) tick(slipper);
+        assertEquals(17, shots.size);
+        for (int i = 0; i < 14; i += 2) {
+            Bullet left = shots.get(i), right = shots.get(i + 1);
+            assertEquals(left.vel.x, right.vel.x, .01f);
+            assertEquals(left.vel.y, -right.vel.y, .01f);
+            assertTrue(left.vel.x < 0 && left.curve > 0 && right.curve < 0);
         }
-        assertEquals(338f, shots.get(6).vel.angleDeg(), .1f);
-        assertEquals(0f, shots.get(7).vel.angleDeg(), .1f);
-        assertEquals(22f, shots.get(8).vel.angleDeg(), .1f);
+        for (int i = 14; i < 17; i++) assertEquals(1, shots.get(i).bounces);
         assertEquals(4f, slipper.pos.y, .01f);
-        for (Bullet shot : shots) assertEquals(Bullet.Shape.BALL, shot.shape);
     }
 
     @Test void crashingStopsTheSkidAndCancelsTheSneeze() {

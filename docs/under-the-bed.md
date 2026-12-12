@@ -51,12 +51,12 @@ before any world boss styling, which does not apply to these regular enemies).
 | Resident | Current attack |
 | --- | --- |
 | Dust Mite | Five-shot fan, then three shots chosen from four gaps, leaving a rotating opening |
-| Odd Sock | Hops sideways, inflates and locks its aim. Five round shots 22° apart, then four through the gaps 0.35 s later as the sock turns inside out |
-| Sir Slips-a-Lot | Backs up with wiggling ears, then skids straight for one second. Fires to both sides every 0.30 s and brakes for a forward three-shot sneeze. Hitting a wall, pit edge or solid obstacle during the skid makes it tumble and lose the sneeze |
-| The Other Sock | Reverses Odd Sock's volley, firing four bullets then five on the original bearing |
-| Chattering Teeth | The first clack sends out two parallel files of three bullets. The second fires a faster shot down the middle 0.66 s later |
-| Channel Changer | Volume up sweeps seven shots over 90°. Volume down sweeps back twice as fast, skipping alternate channels |
-| Night Light | Two rings 0.82 s apart, each missing three of 18 spokes on the open eye's side. The gap switches sides after a blink |
+| Odd Sock | Locks its aim, then sends a tumbling sock halfway to the target. It turns inside out and pops into 12 spokes, alternating straight and wobbly shots |
+| Sir Slips-a-Lot | Backs up with wiggling ears, then skids straight for one second. Seven pairs curl away from its wake at 0.14 s intervals. It brakes and sneezes three shots that bounce once. A crash ends the wake early and cancels the sneeze |
+| The Other Sock | Its inside-out sock bursts into four golden kernels. Each intact kernel pops 0.31 s later into three shots 120° apart |
+| Chattering Teeth | Three clacks 0.18 s apart. Each takes fresh aim and launches three parallel bullets spaced 0.44 units apart, with the middle one on the player or decoy |
+| Channel Changer | Three rapid five-shot bursts. The first shot of each burst takes fresh aim, then the four trailing shots wobble in opposing directions |
+| Night Light | A hoop opens to 2.3 units across and travels toward the hero. Three of its 24 positions are missing on the open eye's side. After 0.82 s, three golden fireflies follow the hero or decoy at up to 75°/s. They turn red and fly straight after 0.85 s or within 0.75 units of the target |
 | Wind-up Beetle | Pursuit with sideways exhaust, then a ten-shot ring after stopping |
 | Lost Marble | Two bank shots toward each side wall, three direct shots, then one reacquired shot |
 | Little Dust Bunny | Three-shot fan, then a two-shot follow-up; can be squished |
@@ -65,11 +65,15 @@ before any world boss styling, which does not apply to these regular enemies).
 | Tumble Die | Two thirteen-shot open squares, 0.22 s apart, second rotated 12 degrees |
 
 When Odd Sock and The Other Sock are both resting in view within 2.4 units
-with a clear path, they hop together. Odd Sock goes first. Each finishes both
-volleys before the partner winds up. Mixed Up leaves the duet alone. Cover,
+with a clear path, they hop together. Odd Sock goes first. Each launches one
+sock and recovers before the partner winds up. Mixed Up leaves the duet alone. Cover,
 separation, freezing or a partner's death ends the duet. A blank pauses both.
 The [dev shortcuts](debugging.md#shortcut-reference) isolate all eight candidates
 individually, the sock reunion, and a separate dust projectile comparison.
+
+Sock shots flip colour, slow down and flash a white rim for 0.18 s before
+bursting. Cover, hits and blanks can stop the sock or an individual kernel.
+Killing the shooter leaves shots already in flight active.
 
 Before difficulty scaling, the Croc's closing teeth travel at about 4.19 world units
 per second and its central fan at about 3.53.
@@ -175,6 +179,7 @@ and native-resolution rendering are described in [assets](assets.md).
 - [HubScreen](../src/main/java/com/trush/game/screen/HubScreen.java)
 - [GameScreen](../src/main/java/com/trush/game/screen/GameScreen.java)
 - [ETGFanfic](../src/main/java/com/trush/game/launcher/ETGFanfic.java)
+- [BedShots](../src/main/java/com/trush/game/enemy/BedShots.java)
 - [BedCritter](../src/main/java/com/trush/game/enemy/BedCritter.java)
 - [BedHeavy](../src/main/java/com/trush/game/enemy/BedHeavy.java)
 - [BedBoss](../src/main/java/com/trush/game/enemy/BedBoss.java)

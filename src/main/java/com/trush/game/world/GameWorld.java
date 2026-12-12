@@ -2723,7 +2723,7 @@ public class GameWorld {
         b.vel.rotateDeg(MathUtils.clamp(diff, -turn, turn));
     }
 
-    private void updateEnemyBullets(float delta) {
+    void updateEnemyBullets(float delta) {
         float px = player.centerX();
         float py = player.hitboxY();
         // behind cover the hitbox can't be reached, but the head still shows above it: a bullet that touches
@@ -2732,12 +2732,14 @@ public class GameWorld {
         boolean alive = !player.isDead();
         Rectangle body = bodyRect.set(px - 0.17f, player.feetY() + 0.05f, 0.34f, Player.HEIGHT - 0.08f);
         float drift = crossDraftSpeed();
+        float step = timeStop > 0 ? 0f : globeTimer > 0 ? delta * GLOBE_BULLET_SLOW : delta;
+        // New fragments append beyond the initial index and start moving next frame.
         for (int i = enemyBullets.size - 1; i >= 0; i--) {
             Bullet b = enemyBullets.get(i);
             if (!b.alive) {
                 continue; // cleared by a blank / hit earlier this frame, swept below
             }
-            b.update(timeStop > 0 ? 0f : globeTimer > 0 ? delta * GLOBE_BULLET_SLOW : delta, drift);
+            b.update(step, drift);
             if (decoy != null && Vector2.dst2(b.pos.x, b.pos.y, decoy.x, decoy.centerY())
                     < (Decoy.RADIUS + b.radius) * (Decoy.RADIUS + b.radius)) { // it takes the bullet for you
                 b.alive = false;
@@ -2770,6 +2772,7 @@ public class GameWorld {
                     }
                 }
             }
+            b.advanceFlight(this, step);
             if (!b.alive && b.puddle != null) { // an acid glob splats where it lands (or on whatever it hit)
                 spillPuddle(b.puddle, b.prev.x, b.prev.y, b.puddleRadius, 4.5f, false);
                 b.puddle = null;

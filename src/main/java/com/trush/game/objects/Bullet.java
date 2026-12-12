@@ -11,6 +11,7 @@ import com.trush.game.enemy.Enemy;
 import com.trush.game.gfx.BossArt;
 import com.trush.game.gfx.Draw;
 import com.trush.game.gfx.ProjectileArt.Part;
+import com.trush.game.world.GameWorld;
 
 /**
  * A single projectile, fired either by the player or by an enemy.
@@ -42,6 +43,18 @@ public class Bullet {
     private static final float BANANA_SPIN = 620f;
     private static final float BANANA_SWEEP_DEGREES = 5f;
     private static final Color GLOB_GREEN = Color.valueOf("8ae83a");
+
+    /** Extra behaviour for a live enemy shot after this step's collision checks. */
+    @FunctionalInterface
+    public interface Flight {
+        void advance(Bullet shot, GameWorld world, float age, float delta);
+    }
+
+    public Flight flight;
+
+    public void advanceFlight(GameWorld world, float delta) {
+        if (flight != null && alive && !blanked && delta > 0 && delay <= 0) flight.advance(this, world, age, delta);
+    }
 
     public final boolean fromPlayer;
     public final Vector2 pos = new Vector2();
@@ -92,7 +105,7 @@ public class Bullet {
     public float streak;
     /** How a plain bullet is drawn (the special looks above - pigeon, rocket, streak, bubble - win). */
     public enum Shape { BALL, DROP, CLOUD, SQUARE, TRIANGLE, DIAMOND, STAR, PILLOW, FEATHER, DUST, GLOB, FLARE, SHARK, BOMB, BARREL, SNOWFLAKE, NOTE, POMPOM, DUCK, PLANE, TENNIS, CRAYON, PINWHEEL, PETAL, SOCK, DISCO, NAIL, KITTEN, BANANA, MISSILE, RUBBLE, JUNK_BAG,
-        DUST_PUFF, NEEDLE, CARTRIDGE }
+        DUST_PUFF, NEEDLE, CARTRIDGE, SOCK_LINING }
     public Shape shape = Shape.BALL;
     /** Drawn as a flapping pigeon flying the way it moves (the Pigeon King's flocks); body in {@link #color}. */
     public boolean pigeon;
@@ -794,7 +807,14 @@ public class Bullet {
                 d.projectiles.draw(b, Part.PETAL, pos.x, pos.y, r * 3.02f, r * 2.67f,
                         angle + MathUtils.sin(age * 18f + phase) * 30f, false, color, 1f);
                 break;
+            case SOCK_LINING:
             case SOCK: { // an old sock tumbling through the air: a stripe at the top, a heel, a toe
+                boolean inside = shape == Shape.SOCK_LINING;
+                if (inside) {
+                    spin += 300f;
+                    r *= 1.25f;
+                    d.ring(b, pos.x, pos.y, r * 1.8f, Color.WHITE, .8f);
+                }
                 d.rotRect(b, pos.x, pos.y + r * 0.3f, r * 1.4f, r * 2.4f, spin * 0.6f, OUTLINE, 1f);
                 surfaceColours();
                 d.rotRect(b, pos.x, pos.y + r * 0.3f, r * 1.1f, r * 2.1f, spin * 0.6f, SURFACE_SHADE, 1f);
@@ -805,8 +825,8 @@ public class Bullet {
                         r * 0.6f, color);
                 d.rotRect(b, pos.x - MathUtils.cosDeg(spin * 0.6f - 90f) * r * 0.75f,
                         pos.y + r * 0.3f - MathUtils.sinDeg(spin * 0.6f - 90f) * r * 0.75f,
-                        r * 1.1f, r * 0.35f, spin * 0.6f, SOCK_STRIPE, 1f);
-                d.circle(b, pos.x + MathUtils.sin(age * 5f) * r, pos.y + r * 1.8f, r * 0.3f, SOCK_STINK, 0.6f);
+                        r * 1.1f, r * 0.35f, spin * 0.6f, fromPlayer ? SOCK_STRIPE : Color.WHITE, 1f);
+                if (fromPlayer) d.circle(b, pos.x + MathUtils.sin(age * 5f) * r, pos.y + r * 1.8f, r * 0.3f, SOCK_STINK, 0.6f);
                 break;
             }
             case STAR:
