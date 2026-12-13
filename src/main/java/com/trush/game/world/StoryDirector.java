@@ -1680,8 +1680,13 @@ public class StoryDirector implements Director {
 
     @Override
     public String music() {
-        if (bossStarted && !bossDead) return boss.music();
-        return dream != null && dream.underBed() ? BedFloor.at(floor).music : stage.music;
+        boolean fightingBoss = bossStarted && !bossDead;
+        if (dream != null && dream.underBed()) {
+            // A resident can guard different floors depending on the hero.
+            BedFloor place = BedFloor.at(floor);
+            return fightingBoss ? place.bossMusic : place.music;
+        }
+        return fightingBoss ? boss.music() : stage.music;
     }
 
     /** The floor ended by climbing into the family's rocket: the King is beaten all the same, and the Moon is next. */

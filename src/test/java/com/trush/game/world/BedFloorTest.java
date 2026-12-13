@@ -71,6 +71,39 @@ class BedFloorTest {
         assertEquals(6, themes.size());
     }
 
+    @Test void eachBossUsesItsFloorThemeUntilTheDeathAnimationFinishes() {
+        String[] themes = {"under_bed", "lost_found", "deep_dark"};
+        for (int i = 0; i < themes.length; i++) {
+            StoryDirector director = floor(i + 1);
+            Room boss = director.getMap().boss;
+            Arena.now = boss.arena;
+            GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS)
+                    .defaultAnswer(RETURNS_DEEP_STUBS));
+            Array<Enemy> pending = new Array<>();
+            when(world.getEnemies()).thenReturn(new Array<>());
+            when(world.getPendingEnemies()).thenReturn(pending);
+            when(world.playerInsideRoom(StoryDirector.FIGHT_ENTRY_MARGIN)).thenReturn(true);
+            when(world.chestSpotNear(anyFloat(), anyFloat())).thenReturn(new Vector2(3, 3));
+            doAnswer(call -> {
+                pending.add(call.getArgument(0, Enemy.class));
+                return null;
+            }).when(world).spawnEnemy(any());
+
+            director.onRoomEntered(boss, world);
+            assertEquals(themes[i], director.music());
+            director.update(.1f, world);
+            assertEquals("boss_" + themes[i], director.music());
+            assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/music", director.music() + ".ogg")));
+            pending.clear();
+            when(world.bossDying()).thenReturn(true);
+            director.update(.1f, world);
+            assertEquals("boss_" + themes[i], director.music());
+            when(world.bossDying()).thenReturn(false);
+            director.update(.1f, world);
+            assertEquals(themes[i], director.music());
+        }
+    }
+
     @Test void bothToyBoxChoicesPayOnceAndTheRelayAndReunionFinish() {
         checkEvent(1, true, 7);
         checkEvent(2, false, 0);

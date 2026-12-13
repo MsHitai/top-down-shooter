@@ -33,6 +33,7 @@ enum BedFloor {
 
     final String title;
     final String music;
+    final String bossMusic;
     private final String base, alternate;
     private final Kind pillar, table, bale, barrel, crate;
     private final String[][] layouts;
@@ -41,6 +42,7 @@ enum BedFloor {
              Kind bale, Kind barrel, Kind crate, String[]... layouts) {
         this.title = title;
         this.music = music;
+        this.bossMusic = "boss_" + music;
         this.base = base;
         this.alternate = alternate;
         this.pillar = pillar;

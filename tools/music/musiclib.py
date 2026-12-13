@@ -183,11 +183,11 @@ class Song:
                         self.note(ch, t + k * roll, d, p, vel + dv)
                 off += period
 
-    def pad(self, ch, base, chords, vel, voicer, swell=None, skip_low=0):
+    def pad(self, ch, base, chords, vel, voicer, swell=None, skip_low=0, jitter=0.03):
         for start, beats, sym in chords:
             v = voicer(sym)[skip_low:]
             for p in v:
-                self.note(ch, base + start, beats - 0.04, p, vel, jitter=0.03, swing=False)
+                self.note(ch, base + start, beats - 0.04, p, vel, jitter=jitter, swing=False)
             if swell:
                 self.ramp(ch, base + start, base + start + beats, 11, swell[0], swell[1],
                           curve="swell")

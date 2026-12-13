@@ -169,10 +169,17 @@ editing the files:
   Lost & Found uses `lost_found` (*Missing Pieces*, 120 bpm, 96 seconds). A straight
   kick on every beat and an eighth-note hi-hat carry the D–F–A–C whistle motif,
   with clavinet, slap bass and brass replies. The Deep Dark uses `deep_dark` (*Don't Look Down*,
-  108 bpm), a music box and cello building into half-time rock. The bosses use
-  `boss_under_bed` (The Floorboards Answer: D minor, 138 bpm; a leaping open-fifth motif
-  drives a 3+3+2 stomping string/piano engine, short horn calls, toy xylophone and brass;
-  a gentler bowed-string opening and an eerie Eb-Lydian middle section with background choir) for all six boss fights.
+  108 bpm), a music box and cello building into half-time rock.
+  Each place has a matching boss arrangement. `BedFloor` supplies both names
+  to `StoryDirector`. Outside the trip, standalone resident rematches use
+  the stage default `boss_under_bed`.
+
+  | Boss track | Title | Arrangement |
+  | --- | --- | --- |
+  | `boss_under_bed` | Full Sail Through the Gale | 144 bpm. Horns take the flute call over galloping cellos and timpani. The steel-string guitar returns in a quiet middle eight. |
+  | `boss_lost_found` | All Systems Play | 144 bpm. The whistle trades phrases with trumpet and brass over slap bass, power chords and four kicks per bar. |
+  | `boss_deep_dark` | When the Dark Sings Back | 132 bpm. Music box, organ, bells and choir over heavy guitars. The half-time verse gives way to a double-time finale. |
+
   Needs numpy, ffmpeg and FluidSynth (`brew install fluid-synth`).
   Delete the leftover `.wav` and `.mid` files afterwards.
 

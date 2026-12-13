@@ -23,7 +23,11 @@ show cumulative play time, excluding menus and the Fast Forward speed multiplier
 | The Deep Dark | The Other Sock and Night Light | The hero's personal boss |
 
 Residents carry forward. The first two bosses are temporary stand-ins chosen
-to avoid repeating the finale. Bosses keep their own arenas and shared battle music.
+to avoid repeating the finale. Bosses keep their own arenas. Battle music follows the floor, so the same
+resident can have a different arrangement on a different hero’s trip.
+The Dustlands use *Full Sail Through the Gale*, Lost & Found uses
+*All Systems Play* and the Deep Dark uses *When the Dark Sings Back*.
+The floor theme returns after the boss death animation finishes.
 
 ## Floor identity and special encounters
 

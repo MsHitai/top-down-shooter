@@ -1330,6 +1330,15 @@ def under_bed():
     return s, 7 * 32, -17
 
 
+def _whistle_theme():
+    hook = [(0, .45, 62), (.5, .45, 65), (1, .9, 69), (2, .45, 72),
+            (2.5, .45, 69), (3, .85, 65)]
+    reply = [(0, .9, 67), (1, .45, 71), (1.5, 1, 74), (2.5, .45, 71), (3, .9, 69)]
+    turn = [(0, .9, 64), (1, .45, 67), (1.5, .45, 69), (2, .95, 73), (3, .45, 69), (3.5, .4, 64)]
+    return (hook, reply, hook, turn, hook, reply,
+            [(0, 1, 70), (1, 1, 74), (2, 1, 77), (3, 1, 74)], turn)
+
+
 def lost_found():
     """'Missing Pieces' - straight four with the old D-F-A-C whistle hook.
     The rhythm section keeps time even when the tune hands off to the brass."""
@@ -1341,10 +1350,6 @@ def lost_found():
     a = prog("Dm7 | G9 | Dm7 | A7 | Dm7 | G9 | Bbmaj7 | A7")
     b = prog("Fmaj7 | C7 | Gm7 | Dm7 | Bbmaj7 | G9 | Em7b5 | A7")
     bridge = prog("Gm7 | Dm7 | Bb7 | A7 | Gm7 | Dm7 | Em7b5 | A7")
-    hook = [(0, .45, 62), (.5, .45, 65), (1, .9, 69), (2, .45, 72),
-            (2.5, .45, 69), (3, .85, 65)]
-    reply = [(0, .9, 67), (1, .45, 71), (1.5, 1, 74), (2.5, .45, 71), (3, .9, 69)]
-    turn = [(0, .9, 64), (1, .45, 67), (1.5, .45, 69), (2, .95, 73), (3, .45, 69), (3.5, .4, 64)]
     chorus = [(0, 1, 77), (1, 1, 76), (2, .9, 72), (3, .9, 69),
               (4, 1.5, 67), (5.5, .45, 70), (6, .9, 67), (7, .9, 64),
               (8, .45, 67), (8.5, .45, 70), (9, .9, 74), (10, 1.5, 77),
@@ -1368,8 +1373,7 @@ def lost_found():
                 for pitch in chord[-2:]:
                     s.note(0, t + start + beat, .26, pitch, 72, jitter=0)
         if chords is a:
-            for bar, phrase in enumerate((hook, reply, hook, turn, hook, reply,
-                                          [(0, 1, 70), (1, 1, 74), (2, 1, 77), (3, 1, 74)], turn)):
+            for bar, phrase in enumerate(_whistle_theme()):
                 lead = 2 if part and bar % 2 else 3
                 s.melody(lead, t + 4 * bar, phrase, 89, jitter=0)
                 if part == 4 and bar % 2 == 0:
@@ -1388,6 +1392,12 @@ def lost_found():
     return s, 6 * 32, -17
 
 
+_LULLABY = [(0, 1, 79), (1.5, .5, 76), (2, .8, 71), (3, .8, 76),
+            (4, 1.5, 79), (6, .5, 83), (6.5, .5, 81), (7, .8, 79),
+            (8, 1, 76), (9.5, .5, 72), (10, 1.5, 69),
+            (12, 1.8, 71), (14, .5, 78), (15, .95, 75)]
+
+
 def deep_dark():
     """'Don't Look Down' - a winding music box in E minor. The cello answers,
     then the same falling minor third comes back over a half-time rock beat."""
@@ -1398,10 +1408,6 @@ def deep_dark():
     }, seed=177)
     a = prog("Em | Cmaj7 | Am | B7 | Em | G | Cmaj7 | B7")
     b = prog("Am | Em | F | B7 | C | G | F#dim7 | B7")
-    lullaby = [(0, 1, 79), (1.5, .5, 76), (2, .8, 71), (3, .8, 76),
-               (4, 1.5, 79), (6, .5, 83), (6.5, .5, 81), (7, .8, 79),
-               (8, 1, 76), (9.5, .5, 72), (10, 1.5, 69),
-               (12, 1.8, 71), (14, .5, 78), (15, .95, 75)]
     cry = [(0, 2, 72), (2.5, .5, 71), (3, 1, 69), (4, 3.5, 67),
            (8, 1.5, 69), (10, .8, 72), (11, .8, 76), (12, 2.5, 75), (15, .75, 71)]
     v = Voicer(48, 69)
@@ -1409,7 +1415,7 @@ def deep_dark():
     for part, chords in enumerate((a, a, b, a, b)):
         s.pad(2, t, chords, 57, v, swell=(42, 94))
         for half in (0, 16):
-            s.melody(0 if chords is a else 5, t + half, lullaby if chords is a else cry, 84)
+            s.melody(0 if chords is a else 5, t + half, _LULLABY if chords is a else cry, 84)
         if part:
             s.pattern(1, t, chords, [(0, "B", 1.4, 0), (1.5, "B5", .4, -7),
                                      (2, "B8", 1.5, 0)], 76, v)
@@ -1425,112 +1431,206 @@ def deep_dark():
 
 
 def boss_under_bed():
-    """'The Floorboards Answer' - D minor, 138 bpm. A leaping D-A-E-F
-    motif grows teeth: low strings and piano stomp in 3+3+2 eighth notes,
-    horns answer in short bursts, and a toy xylophone slips between the blows.
-    A cold Eb-Lydian middle section hangs above a half-time beat; choir stays
-    behind the orchestra instead of singing a Grandfluff-style triumphal theme.
-    """
-    s = Song("boss_under_bed", 138, {
-        0: (60, {7: 88, 10: 60, 91: 60}),     # horn: short, defiant calls
-        1: (44, {7: 82, 10: 43, 91: 55}),     # tremolo strings: restless engine
-        2: (52, {7: 52, 10: 78, 91: 95}),     # choir: a distant shadow
-        3: (61, {7: 80, 10: 74, 91: 50}),     # brass: the heavy answers
-        4: (13, {7: 70, 10: 82, 91: 45}),     # xylophone: the toys fight back
-        5: (0, {7: 70, 10: 38, 91: 30}),      # piano: floorboard thumps
-        6: (43, {7: 96, 10: 57, 91: 25}),     # contrabass
-        7: (47, {7: 90, 10: 64, 91: 45}),     # timpani
-        9: (48, {7: 96, 91: 35}),            # orchestral kit
-    }, seed=181)
-    vs, vb, vc = Voicer(50, 69), Voicer(55, 74), Voicer(60, 79)
-    A = prog("Dm | Dm/C | Bbmaj7 | Gm | Dm/A | F | Em7b5 | A7")
-    B = prog("Ebmaj7 | F/Eb | Dm | Am | Ebmaj7 | Gm | Bbmaj7 | A7sus A7")
-    BRIDGE = prog("Dm | Dm | Ebmaj7 | A7sus A7")
-    PULSE = [(0, "B", .55, 8), (1.5, "B", .5, 0), (3, "B8", .35, 4), (3.5, "B5", .25, -8)]
-    SAW = [(0, 0, .35, 4), (.5, 2, .3, -10), (1, 1, .3, -8),
-           (1.5, 0, .35, 4), (2, 2, .3, -10), (2.5, 1, .3, -8),
-           (3, "top2", .35, 2), (3.5, 1, .3, -8)]
-    HITS = [(0, "all", .4, 0), (1.5, "top2", .4, -8), (3, "all", .6, 2)]
-    CALL = [(0, .75, 74), (1.5, .5, 81), (2.5, .4, 76), (3, .75, 77),
-            (4, .75, 76), (5.5, .5, 74), (7, .75, 72),
-            (8, .75, 74), (9.5, .5, 77), (10.5, .4, 81), (11, .75, 79),
-            (12, .75, 77), (13.5, .5, 74), (15, .75, 70),
-            (16, .75, 74), (17.5, .5, 81), (18.5, .4, 76), (19, .75, 77),
-            (20, .75, 81), (21.5, .5, 84), (23, .75, 81),
-            (24, .75, 79), (25.5, .5, 76), (26.5, .4, 74), (27, .75, 70),
-            (28, .75, 73), (29.5, .5, 76), (31, .75, 69)]
-    HOVER = [(0, 2.5, 79), (3, .75, 81), (4, 1.5, 77), (6, 1.5, 75),
-             (8, 2.5, 76), (11, .75, 77), (12, 1.5, 76), (14, 1.5, 72),
-             (16, 2.5, 82), (19, .75, 81), (20, 1.5, 79), (22, 1.5, 77),
-             (24, 1.5, 77), (26, .75, 74), (27, .75, 70), (28, 1.5, 74), (30, 1.5, 73)]
-    TOYS = [(1, .25, 86), (1.5, .25, 93), (2, .4, 88), (2.5, .4, 89),
-            (5, .25, 88), (5.5, .25, 86), (6, .5, 84),
-            (9, .25, 86), (9.5, .25, 89), (10, .4, 93), (10.5, .4, 91),
-            (13, .25, 89), (13.5, .25, 86), (14, .5, 85)]
-    STOMP = {KICK: "x.....x.....x...", SNARE: "......x.....x..g", TOM_LO: "x.........o.....", HAT: "x.x.x.x.x.x.x.x."}
-    HALF = {KICK: "x..........o....", SNARE: "........x.......", RIDE: "x...o.x.x...o.x."}
+    """'Full Sail Through the Gale' - A Sail of Dust caught in a storm.
+    The flute's A-D-E-F# becomes a horn call against galloping cellos. The
+    middle eight lets the little wooden ship crest the wave before the tutti."""
+    s = Song("boss_under_bed", 144, {
+        0: (60, {7: 94, 10: 57, 91: 58}),    # horns
+        1: (48, {7: 83, 10: 76, 91: 51}),    # high string melody
+        2: (42, {7: 88, 10: 44, 91: 29}),    # cello ostinato
+        3: (61, {7: 72, 10: 71, 91: 49}),    # brass replies
+        4: (25, {7: 81, 10: 38, 91: 34}),    # steel strings
+        5: (73, {7: 74, 10: 81, 91: 50}),    # flute
+        6: (43, {7: 94, 91: 27}), 7: (47, {7: 92, 91: 45}),
+        8: (49, {7: 66, 10: 54, 91: 65}), 9: (0, {7: 88, 91: 32}),
+    }, seed=218)
+    call = prog("D | A/C# | Bm | G | D/F# | Em7 | G | A")
+    squall = prog("Bm | G | D | A | Bm | Em | G | F#7")
+    flight = prog("D | G | Bm | A | G | D/F# | Em7 | A")
+    eye = prog("Bm | A | G | D/F# | Em | G | A7sus | A7")
+    fanfare = [(0, 1, 57), (1, .5, 62), (1.5, .5, 64), (2, 1.8, 66),
+               (4, 1.5, 64), (5.5, .5, 61), (6, 1, 57), (7, .8, 61),
+               (8, 1.5, 59), (9.5, .5, 61), (10, 1, 62), (11, 1, 66),
+               (12, 2.5, 67), (14.5, .5, 66), (15, 1, 62),
+               (16, 1, 57), (17, .5, 62), (17.5, .5, 64), (18, 2, 66),
+               (20, 1, 67), (21, .5, 66), (21.5, .5, 64), (22, 1.8, 59),
+               (24, 1, 62), (25, 1, 67), (26, 1.5, 71), (27.5, .5, 69),
+               (28, 1.5, 64), (29.5, .5, 66), (30, 1, 64), (31, .9, 61)]
+    storm = [(0, .7, 59), (1, .4, 59), (1.5, .4, 62), (2, 1.8, 66),
+             (4, 1, 67), (5, 1, 66), (6, 1.8, 62), (8, 2, 69),
+             (10, 1, 66), (11, 1, 62), (12, 3.5, 64),
+             (16, 1, 66), (17, .5, 64), (17.5, .5, 62), (18, 2, 59),
+             (20, 2, 55), (22, 2, 59), (24, 1, 62), (25, 1, 66),
+             (26, 2, 67), (28, 2.5, 70), (30.5, .5, 66), (31, .85, 61)]
+    sky = [(0, 3, 74), (3, .5, 73), (3.5, .5, 69), (4, 2, 71),
+           (6, 1, 74), (7, 1, 79), (8, 3, 78), (11, 1, 74),
+           (12, 2, 76), (14, 1, 81), (15, 1, 76),
+           (16, 2, 79), (18, 1, 83), (19, 1, 81), (20, 3, 78),
+           (23, 1, 74), (24, 1.5, 76), (25.5, .5, 79), (26, 2, 83),
+           (28, 2, 81), (30, 1, 76), (31, .95, 73)]
+    low, high, pad = Voicer(43, 62, n=3), Voicer(55, 74, n=3), Voicer(49, 69)
+    for part, chords in enumerate((call, squall, flight, eye, squall, call, flight)):
+        t = part * 32
+        calm = chords is eye
+        s.pad(8, t, chords, 76 if calm else 88, pad, swell=(72, 110), jitter=.005)
+        s.pattern(4, t, chords, [(i / 2, k, .45, -5 if i % 2 else 4)
+                                 for i, k in enumerate((0, 1, 2, 1, 0, 2, 1, 2))], 86, high)
+        s.pattern(6, t, chords, [(0, "B", 1.6, 5), (2, "B", 1.75, 0)], 89, low, bass_lo=35, bass_hi=46)
+        if calm:
+            s.melody(5, t, [(0, 3, 78), (3, 1, 74), (4, 2, 76), (6, 2, 73),
+                            (8, 1.5, 71), (9.5, .5, 74), (10, 2, 79), (12, 3, 78),
+                            (16, 2, 76), (18, 1, 74), (19, 1, 71), (20, 3, 79),
+                            (24, 2, 81), (26, 2, 74), (28, 3.7, 73)], 92)
+            s.drums(t, 8, {KICK: "x.......o.......", TOM_LO: "............o..."}, .87)
+        else:
+            s.pattern(2, t, chords, [(0, 0, .44, 6), (.5, 1, .21, -6), (.75, 2, .21, -7),
+                                     (1, 1, .42, 0), (1.5, 2, .42, -4)], 92, low, period=2)
+            s.pattern(7, t, chords, [(0, "B", .8, 6), (2, "B", .45, -7)], 88, low)
+            s.drums(t, 8, {KICK: "x.....o.x.....o.", SNARE: "....x.......x...",
+                           RIDE: "x.o.o.o.x.o.o.o."}, .92, jitter=0)
+            s.note(9, t, .6, CRASH, 94)
+            tune = sky if chords is flight else storm if chords is squall else fanfare
+            shift = -12 if chords is flight else 0
+            s.melody(0, t, tune, 104, tr=shift)
+            if part != 1:
+                s.melody(1, t, tune, 94, tr=shift + 12)
+            if chords is squall:
+                s.pattern(3, t, chords, [(1, "all", .4, 0), (3, "all", .42, 4)], 86, high)
+            else:
+                s.melody(5, t, [(6, .5, 76), (6.5, .5, 78), (7, .5, 81), (7.5, .5, 76),
+                                (14, .5, 79), (14.5, .5, 78), (15, 1, 76),
+                                (28, 1, 69), (29, 1, 73), (30, 1, 76), (31, .9, 81)], 86)
+            if part == 6:
+                s.melody(3, t, sky, 87, tr=-12)
+        s.drums(t + 28, 1, {TOM_HI: "........x.o.....", TOM_MID: "............x...", TOM_LO: "..............xo"}, jitter=0)
+    return s, 224, -17
 
-    def engine(base, chords, vel):
-        s.pattern(6, base, chords, PULSE, vel, Voicer(36, 53), bass_lo=26, bass_hi=37)
-        for start, beats, sym in chords:
-            root = bass_note(sym, 26, 37)
-            for off, strength in ((0, 0), (1.5, -10), (3, -4)):
-                if off < beats:
-                    for pitch in (root + 12, root + 24):
-                        s.note(5, base + start + off, .45, pitch, vel + strength - 8, jitter=.005)
-            s.note(7, base + start, .5, root + 12, vel - 8)
 
-    # Establish a connected pulse before the stomps arrive. Same toy melody,
-    # longer notes and a bowed bed instead of several competing sharp attacks.
-    t = 0
-    s.pattern(6, t, BRIDGE, [(0, "B", 1.7, 0), (2, "B5", 1.7, -6)],
-              72, Voicer(36, 53), bass_lo=26, bass_hi=37)
-    s.pad(1, t, BRIDGE, 50, vs, swell=(45, 78))
-    s.melody(4, t, [(st, min(d + .2, .65), p) for st, d, p in TOYS], 65, jitter=.004)
-    s.drums(t, 2, {KICK: "o.......o.......", HAT: "o.g.o.g.o.g.o.g."}, .5)
-    s.drums(t + 8, 2, {KICK: "o.......o.......", SNARE: "........o.......",
-                       HAT: "o.g.o.g.o.g.o.g."}, .6)
-    t += 16
-    for rep in range(2):
-        s.note(9, t, 1, CRASH, 103 if rep else 80)
-        engine(t, A, 93 if rep else 86)
-        s.pattern(1, t, A, SAW, 74 if rep else 68, vs)
-        s.melody(0, t, CALL, 91 if rep else 86)
-        s.pattern(3, t, A, [(1, "all", .35, -4), (2.5, "all", .35, -8)], 71 if rep else 61, vb)
-        if rep:
-            s.melody(4, t, TOYS + [(st + 16, d, p) for st, d, p in TOYS], 66)
-        s.drums(t, 8, STOMP, .93 if rep else .82)
-        t += 32
-        s.pattern(6, t, B, [(0, "B", 1.2, 0), (2.75, "B5", .7, -8)], 87,
-                  Voicer(36, 53), bass_lo=26, bass_hi=37)
-        s.pad(2, t, B, 50, vc, swell=(45, 90))
-        s.pattern(1, t, B, [(0, "all", 1.3, 0), (2.75, "top2", .8, -8)], 69, vs)
-        s.melody(0, t, HOVER, 85)
-        s.pattern(3, t, B, [(3, "all", .5, -6)], 72, vb)
-        s.drums(t, 8, HALF, .92)
-        for bar in (0, 2, 4, 6):
-            s.note(7, t + bar * 4, .7, bass_note(B[bar][2], 38, 49), 85)
-        t += 32
-        if not rep:
-            # Only the toys and three floorboard knocks remain; rebuild the pulse.
-            s.melody(4, t, TOYS, 70, jitter=.004)
-            s.pad(2, t, BRIDGE, 42, vc, swell=(25, 75))
-            engine(t, BRIDGE, 68)
-            s.drums(t, 3, {TOM_LO: "x.....o.....o..."}, .65)
-            s.drums(t + 12, 1, {TOM_LO: "x...x...", TOM_MID: "........x.x.", SNARE: "............xxxx"}, .85)
-            t += 16
-    # Leave the dominant unresolved: the opening D-minor engine answers it.
-    engine(t, BRIDGE, 90)
-    s.pattern(1, t, BRIDGE, SAW, 72, vs)
-    s.pattern(3, t, BRIDGE, HITS, 76, vb)
-    s.melody(0, t, [(0, .75, 74), (1.5, .5, 81), (3, .75, 77),
-                    (4, .75, 76), (5.5, .5, 74), (7, .75, 69),
-                    (8, 1.5, 70), (10, .75, 77), (11, .75, 75),
-                    (12, 1, 74), (13.5, .5, 73), (15, .75, 69)], 87)
-    s.drums(t, 4, STOMP, .92)
-    t += 16
-    # Keep the floorboard transients below full scale without flattening their attack.
-    return s, t, -20
+def boss_lost_found():
+    """'All Systems Play' - the whistle commands a brass section and a wall
+    of power chords. Even the breakdown keeps all four kicks in the bar."""
+    s = Song("boss_lost_found", 144, {
+        0: (7, {7: 75, 10: 46}), 1: (36, {7: 96, 91: 19}),
+        2: (61, {7: 83, 10: 73, 91: 43}), 3: (80, {7: 58, 91: 37}),
+        4: (13, {7: 78, 10: 82}), 5: (30, {7: 71, 10: 49, 91: 28}),
+        6: (81, {7: 61, 10: 67}), 7: (56, {7: 77, 10: 59, 91: 46}),
+        9: (0, {7: 92, 91: 27}),
+    }, seed=219)
+    a = prog("Dm7 | G9 | Dm7 | A7 | Dm7 | G9 | Bbmaj7 | A7")
+    b = prog("Bb | C | Dm | F | Bb | Gm | A7sus | A7")
+    gears = prog("Gm7 | Dm7 | Gm7 | A7 | Bb | C | Db | A7")
+    anthem = [(0, 1.5, 70), (1.5, .5, 72), (2, 1.8, 74), (4, 1, 76), (5, 1, 79),
+              (6, 2, 76), (8, 3, 77), (11, .5, 76), (11.5, .5, 74), (12, 3, 72),
+              (16, 2, 70), (18, 1, 74), (19, 1, 77), (20, 2, 79), (22, 1.9, 74),
+              (24, 1, 69), (25, .5, 72), (25.5, .5, 74), (26, 2, 76),
+              (28, 1, 73), (29, 1, 76), (30, 1.9, 81)]
+    keys = Voicer(52, 72)
+    for part, chords in enumerate((a, b, a, gears, b, gears, a, b)):
+        t = part * 32
+        s.drums(t, 8, {KICK: "X...x...X...x...", SNARE: "....X.......X...",
+                       HAT: "x.o.x.o.x.o.x.o."}, .94, jitter=0)
+        s.note(9, t, .4, CRASH, 95, jitter=0)
+        if part != 3:
+            power_chords(s, 5, t, chords, "-.......x.o.x.o." if chords is b else "x.o.x.o.x.o.x.o.", 88)
+        for start, _, sym in chords:
+            root, chord = bass_note(sym), keys(sym)
+            for i, interval in enumerate((0, 12, 7, 12, 0, 7, 12, 7)):
+                s.note(1, t + start + i/2, .4, root + interval, 96 if i % 2 == 0 else 76, jitter=0)
+            if chords is gears:
+                arp = chord + [chord[0] + 12]  # triads climb to the octave
+                for i, k in enumerate((0, 1, 2, 3, 2, 1, 2, 1)):
+                    s.note(4, t + start + i/2, .37, arp[k] + 12, 86, jitter=0)
+                for i in (0, 2):
+                    s.note(2, t + start + i, .6, root + 12, 104, jitter=0)
+            else:
+                for i in (.5, 1.5, 2.5, 3.5):
+                    for pitch in chord[-2:]:
+                        s.note(0, t + start + i, .25, pitch, 78, jitter=0)
+        if chords is a:
+            for bar, phrase in enumerate(_whistle_theme()):
+                s.melody(3, t + 4*bar, phrase, 94, jitter=0)
+                s.melody(2 if bar % 2 else 7, t + 4*bar, phrase, 93, jitter=0)
+                if part == 6:
+                    s.melody(4, t + 4*bar, phrase, 78, tr=12, jitter=0)
+        elif chords is b:
+            s.melody(7, t, anthem, 98, jitter=0)
+            s.melody(2, t, anthem, 96, tr=-12, jitter=0)
+            if part != 1:
+                s.melody(6, t, anthem, 79, jitter=0)
+        elif part == 5:
+            s.melody(6, t, [(0, 3, 67), (4, 3, 69), (8, 3, 70), (12, 3, 73),
+                            (16, 3, 74), (20, 3, 76), (24, 3, 77), (28, 3, 81)], 89, jitter=0)
+        s.drums(t + 28, 1, {TOM_HI: "........o.o.....", TOM_MID: "............o...", TOM_LO: "..............x."}, jitter=0)
+    return s, 256, -17
+
+
+def boss_deep_dark():
+    """'When the Dark Sings Back' - the music box rings over a low E pedal.
+    A choir answers in long notes until the guitar steals the lullaby. One
+    exposed pass on the little box leads into the double-time finale."""
+    s = Song("boss_deep_dark", 132, {
+        0: (10, {7: 86, 10: 69, 91: 74}),    # music box
+        1: (52, {7: 88, 10: 54, 91: 77}),    # choral melody
+        2: (48, {7: 78, 10: 78, 91: 52}),    # violins
+        3: (30, {7: 77, 10: 41, 91: 25}),    # rhythm guitar
+        4: (34, {7: 96, 91: 15}),            # picked bass
+        5: (29, {7: 76, 10: 80, 91: 44}),    # lead guitar
+        6: (19, {7: 56, 10: 66, 91: 70}),    # organ
+        7: (14, {7: 71, 10: 48, 91: 88}),    # tower bells
+        8: (42, {7: 80, 10: 57, 91: 50}),    # cello
+        9: (0, {7: 96, 91: 30}),
+    }, seed=220)
+    music_box = prog("Em | C | Am | B7 | Em | G | C | B7")
+    ascent = prog("Am | Em | F | B7 | C | G | Am | B7")
+    vault = prog("C | D | Em | Bm | C | Am | F | B7")
+    hush = prog("Em | C | Am | B7 | Em | C | F | B7")
+    answer = [(0, 2, 72), (2.5, .5, 71), (3, 1, 69), (4, 3.5, 67),
+              (8, 1.5, 69), (10, .8, 72), (11, .8, 76), (12, 2.5, 75), (15, .75, 71),
+              (16, 3, 76), (19, .5, 74), (19.5, .5, 72), (20, 2, 71), (22, 1.9, 67),
+              (24, 1, 69), (25, 1, 71), (26, 2, 72), (28, 1.5, 71), (29.5, .5, 78), (30, 2, 75)]
+    anthem = [(0, 3, 76), (3, .5, 74), (3.5, .5, 72), (4, 2, 74), (6, 1, 78), (7, 1, 81),
+              (8, 3, 83), (11, .5, 81), (11.5, .5, 79), (12, 2, 78), (14, 1.5, 74),
+              (16, 1.5, 76), (17.5, .5, 79), (18, 2, 84), (20, 3, 81), (23, 1, 76),
+              (24, 2, 77), (26, 1, 76), (27, 1, 72), (28, 2, 71), (30, 1.9, 75)]
+    organ, cello = Voicer(47, 67), Voicer(43, 62, n=3)
+    for part, chords in enumerate((music_box, ascent, vault, music_box, hush, ascent, vault, music_box)):
+        t = 32 * part
+        fast = part in (2, 5, 6, 7)
+        s.note(7, t, 3, 64 if chords is music_box or chords is hush else 60, 90)
+        if chords is hush:
+            s.melody(0, t, _LULLABY, 92)
+            s.melody(8, t + 16, _LULLABY, 93, tr=-24)
+            s.pad(6, t, chords, 66, organ, swell=(46, 89), jitter=.005)
+            s.drums(t, 8, {KICK: "x.......o......."}, .83, jitter=0)
+            s.drums(t + 28, 1, {SNARE: "g.g.o.o.ooooxxXX"}, .85, jitter=0)
+            continue
+        s.pad(6, t, chords, 76, organ, swell=(74, 105), jitter=.005)
+        power_chords(s, 3, t, chords, "x.oox.oox.oox.oo" if fast else "-.......x.o.x.o.", 90)
+        s.pattern(4, t, chords, [(i / 2, "B", .44, 4 if i % 2 == 0 else -6)
+                                 for i in range(8)], 92, cello, bass_lo=35, bass_hi=46)
+        s.drums(t, 8, {KICK: "x.ox....x.ox...." if fast else "x.....o.x.....o.",
+                       SNARE: "....x.......x..." if fast else "........X.......",
+                       RIDE: "x.o.x.o.x.o.x.o."}, .97, jitter=0)
+        s.note(9, t, .6, CRASH, 108)
+        if chords is music_box:
+            for half in (0, 16):
+                s.melody(0, t + half, _LULLABY, 97)
+                s.melody(5 if part == 3 else 2, t + half, _LULLABY, 90, tr=-12 if part == 3 else 0)
+            s.melody(1, t, [(0, 3.7, 59), (4, 3.7, 60), (8, 3.7, 64), (12, 3.7, 63),
+                            (16, 3.7, 64), (20, 3.7, 67), (24, 3.7, 72), (28, 3.8, 71)], 93)
+            if part == 7:
+                s.melody(5, t, [(0, 3, 76), (4, 3, 72), (8, 3, 69), (12, 3, 71),
+                                (16, 3, 79), (20, 3, 83), (24, 3, 84), (28, 3.8, 83)], 94)
+        else:
+            melody = anthem if chords is vault else answer
+            s.melody(1, t, melody, 96, tr=-12)
+            s.melody(2, t, melody, 93)
+            s.pattern(8, t, chords, [(0, 0, .45, 0), (.5, 1, .4, -8),
+                                     (1, 2, .4, 3), (1.5, 1, .4, -8)], 85, cello, period=2)
+            if fast:
+                s.melody(5, t, melody, 92, tr=-12 if part == 2 else 0)
+        s.drums(t + 28, 1, {TOM_HI: "........o.o.....", TOM_MID: "............xo..", TOM_LO: "..............xo"})
+    return s, 256, -17
 
 
 TRACKS = {"menu": menu, "village": village, "town": town, "city": city, "boss": boss,
@@ -1540,7 +1640,8 @@ TRACKS = {"menu": menu, "village": village, "town": town, "city": city, "boss": 
           "boss_undercity": boss_undercity, "moon": moon, "boss_moon": boss_moon,
           "home": home, "boss_dream": boss_dream,
           "lost_found": lost_found, "deep_dark": deep_dark,
-          "under_bed": under_bed, "boss_under_bed": boss_under_bed}
+          "under_bed": under_bed, "boss_under_bed": boss_under_bed,
+          "boss_lost_found": boss_lost_found, "boss_deep_dark": boss_deep_dark}
 
 if __name__ == "__main__":
     sf2, outdir = sys.argv[1], sys.argv[2]
