@@ -29,6 +29,8 @@ public class Room {
     public final int gy;
     public Type type;
     public String theme;
+    BedFloor bedFloor;
+    boolean bedEvent;
     /** This room's size: walls, doors and layout grid. */
     public Arena arena = new Arena(Arena.SMALL_COLS, Arena.SMALL_ROWS);
     /** Which stage's look (furniture, door barricades) this room has. */
@@ -161,7 +163,8 @@ public class Room {
             int r = arena.rows - 1 - (offRow + row);
             for (int tc = 0; tc < line.length() && offCol + tc < arena.cols; tc++) {
                 int col = offCol + tc;
-                Prop.Kind kind = stage.propFor(line.charAt(tc));
+                char cell = line.charAt(tc);
+                Prop.Kind kind = bedFloor == null ? stage.propFor(cell) : bedFloor.prop(cell);
                 if (kind == null) {
                     continue;
                 }

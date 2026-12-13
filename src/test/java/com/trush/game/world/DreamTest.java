@@ -70,7 +70,7 @@ class DreamTest {
         StageMap map = floor.getMap();
         assertEquals(expected.arenaTheme(), map.boss.theme);
         assertNotNull(map.shop);
-        assertEquals("bed_quilt", map.shop.theme);
+        assertEquals("dark_veil", map.shop.theme);
         int treasures = 0;
         int fights = 0;
         for (Room room : map.rooms) {

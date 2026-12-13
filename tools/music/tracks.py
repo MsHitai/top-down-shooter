@@ -1369,6 +1369,80 @@ def under_bed():
     return s, t, -17
 
 
+def lost_found():
+    """'Missing Pieces' - the toy factory. Clavinet gears, slap bass, brass replies
+    and a little square-wave whistle that escapes the mechanism in the bridge."""
+    s = Song("lost_found", 122, {
+        0: (7, {7: 76, 10: 48}), 1: (36, {7: 89}),
+        2: (61, {7: 63, 10: 76}), 3: (80, {7: 55, 91: 38}),
+        4: (13, {7: 65, 10: 85}), 9: (0, {7: 81}),
+    }, seed=176, swing=.53)
+    a = prog("Dm7 | G9 | Dm7 | A7 | Dm7 | G9 | Bbmaj7 | A7")
+    b = prog("Fmaj7 | C7 | Gm7 | Dm7 | Bbmaj7 | G9 | Em7b5 | A7")
+    hook = [(0, .35, 62), (.75, .2, 65), (1, .6, 69), (1.75, .2, 72),
+            (2.5, .45, 69), (3.25, .6, 65), (4.5, .35, 67), (5, .35, 71),
+            (5.75, .6, 74), (6.75, .2, 71), (7, .55, 69)]
+    answer = [(0, .7, 77), (1, .35, 76), (1.75, .75, 72), (3, .45, 69),
+              (4, 1.4, 67), (5.75, .45, 70), (6.5, .4, 67), (7, .85, 64)]
+    v = Voicer(53, 72)
+    t = 0
+    for part, chords in enumerate((a, a, b, prog("Gm7 | Dm7 | Bb7 | A7"), a, b)):
+        bars = len(chords)
+        s.pattern(1, t, chords, [(0, "B", .4, 6), (.75, "B8", .18, -6), (1.5, "B5", .3, -4),
+                                 (2.25, "B", .6, 0), (3, "B8", .23, -8), (3.75, "B5", .15, -12)], 88, v)
+        s.pattern(0, t, chords, [(.5, "all", .16, 2), (1.25, "top2", .18, -7),
+                                 (2, 0, .21, 0), (2.75, "all", .22, 4), (3.5, "top2", .19, -6)], 80, v)
+        s.drums(t, bars, {KICK: "x..o..o..x....o.", SNARE: "....x..g....x..g",
+                          HAT: "x.googogx.googog", 76: "..g.......o....."}, .86)
+        if part == 3:
+            s.pattern(4, t, chords, [(i / 2, i, .23, 0) for i in range(8)], 92, v)
+        else:
+            for i, shift in enumerate((0, -5, 0, 5) if chords is b else (0, 0, 0, -2)):
+                s.melody(3 if i % 2 or part == 0 else 2, t + 8*i, answer if chords is b else hook,
+                         90, tr=shift + (12 if i % 2 and chords is a else 0))
+            if part:
+                s.pattern(4, t, chords, [(1.75, -1, .18, 0), (3.25, -2, .2, -8)], 82, v)
+        t += 4 * bars
+        s.drums(t - 4, 1, {TOM_HI: "..........o.....", TOM_MID: "............o...", TOM_LO: "..............x."})
+    return s, t, -17
+
+
+def deep_dark():
+    """'Don't Look Down' - a winding music box in E minor. The cello answers,
+    then the same falling minor third comes back over a half-time rock beat."""
+    s = Song("deep_dark", 108, {
+        0: (10, {7: 71, 91: 80}), 1: (42, {7: 77, 10: 54}),
+        2: (52, {7: 55, 91: 85}), 3: (30, {7: 63, 10: 75}),
+        4: (34, {7: 86}), 5: (48, {7: 70}), 9: (0, {7: 76}),
+    }, seed=177)
+    a = prog("Em | Cmaj7 | Am | B7 | Em | G | Cmaj7 | B7")
+    b = prog("Am | Em | F | B7 | C | G | F#dim7 | B7")
+    lullaby = [(0, 1, 79), (1.5, .5, 76), (2, .8, 71), (3, .8, 76),
+               (4, 1.5, 79), (6, .5, 83), (6.5, .5, 81), (7, .8, 79),
+               (8, 1, 76), (9.5, .5, 72), (10, 1.5, 69),
+               (12, 1.8, 71), (14, .5, 78), (15, .95, 75)]
+    cry = [(0, 2, 72), (2.5, .5, 71), (3, 1, 69), (4, 3.5, 67),
+           (8, 1.5, 69), (10, .8, 72), (11, .8, 76), (12, 2.5, 75), (15, .75, 71)]
+    v = Voicer(48, 69)
+    t = 0
+    for part, chords in enumerate((a, a, b, a, b)):
+        s.pad(2, t, chords, 57, v, swell=(42, 94))
+        for half in (0, 16):
+            s.melody(0 if chords is a else 5, t + half, lullaby if chords is a else cry, 84)
+        if part:
+            s.pattern(1, t, chords, [(0, "B", 1.4, 0), (1.5, "B5", .4, -7),
+                                     (2, "B8", 1.5, 0)], 76, v)
+        if part >= 2:
+            power_chords(s, 3, t, chords, "x.o...o.x..o..o." if part == 3 else "-.......x..o..o.", 84)
+            s.pattern(4, t, chords, [(i * .5, "B", .43, -8 if i % 2 else 4) for i in range(8)], 83, v)
+            s.drums(t, 8, {KICK: "x.....o....o..o.", SNARE: "........x......g",
+                           RIDE: "x.o.o.o.x.o.o.o.", CRASH: "o..............."}, .84)
+        if part in (1, 3):
+            s.drums(t + 28, 1, {TOM_LO: "x...x.........xx", TOM_HI: "........o.oo...."})
+        t += 32
+    return s, t, -17
+
+
 def boss_under_bed():
     """'The Floorboards Answer' - D minor, 138 bpm. A leaping D-A-E-F
     motif grows teeth: low strings and piano stomp in 3+3+2 eighth notes,
@@ -1484,6 +1558,7 @@ TRACKS = {"menu": menu, "village": village, "town": town, "city": city, "boss": 
           "slums": slums, "boss_slums": boss_slums, "undercity": undercity,
           "boss_undercity": boss_undercity, "moon": moon, "boss_moon": boss_moon,
           "home": home, "boss_dream": boss_dream,
+          "lost_found": lost_found, "deep_dark": deep_dark,
           "under_bed": under_bed, "boss_under_bed": boss_under_bed}
 
 if __name__ == "__main__":

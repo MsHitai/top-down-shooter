@@ -69,12 +69,7 @@ public final class BedRun {
     }
 
     public static String title(int floor) {
-        return switch (floor) {
-            case 1 -> "THE DUSTLANDS";
-            case 2 -> "LOST & FOUND";
-            case 3 -> "THE DEEP DARK";
-            default -> throw new IllegalArgumentException("Unknown bed floor " + floor);
-        };
+        return BedFloor.at(floor).title;
     }
 
     // Stand-ins until the first two floors have their own bosses.

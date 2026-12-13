@@ -221,16 +221,7 @@ public enum Stage {
      * and lamps, the clouds cloud banks (for tables too), marble columns, golden urns and presents.
      */
     public Prop.Kind propFor(char c) {
-        if (this == UNDER_BED) {
-            return switch (c) {
-                case 'P' -> Prop.Kind.BED_LEG;
-                case 'T' -> Prop.Kind.SLIPPER;
-                case 'H', 'K' -> Prop.Kind.PICTURE_BOOK;
-                case 'B' -> Prop.Kind.SPOOL;
-                case 'C' -> Prop.Kind.TOY_BLOCK;
-                default -> null;
-            };
-        }
+        if (this == UNDER_BED) return BedFloor.DUSTLANDS.prop(c);
         if (isSea()) { // only sea things down here: coral reefs, rock spires, seaweed and giant clams
             switch (c) {
                 case 'T':

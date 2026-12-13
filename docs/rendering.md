@@ -14,6 +14,10 @@ barricades for locked exits. Tile art includes floor variants, wall faces/caps, 
 frame and decorated/window faces. Open cloud/roof caps let the sky show outside the
 floor; cloud rims puff outward. Moon uses a space background instead.
 
+Under the Bed bakes sunlight into Dustlands boards, a subdued race track into
+Lost & Found combat floors and a crescent with stitched stars into Deep Dark
+combat floors. These decorations have no collision or attack timing.
+
 World actors use two depth-sorted layers: ground objects/enemies, then small flyers.
 `Enemy.drawsAboveFurniture` defaults to `flying && !boss`. Cheese Worm opts out because
 its flight flag represents burrowing collision. Boss scenery has separate floor/body/

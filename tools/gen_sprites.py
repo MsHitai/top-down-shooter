@@ -1905,6 +1905,96 @@ def debris():
     return c.img
 
 
+def toy_tower():
+    c = Canvas(17, 26)
+    for i, colour in enumerate(("387998", "e09a47", "bc4b60", "4db9ad")):
+        x, y = 2 + i % 2, 19 - i * 5
+        a = hexc(colour)
+        c.rect(x, y, 12, 5, a)
+        c.rect(x, y, 12, 1, shade(a, 1.4))
+        c.rect(x + 9, y + 1, 3, 4, shade(a, .67))
+        c.rect(x, y + 4, 12, 1, shade(a, .5))
+        for dx in (1, 6):
+            c.rect(x + dx, y - 2, 3, 2, shade(a, 1.15))
+    c.outline()
+    return c.img
+
+
+def cable_coil():
+    c = Canvas(24, 16)
+    cord, rim, plug = map(hexc, ("392d50", "9a7aab", "e7aa65"))
+    for x, y in ((2, 6), (7, 4), (5, 8)):
+        c.rect(x, y, 11, 6, cord)
+        c.rect(x + 2, y + 2, 7, 2, hexc("584968"))
+        c.rect(x + 1, y, 8, 1, rim)
+        c.rect(x, y + 1, 1, 3, rim)
+    c.rect(16, 5, 5, 5, plug)
+    c.rect(17, 2, 1, 3, hexc("bfd5c8"))
+    c.rect(20, 2, 1, 3, hexc("bfd5c8"))
+    c.rect(17, 9, 3, 2, cord)
+    c.outline()
+    return c.img
+
+
+def game_die():
+    c = Canvas(16, 16)
+    c.rect(2, 2, 12, 12, hexc("b05565"))
+    c.rect(2, 2, 12, 3, hexc("ffb28a"))
+    c.rect(2, 5, 10, 9, hexc("df7469"))
+    for x, y in ((3, 6), (9, 6), (6, 9), (3, 11), (9, 11), (6, 2)):
+        c.rect(x, y, 2, 2, hexc("fff0cf"))
+    c.outline()
+    return c.img
+
+
+def moon_lantern():
+    c = Canvas(16, 26)
+    ink, brass, glow = map(hexc, ("42385f", "b89378", "93d6d4"))
+    c.rect(6, 2, 4, 5, brass)
+    c.rect(7, 3, 2, 3, ink)
+    c.rect(4, 6, 8, 3, ink)
+    c.rect(2, 9, 12, 12, ink)
+    c.rect(3, 9, 10, 1, brass)
+    c.rect(4, 11, 8, 8, hexc("57719c"))
+    for y, x, w in ((11, 7, 3), (12, 6, 2), (13, 5, 2), (14, 5, 2),
+                    (15, 5, 3), (16, 6, 5), (17, 7, 3)):
+        c.rect(x, y, w, 1, glow)
+    c.rect(4, 21, 8, 2, brass)
+    c.rect(2, 23, 12, 1, ink)
+    c.outline()
+    return c.img
+
+
+def shadow_case():
+    c = Canvas(24, 17)
+    ink, trim = hexc("29223e"), hexc("9679b2")
+    c.rect(9, 2, 6, 5, trim)
+    c.rect(10, 3, 4, 3, ink)
+    c.rect(2, 5, 20, 10, hexc("624877"))
+    c.rect(2, 5, 20, 1, trim)
+    c.rect(2, 7, 20, 5, ink)
+    for x in (4, 17):
+        c.rect(x, 6, 2, 9, trim)
+    for x in (9, 13):
+        c.rect(x, 8, 2, 2, hexc("abdbd7"))
+        c.put(x + 1, 9, ink)
+    c.outline()
+    return c.img
+
+
+def wax_stump():
+    c = Canvas(14, 19)
+    c.rect(2, 14, 10, 3, hexc("8b6a8b"))
+    c.rect(4, 8, 6, 7, hexc("aba2bf"))
+    c.rect(4, 8, 5, 2, hexc("ded6d6"))
+    c.rect(5, 9, 1, 4, hexc("ded6d6"))
+    c.rect(6, 5, 2, 3, hexc("604166"))
+    c.rect(5, 4, 4, 3, hexc("61b2c4"))
+    c.rect(6, 2, 2, 4, hexc("beefea"))
+    c.outline()
+    return c.img
+
+
 def bed_leg():
     c = Canvas(16, 24)
     dark, wood, light = map(hexc, ("473643", "86574b", "c68c64"))
@@ -2032,6 +2122,8 @@ def props_sheet():
                   ("alphabet_block", alphabet_block()), ("thread_spool", thread_spool()),
                   ("picture_book", picture_book()), ("pit_lid", pit_lid()), ("trap_cart", trap_cart()),
                   ("trap_press", trap_press())])
+    parts.extend([("toy_tower", toy_tower()), ("cable_coil", cable_coil()), ("game_die", game_die()),
+                  ("moon_lantern", moon_lantern()), ("shadow_case", shadow_case()), ("wax_stump", wax_stump())])
     parts = [(name, detailed_prop(name, p)) for name, p in parts]
     parts.extend([("rematch_medal_silver", rematch_medal(False)), ("rematch_medal_gold", rematch_medal(True))])
     x = y = width = row_height = 0
@@ -4485,6 +4577,24 @@ THEMES = {
                             face=("store", "3e4440", "262c2a", "161a18", "8ae83a"),
                             cap=("rock", "2a2826", "1a1816", "6ad87a")),
     # --- under the bed: dusty floorboards and the underside of the frame
+    "dust_honey": dict(floor=("bedboards", "82563f"),
+                       face=("bedframe", "995733", "562e29", "ffce80"),
+                       cap=("bedframe", "4e2f2c", "734337", "eeab61")),
+    "dust_oak": dict(floor=("bedboards", "71473a"),
+                     face=("bedframe", "834839", "462937", "f9be70"),
+                     cap=("bedframe", "472930", "633739", "d59862")),
+    "toy_bay": dict(floor=("studs", "315560"),
+                    face=("bricks", "388893", "1f374a", "efb356"),
+                    cap=("bedframe", "213244", "366272", "72b1ae")),
+    "toy_rack": dict(floor=("studs", "37516b"),
+                     face=("bricks", "bd5360", "263456", "5db4a0"),
+                     cap=("bedframe", "232641", "47567e", "c17c83")),
+    "dark_veil": dict(floor=("velvet", "373055"),
+                      face=("curtain", "584386", "18162d", "89d9de"),
+                      cap=("bedframe", "1c1834", "342554", "8265a4")),
+    "dark_hollow": dict(floor=("velvet", "432f53"),
+                        face=("curtain", "673c72", "201731", "80cddf"),
+                        cap=("bedframe", "271b39", "493057", "aa689a")),
     "bed_dust": dict(floor=("bedboards", "494151", "433b4b", "514958"),
                        face=("bedframe", "49353e", "302632", "967659"),
                        cap=("bedframe", "302632", "433747", "967659")),
@@ -4827,7 +4937,28 @@ def face_tile(kind, cols, variant):
     """variant 0 = plain wall, 1 = with a window (or similar), 2 = with a decoration."""
     a, b, d = (hexc(x) for x in cols[:3])  # some kinds take an extra 4th colour
     c = Canvas(T, T)
-    if kind == "bedframe":
+    if kind == "bricks":
+        c.rect(0, 0, T, T, b)
+        for j in range(3):
+            colour = (a, d, hexc("bc5d5a"))[(variant+j) % 3]
+            y = j * 5
+            c.rect(0, y, T, 4, colour)
+            c.rect(0, y, T, 1, shade(colour, 1.25))
+            for x in range(3 if j % 2 else 7, T, 8):
+                c.rect(x, y, 1, 4, b)
+                c.rect(x-2, y+1, 2, 3, shade(colour, .76))
+    elif kind == "curtain":
+        c.rect(0, 0, T, T, b)
+        for x in (0, 4, 8, 12):
+            h = 5 + (x // 4 + variant) % 3 * 2
+            c.rect(x, 0, 4, h, shade(a, .68))
+            c.rect(x+1, 0, 2, h-1, a)
+        if variant == 1:
+            for x in (4, 9):
+                c.rect(x, 10, 3, 2, d)
+                c.put(x+1, 11, b)
+        c.rect(0, 14, T, 2, shade(a, .72))
+    elif kind == "bedframe":
         c.rect(0, 0, T, T, b)
         c.rect(0, 0, T, 5, a)
         c.rect(0, 4, T, 1, d)
@@ -5618,7 +5749,26 @@ def quiet_floor(name, kind, cols, variant):
     c = Canvas(T, T)
     c.rect(0, 0, T, T, base)
     seam, patch, shine = shade(base, 0.91), shade(base, 0.975), shade(base, 1.045)
-    if kind == "patchwork":
+    if kind == "studs":
+        c.rect(0, 0, T, 1, seam)
+        c.rect(0, 0, 1, T, seam)
+        for x in (3, 10):
+            for y in (3, 10):
+                c.rect(x, y, 4, 4, seam)
+                c.rect(x, y, 4, 3, shine if variant != 3 else patch)
+                c.rect(x + 1, y, 2, 1, shade(base, 1.13))
+        if variant == 2:
+            c.rect(6, 7, 5, 1, seam)
+    elif kind == "velvet":
+        for i in range(T):
+            c.put(i, (i + 8) % T, seam)
+            c.put(i, (8 - i) % T, seam)
+        if variant == 3:
+            for x, y in ((7, 5), (4, 9), (10, 9)):
+                c.rect(x, y, 2, 1, shade(base, 1.22))
+        elif variant == 1:
+            c.rect(7, 7, 2, 2, patch)
+    elif kind == "patchwork":
         # Muted quilt squares, inset hems and short stitches; all four variants
         # have structure because the plain variant covers most of a room.
         cloth = (hexc("514857"), hexc("454653"), hexc("534550"), hexc("4b4b59"))[variant]

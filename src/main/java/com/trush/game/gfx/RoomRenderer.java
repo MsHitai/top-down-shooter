@@ -129,7 +129,20 @@ public class RoomRenderer implements Disposable {
             }
             darken(pm, W - 4, dy0, 4, 32, 0.6f);
         }
-        if ("helipad".equals(room.theme)) {
+        if (room.theme.startsWith("dust_")) {
+            // Wide, broken bands of sunlight between the slats, baked into the boards.
+            for (int y = 0; y < a.rows * T; y++) {
+                int offset = Math.floorMod(seed, 96) + y / 3;
+                for (int x = offset % 96 - 96; x < floorW; x += 96) {
+                    int left = Math.max(0, x), right = Math.min(floorW, x + 34);
+                    if (right > left) darken(pm, 8 + left, 24 + y, right - left, 1, 1.13f);
+                }
+            }
+        } else if (room.theme.startsWith("toy_") && room.type == Room.Type.COMBAT) {
+            paintBoard(pm, W / 2, 24 + a.rows * T / 2);
+        } else if (room.theme.startsWith("dark_") && room.type == Room.Type.COMBAT) {
+            paintMoon(pm, W / 2, 24 + a.rows * T / 2);
+        } else if ("helipad".equals(room.theme)) {
             paintHelipad(pm, W / 2, (H - 8 + 24) / 2);
         } else if ("plaza".equals(room.theme)) {
             Vector2 center = new Vector2(a.centerX, a.centerY);
@@ -257,6 +270,51 @@ public class RoomRenderer implements Disposable {
                         pm.fillCircle(x + 12, y + T + drop, 6);
                     }
                 }
+            }
+        }
+    }
+
+    /** A faded race around the game board. Keep the squares much larger than shots. */
+    private static void paintBoard(Pixmap pm, int cx, int cy) {
+        int[] colours = {0x615064ff, 0x42686bff, 0x666253ff, 0x495d7bff};
+        for (int col = -4; col <= 4; col++) {
+            for (int row = -2; row <= 2; row++) {
+                if (Math.abs(col) < 4 && Math.abs(row) < 2) continue;
+                int x = cx + col * T - 8, y = cy + row * T - 8;
+                pm.setColor(0x263e55ff);
+                pm.fillRectangle(x, y, T, T);
+                pm.setColor(colours[Math.floorMod(row + col, 4)]);
+                pm.fillRectangle(x + 1, y + 1, 14, 14);
+                pm.setColor(0x344c5fff);
+                if (Math.abs(col) == 4 && Math.abs(row) == 2) {
+                    pm.drawRectangle(x + 4, y + 4, 8, 8);
+                } else {
+                    int dx = Math.abs(row) == 2 ? -row / 2 : 0;
+                    int dy = dx == 0 ? col / 4 : 0;
+                    for (int i = -3; i <= 3; i++) {
+                        int along = 1 - Math.abs(i);
+                        pm.fillRectangle(x + 7 + along * dx + i * dy, y + 7 + along * dy + i * dx, 2, 2);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Crescent and stitched stars in the velvet, preserving the weave inside the crescent. */
+    private static void paintMoon(Pixmap pm, int cx, int cy) {
+        pm.setColor(0x564575ff);
+        for (int y = -26; y <= 26; y++) {
+            for (int x = -26; x <= 26; x++) {
+                if (x*x + y*y <= 676 && (x-10)*(x-10) + (y+8)*(y+8) > 484) pm.drawPixel(cx + x, cy + y);
+            }
+        }
+        pm.setColor(0x67558aff);
+        for (int i : new int[]{-1, 1}) {
+            for (int j : new int[]{-1, 1}) {
+                int x = cx + i * 44, y = cy + j * 19;
+                pm.fillRectangle(x - 5, y, 11, 1);
+                pm.fillRectangle(x, y - 7, 1, 15);
+                pm.drawRectangle(x - 1, y - 2, 3, 5);
             }
         }
     }

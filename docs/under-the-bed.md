@@ -9,7 +9,7 @@ or a recorded daily completion); boss rush alone does not open it. Baby sneezes 
 the locked entrance as a hint. Once open, any selectable hero can crawl under through
 the bedroom's `UNDER_BED` spot.
 
-The Step 2 prototype uses `Dream.Kind.UNDER_BED`. Each floor has four or five combat
+The three-floor route uses `Dream.Kind.UNDER_BED`. Each floor has four or five combat
 rooms, two locked treasure rooms with the usual gun/item split, a shop and a boss.
 The heroes keep their gear, health, currency, toys and chosen curses between floors.
 The first two exits lead deeper. After the personal fight the exit returns to the
@@ -23,7 +23,25 @@ show cumulative play time, excluding menus and the Fast Forward speed multiplier
 | The Deep Dark | The Other Sock and Night Light | The hero's personal boss |
 
 Residents carry forward. The first two bosses are temporary stand-ins chosen
-to avoid repeating the finale. All three floors share the existing art and music.
+to avoid repeating the finale. Bosses keep their own arenas and shared battle music.
+
+## Floor identity and special encounters
+
+Each floor has two palettes and five combat layouts. The room just before the
+boss always hosts the special encounter. Other fights draw from the four
+remaining layouts without replacement. Entrances, shops and treasure rooms use
+the local tiles and props. The [soundtrack](assets.md) changes on descent.
+
+| Place | Scenery and music | Special encounter |
+| --- | --- | --- |
+| Dustlands | Sunlit oak, slippers, picture books and spools. *Dust Bunny Strut* | **Slipper Relay** in a 23×10 room. Three skidding slippers arrive one at a time, backed by a marble, a sock, then a kit and a croc. Earn spread ammo alongside the normal reward. |
+| Lost & Found | Studded boards, colourful brick towers, cables and dice. *Missing Pieces* | **Toy Box** in a 17×14 court. Take a free D chest immediately or clear three waves for a free A chest. The choice pauses play. The prize replaces the ordinary reward and leaves the guaranteed key for a regular fight. |
+| Deep Dark | Violet quilting, stitched stars, moon lanterns, candles and eyes peering from suitcases. *Don't Look Down* | **Midnight Reunion** in a 19×12 room. The socks perform together, Night Light arrives with a Quilt Moth, then the socks return with Night Light. A blank drops alongside the normal reward. |
+
+Hard adds a Lost Marble to each wave. All events wait for pending residents
+and living enemies to clear before advancing. The dedicated resident tests,
+forced enemy selection and Tough Crowd take precedence over scripted waves.
+The balancing bot takes the Toy Box challenge.
 
 ## Lost Toys and curses
 
@@ -203,6 +221,7 @@ and native-resolution rendering are described in [assets](assets.md).
 
 ## Implementation
 
+- [BedFloor](../src/main/java/com/trush/game/world/BedFloor.java)
 - [BedRun](../src/main/java/com/trush/game/world/BedRun.java)
 - [BedMenu](../src/main/java/com/trush/game/screen/BedMenu.java)
 - [Dream](../src/main/java/com/trush/game/world/Dream.java)
@@ -220,6 +239,7 @@ and native-resolution rendering are described in [assets](assets.md).
 
 ## Existing checks
 
+- [BedFloorTest](../src/test/java/com/trush/game/world/BedFloorTest.java)
 - [BedRunTest](../src/test/java/com/trush/game/world/BedRunTest.java)
 - [BedEncountersTest](../src/test/java/com/trush/game/world/BedEncountersTest.java)
 - [BedChestTest](../src/test/java/com/trush/game/world/BedChestTest.java)

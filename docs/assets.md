@@ -165,7 +165,10 @@ editing the files:
   boss_village, boss_town, boss_city, boss_tower, boss_sea and boss_dream.
   Under the Bed uses `under_bed` (Dust Bunny Strut: G minor, 104 bpm; tiptoeing swing - a marimba
   sneaks the hook over a chromatically creeping bass, a bassoon grumbles the monster's part,
-  pizzicato critters scurry, kalimba dust and brushes) for the floor and
+  pizzicato critters scurry, kalimba dust and brushes) for the Dustlands.
+  Lost & Found uses `lost_found` (*Missing Pieces*, 122 bpm), with clipped clavinet chords,
+  slap bass and a square-wave whistle. The Deep Dark uses `deep_dark` (*Don't Look Down*,
+  108 bpm), a music box and cello building into half-time rock. The bosses use
   `boss_under_bed` (The Floorboards Answer: D minor, 138 bpm; a leaping open-fifth motif
   drives a 3+3+2 stomping string/piano engine, short horn calls, toy xylophone and brass;
   a gentler bowed-string opening and an eerie Eb-Lydian middle section with background choir) for all six boss fights.

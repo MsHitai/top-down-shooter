@@ -14,6 +14,12 @@ Most branching stages grow to 10–12 rooms and Under the Bed to 7–8 before ad
 boss and shop. Two of the original rooms become treasure rooms. Skyscraper, sea and
 Moon have one treasure room each. Sea construction uses its own 6–7-room map.
 
+Under the Bed applies [BedFloor](../src/main/java/com/trush/game/world/BedFloor.java)
+after the tree is built. It rotates each four-row half-layout to form a full 13×8
+template, offsets two-cell props and reserves the combat neighbour of the boss for
+the [special encounter](under-the-bed.md#floor-identity-and-special-encounters).
+`Room.build` uses that floor's furniture mapping. The boss keeps its assigned theme.
+
 Typical start/treasure rooms are 13×8 tiles, ordinary roomy fights 19×12, and ordinary
 boss arenas 25×15. Some fights are small 13×8 rooms. Bosses can override dimensions,
 layout, spawn position and entrance geometry: Kaiju has a shallow roof, Walking Building

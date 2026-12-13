@@ -193,6 +193,9 @@ public class StoryDirector implements Director {
             BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal()
     };
     private int bedHeaviesLeft;
+    private boolean toyBoxWaiting;
+    private Tier toyBoxPrize;
+    private int bedWave;
 
     private final StageMap map;
     /** The village on floor 1, the town on floor 2... */
@@ -400,7 +403,10 @@ public class StoryDirector implements Director {
         map = rushBoss != null ? StageMap.bossRush(stage, rushBoss == Boss.WALKING_BUILDING, rushShop(dream.floor, stage))
                 : new StageMap(stage.roomCount(), stage, false);
         map.forgetSecrets();
-        if (dream.underBed()) configureBedPlaytest();
+        if (dream.underBed()) {
+            BedFloor.at(dream.floor).furnish(map);
+            configureBedPlaytest();
+        }
         boss = dream.underBed() ? BedRun.boss(dream.floor, Hero.current) : rushBoss != null ? rushBoss : pickDreamBoss();
         floor = dream.level(boss);
         bossTier = dream.bossTier(boss);
@@ -800,6 +806,7 @@ public class StoryDirector implements Director {
         if (fightRoom && !room.cleared && !room.isLocked() && world.playerInsideRoom(FIGHT_ENTRY_MARGIN)) {
             startFight(world);
         }
+        if (toyBoxWaiting) return;
         if (mimicLoose && !room.isLocked() && world.playerInsideRoom(FIGHT_ENTRY_MARGIN)) { // no rolling out on a mimic
             mimicLoose = false;
             mimicFight = true;
@@ -849,7 +856,10 @@ public class StoryDirector implements Director {
             }
             boolean done = queue.size == 0 && reinforcements.size == 0 && active == 0 && !world.bossDying();
             clearWait = done ? clearWait + delta : 0f;
-            if (done && mimicFight && clearWait >= DOOR_DELAY) { // the mimic is down: the room was cleared already
+            if (done && bedWave > 0 && bedWave < 3 && clearWait >= DOOR_DELAY) {
+                clearWait = 0f;
+                nextBedWave(world);
+            } else if (done && mimicFight && clearWait >= DOOR_DELAY) { // the mimic is down: the room was cleared already
                 mimicFight = false;
                 room.setLocked(false);
                 world.sfx().play("wave_clear", 0.8f);
@@ -890,7 +900,63 @@ public class StoryDirector implements Director {
         return w;
     }
 
+    public boolean toyBoxWaiting() {
+        return toyBoxWaiting;
+    }
+
+    /** The lock is already down when the offer appears. Resolve it only once. */
+    public void chooseToyBox(GameWorld world, boolean challenge) {
+        if (!toyBoxWaiting) return;
+        toyBoxWaiting = false;
+        toyBoxPrize = challenge ? Tier.A : Tier.D;
+        if (challenge) nextBedWave(world);
+        else clearRoom(world);
+    }
+
+    private void nextBedWave(GameWorld world) {
+        bedWave++;
+        spawnCooldown = .85f;
+        String banner = switch (room.bedFloor) {
+            case DUSTLANDS -> {
+                // Three laps, with a different partner covering the slipper on each.
+                queue.add(BED_CRITTER + switch (bedWave) {
+                    case 1 -> BedCritter.Kind.MARBLE.ordinal();
+                    case 2 -> BedCritter.Kind.SOCK.ordinal();
+                    default -> BedCritter.Kind.DUST_KIT.ordinal();
+                });
+                if (bedWave == 3) queue.add(BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal());
+                queue.add(BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal());
+                yield "SLIPPER RELAY";
+            }
+            case LOST_FOUND -> {
+                switch (bedWave) {
+                    case 1 -> queue.add(BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
+                            BED_CRITTER + BedCritter.Kind.BEETLE.ordinal());
+                    case 2 -> queue.add(BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
+                            BED_HEAVY + BedHeavy.Kind.TUMBLE_DIE.ordinal());
+                    default -> queue.add(BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
+                            BED_CRITTER + BedCritter.Kind.TEETH.ordinal(), BED_CRITTER + BedCritter.Kind.MARBLE.ordinal());
+                }
+                yield "TOY BOX";
+            }
+            case DEEP_DARK -> {
+                // Introduce each threat alone, then let the pair perform under the light.
+                if (bedWave != 2 && !spawnSockPair(world)) {
+                    queue.add(BED_CRITTER + BedCritter.Kind.SOCK.ordinal(),
+                            BED_CRITTER + BedCritter.Kind.OTHER_SOCK.ordinal());
+                }
+                if (bedWave != 1) queue.add(BED_HEAVY + BedHeavy.Kind.LIGHT.ordinal());
+                if (bedWave == 2) queue.add(BED_HEAVY + BedHeavy.Kind.QUILT_MOTH.ordinal());
+                yield "MIDNIGHT REUNION";
+            }
+        };
+        if (world.isHard()) queue.insert(0, BED_CRITTER + BedCritter.Kind.MARBLE.ordinal());
+        int wave = bedWave;
+        showBanner(language -> language.text(banner) + "  " + wave + "/3", 1.4f);
+    }
+
     private void startFight(GameWorld world) {
+        bedWave = 0;
         room.setLocked(true);
         clearWait = 0f;
         world.sfx().play("door", 1f);
@@ -920,6 +986,11 @@ public class StoryDirector implements Director {
         if (room == playtestRoom) {
             if ("socks".equals(Dev.text("bedTest")) && spawnSockPair(world)) return;
             queue.addAll(playtestResidents);
+            return;
+        }
+        if (room.bedEvent && forcedEnemy() < 0 && !rule(Dream.Rule.TOUGH_CROWD)) {
+            if (room.bedFloor == BedFloor.LOST_FOUND) toyBoxWaiting = true;
+            else nextBedWave(world);
             return;
         }
         // a small trap room (pits, no space to run) gets about half the enemies, fewer at a time
@@ -1265,7 +1336,7 @@ public class StoryDirector implements Director {
         return type == MANCER || type == SPIRALMANCER || type == BLOOMANCER || type == SHAPESHIFTER || type == LEAD_CUBE || type == GATOR || type == TANKER ? 3 : type == KIN || type == VETERAN ? 1 : 2;
     }
 
-    /** Put the reunion within hopping distance in the dedicated test room. */
+    /** Start the reunion within hopping distance, with a clear path between socks. */
     private boolean spawnSockPair(GameWorld world) {
         float px = world.getPlayer().centerX(), py = world.getPlayer().hitboxY();
         for (int i = 0; i < 32; i++) {
@@ -1465,6 +1536,19 @@ public class StoryDirector implements Director {
             return;
         }
 
+        if (toyBoxPrize != null) {
+            Vector2 spot = world.findChestSpot();
+            world.placeChest(chest(world, toyBoxPrize, spot.x, spot.y, false));
+            toyBoxPrize = null;
+            showBanner(bedWave == 0 ? "TOY BOX" : "JACKPOT!", 1.5f);
+            bedWave = 0;
+            return;
+        }
+        if (bedWave > 0) {
+            Pickup.Type prize = room.bedFloor == BedFloor.DUSTLANDS ? Pickup.Type.SPREAD_AMMO : Pickup.Type.BLANK;
+            world.spawnPickup(new Pickup(prize, Arena.now.centerX + .8f, Arena.now.centerY));
+            bedWave = 0;
+        }
         combatRoomsCleared++;
         world.fluffulSays(FluffulVoice.Event.ROOM_CLEAR);
         world.dropCoins(Arena.now.centerX, Arena.now.centerY - 0.6f, Coins.forRoom(room.depth, MathUtils.random(0, 2)));
@@ -1596,7 +1680,8 @@ public class StoryDirector implements Director {
 
     @Override
     public String music() {
-        return bossStarted && !bossDead ? boss.music() : stage.music;
+        if (bossStarted && !bossDead) return boss.music();
+        return dream != null && dream.underBed() ? BedFloor.at(floor).music : stage.music;
     }
 
     /** The floor ended by climbing into the family's rocket: the King is beaten all the same, and the Moon is next. */

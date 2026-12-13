@@ -80,5 +80,11 @@ picture_book 4052 0 40 28
 pit_lid 0 106 64 64
 trap_cart 66 106 76 84
 trap_press 144 106 192 24
-rematch_medal_silver 338 106 16 22
-rematch_medal_gold 356 106 16 22
+toy_tower 338 106 34 52
+cable_coil 374 106 48 32
+game_die 424 106 32 32
+moon_lantern 458 106 32 52
+shadow_case 492 106 48 34
+wax_stump 542 106 28 38
+rematch_medal_silver 572 106 16 22
+rematch_medal_gold 590 106 16 22

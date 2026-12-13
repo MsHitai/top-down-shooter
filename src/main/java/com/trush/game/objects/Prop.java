@@ -28,6 +28,12 @@ public class Prop {
         PICTURE_BOOK("picture_book", 0.51f, 0.26f, 0f, 9f),
         TOY_BLOCK("alphabet_block", 0.38f, 0.30f, 0f, 12f),
         SPOOL("thread_spool", 0.32f, 0.24f, 0f, 8f),
+        TOY_TOWER("toy_tower", .38f, .29f, 0f, -1f),
+        CABLE_COIL("cable_coil", .65f, .26f, 0f, 10f),
+        GAME_DIE("game_die", .38f, .30f, 0f, 9f),
+        MOON_LANTERN("moon_lantern", .37f, .28f, 0f, -1f),
+        SHADOW_CASE("shadow_case", .65f, .28f, 0f, 12f),
+        WAX_STUMP("wax_stump", .30f, .24f, 0f, 8f),
         // the town's furniture
         BENCH("bench", 0.78f, 0.3f, 0f, 14f),
         LAMP("lamp", 0.3f, 0.25f, 0f, 30f), // breakable (sturdier than a table), so it's no safe hiding spot
@@ -80,6 +86,7 @@ public class Prop {
         /** Two layout cells wide (it's centred on the line between them). */
         public boolean wide() {
             return this == TABLE || this == HAY || this == BENCH || this == CAR || this == DESK || this == CLOUD
+                    || this == CABLE_COIL || this == SHADOW_CASE
                     || this == SLIPPER || this == PICTURE_BOOK || this == CORAL || this == DUMPSTER || this == WRECK || this == BOULDER;
         }
 

@@ -145,6 +145,11 @@ public class GameScreen implements Screen {
     /** A new dream to start, or null. */
     private final Dream newDream;
     private BedMenu bedMenu;
+    private final MenuList toyBox = new MenuList(2.94f, .94f, .42f);
+
+    private boolean choosingPrize() {
+        return world.getDirector() instanceof StoryDirector story && story.toyBoxWaiting();
+    }
     private final EnumSet<Dare> newDares;
     private final StoryModifier newModifier;
     private final ShopMenu shopMenu = new ShopMenu();
@@ -293,6 +298,7 @@ public class GameScreen implements Screen {
     public void show() {
         pauseMenu.setItems(rematch == null ? PAUSE_ITEMS : REMATCH_PAUSE_ITEMS);
         clearMenu.setItems(CLEAR_ITEMS);
+        toyBox.setItems("Take the D chest", "Fight 3 waves for an A chest");
         overMenu.setItems(rematch == null ? OVER_ITEMS : REMATCH_ITEMS);
         wonMenu.setItems(rematch == null ? WON_ITEMS : REMATCH_ITEMS);
         if (rematch != null) wonMenu.setTop(1.72f);
@@ -333,7 +339,7 @@ public class GameScreen implements Screen {
                     shopMenu.scroll(amountY);
                     return true;
                 }
-                if (bedMenu != null || state != State.PLAYING || mapOpen || wheelOpen || bossCard.isShowing() || scrollQuiet > 0) {
+                if (bedMenu != null || choosingPrize() || state != State.PLAYING || mapOpen || wheelOpen || bossCard.isShowing() || scrollQuiet > 0) {
                     return true;
                 }
                 scrollSum = scrollIdle > 0.3f ? amountY : scrollSum + amountY;
@@ -424,9 +430,12 @@ public class GameScreen implements Screen {
             delta = 1f / 60f; // the bot plays in fixed steps, Bot.STEPS of them a frame
             if (botEnds()) return;
         }
-        boolean inMenu = bedMenu != null || shopMenu.isOpen();
+        boolean inMenu = bedMenu != null || shopMenu.isOpen() || choosingPrize();
         if (bedMenu != null) {
             if (bedMenu.update(game, world, Bot.ON)) bedMenu = null;
+        } else if (choosingPrize()) {
+            int pick = Bot.ON ? 1 : toyBox.update(game);
+            if (pick >= 0) ((StoryDirector) world.getDirector()).chooseToyBox(world, pick == 1);
         } else if (shopMenu.isOpen()) {
             shopMenu.update(game, world);
             if (!shopMenu.isOpen()) scrollQuiet = SCROLL_QUIET;
@@ -471,7 +480,7 @@ public class GameScreen implements Screen {
         if (playing) {
             Player p = world.getPlayer();
             stepWorld(delta, p);
-            for (int i = 1; Bot.ON && i < Bot.STEPS && !p.isDeathAnimationDone() && !world.getDirector().isFinished(); i++) {
+            for (int i = 1; Bot.ON && i < Bot.STEPS && !choosingPrize() && !p.isDeathAnimationDone() && !world.getDirector().isFinished(); i++) {
                 updateCamera(delta); // (enemies only shoot what's on screen)
                 updateAim(delta);
                 Bot.INSTANCE.think(world, game.pad, delta);
@@ -532,6 +541,13 @@ public class GameScreen implements Screen {
         bossCard.draw(game.batch, game.draw, game, world.getClock() + stateTimer);
         if (bedMenu != null) {
             bedMenu.draw(game, stateTimer);
+        } else if (choosingPrize()) {
+            game.draw.rect(game.batch, 0, 0, 7, 5, HUD_PANEL, .95f);
+            game.text("THE TOY BOX", 3.5f, 4.24f, .65f, BANNER, Align.center);
+            game.batch.draw(game.sprites.prop("chest_d"), .75f, 2.45f, .58f, .48f);
+            game.batch.draw(game.sprites.prop("chest_a"), .75f, 1.51f, .58f, .48f);
+            game.fitText(game.tr("Both prizes are unlocked"), 3.5f, 3.56f, .32f, 5.8f, HUD_DIM, Align.center);
+            toyBox.draw(game, stateTimer);
         } else if (shopMenu.isOpen()) {
             shopMenu.draw(game, world);
         } else if (mapOpen) {

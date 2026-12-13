@@ -277,6 +277,12 @@ in Lost & Found combat and at the Dust Bunny. No forced gear or invulnerability.
 These six runs check transitions and give an early pacing signal. Measure the
 15–25 minute goal with Egor before changing floor length or difficulty.
 
+In the Step 3 smoke test the strong bot playing Boy cleared Normal in 4m57s,
+4m27s, 3m45s and 4m22s. It lost all five Hard runs. Three ended against the
+Toy Box opening group with only half a heart left on entry. The bot always
+challenges the box, so compare a human choice of the safe prize at low health
+before drawing conclusions about the difficulty. No forced gear or invulnerability.
+
 Start the average bot at the entrance with starter gear and ordinary chest loot. Score
 one win per run that reaches the boss alive. For Baby, a `lamb_save` before the boss
 room counts as a loss, even if Baby later finishes the floor. A rescue or death during

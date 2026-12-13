@@ -184,26 +184,12 @@ then the rest.
 - **Inside the TV**: endless's TV as a story-style floor, in old black-and-white cartoon style.
 - **Under the Bed** (built in 0.15.0): win the random Dream from the bed or the
   Daily Dream from the calendar once. The foot of the bed then opens for the whole family,
-  including on saves with a qualifying Dream win. Crawl underneath for a single floor with
-  dust mites, wind-up beetles and lost marbles among slippers, thread spools and toy blocks.
-  Dust Mites brace and aim a crescent with a leading centre shot; only Wind-up Beetles chase, then stop for a
-  cross of exhaust sparks. Lost Marbles roll sideways and bank two glass shots once off a wall.
-  Clothespeg Crocs warn and close two chains of teeth on a fixed spot, Quilt Moths weave paired
-  wave-shaped ribbons through a predicted player position, and Tumble Dice aim a full side of an
-  expanding square at the hero, with a marked escape opening to the side. A stationary hero is a
-  target, never the centre of a deliberately safe lane; wind-ups lock the aim before firing.
-  At most four residents fight at once, with one beetle; deeper roomy fights can combine two
-  complex-pattern enemies, small and early rooms one, counting pending spawns and reinforcements.
-  All seven kinds have material-specific cast sprites and
-  preparation poses. Each resident boss has four bullet attacks. The Dust Bunny also has a fifth turn to summon one kit,
-  available again five game seconds after the last kit falls.
-  The kit hops sideways and shakes out three dust shots instead of charging the hero.
-  Baby fights the Dust Bunny, Boy the Monster Under the Bed, Sister the Sock Ninja,
-  Granny the Yarn Hydra, Grandad the Wind-Up General and King the Lint Regent.
+  including on saves with a qualifying Dream win. The [current route](docs/under-the-bed.md)
+  has three floors, Lost Toys, curses and a personal finale for each hero.
   The Dust Bunny gun is now Grey Goo (Egor's name). Old saves still recognize the gun.
 
 
-### Under the Bed expansion (proposed)
+### Under the Bed expansion
 
 Three floors and an optional fourth. Aim for 15–25 minutes for a skilled player
 on the main route, then measure it with Egor. Give each floor its own music,
@@ -294,15 +280,17 @@ needs another pass before expanding the roster.
    roster. Sir Slips-a-Lot, Night Light, Quilt Moth and Clothespeg Croc stay
    in ordinary fights. See [bedTest](docs/debugging.md#shortcut-reference)
    for solo comparisons and the sock reunion.
-2. **Run structure (ready for playtesting).** [Three short floors](docs/under-the-bed.md)
+2. **Run structure (playable).** [Three short floors](docs/under-the-bed.md)
    with temporary encounters, the personal finale, seven Lost Toys and both curse choices. Time the main
    route and watch whether the choices change how he plays. Check that he
    wants another run before committing to all the new art.
-3. **First two floors.** Finish each floor separately, with its own scenery,
-   music, residents, one special encounter and one boss first. Playtest each
-   before filling out its three-boss pool. Try all nine pairings over time.
-4. **Deep Dark.** Test the sock reunion, Night Light and one personal nightmare
-   phase first. Expand to all six heroes and the full toy pool. Check stacked
+3. **Floor identity (ready for playtesting).** Each floor has its own soundtrack,
+   colours, furniture and layouts. Try the Slipper Relay, both Toy Box choices and
+   the Midnight Reunion. Check that the rooms feel different and the bullets stay
+   readable with Lights Out. Keep the temporary bosses through this playtest.
+4. **Bosses and nightmare phases.** Build the Dustlands and Lost & Found boss
+   pools, one fight at a time. Try all nine pairings. Test one personal nightmare
+   phase before expanding to all six heroes. Finish the toy pool and check stacked
    curses on Normal and Hard, including Fast Forward.
 5. **Under the Floorboards.** Let Egor try to find the entrance without hints
    from us. Test Cinderwing phase by phase, then the complete secret route.
