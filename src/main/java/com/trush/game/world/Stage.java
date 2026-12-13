@@ -69,6 +69,7 @@ public enum Stage {
         SPOUT("exit_spout", 0.9f, 0.5f, "RIDE THE WATERSPOUT UP"),
         LADDER("exit_ladder", 0.9f, 0.5f, "CLIMB OUT"),
         ROCKET("exit_rocket", 1.0f, 0.5f, "FLY HOME"),
+        DEEPER("exit_dream", 0.9f, 0.5f, "CRAWL DEEPER"),
         BEDROOM("exit_dream", 0.9f, 0.5f, "CRAWL BACK OUT"),
         // a dream's (the bedroom's dreams): a doorway of light on to the next dream, the last one wakes you up
         DREAM("exit_dream", 0.9f, 0.5f, "DREAM ON"),
@@ -188,6 +189,7 @@ public enum Stage {
 
     /** Room target for map generation. Branching maps add the boss and shop after reaching this target. */
     public int roomCount() {
+        if (this == UNDER_BED) return MathUtils.random(7, 8);
         return treasureRooms() > 1 ? MathUtils.random(10, 12) : MathUtils.random(8, 10);
     }
 

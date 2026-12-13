@@ -72,7 +72,8 @@ a normal build ignores them. Pass them as JVM options, e.g.
 - `-Dfluffy.play=dream` / `daily` / `rush` - straight into a dream, today's dream or the boss rush
 - `-Dfluffy.bedroom=true` - the kids' bedroom is there without a win, and home opens in it
 - `-Dfluffy.play=underbed` - straight to Under the Bed. Pair with `-Dfluffy.hero=baby`
-  (or another hero) and `-Dfluffy.bossRoom=true` to try their boss.
+  (or another hero) and `-Dfluffy.dreamFloor=3 -Dfluffy.bossRoom=true` to try their personal boss.
+  Direct fight and boss starts skip entrance choices.
   Add `-Dfluffy.fight=true` to start in a combat room, and `-Dfluffy.enemy=dust_mite`,
   `wind_up_beetle`, `lost_marble`, `odd_sock`, `sir_slips_a_lot`, `chattering_teeth`, `other_sock`,
   `channel_changer`, `night_light`, `peg_croc`, `quilt_moth` or `tumble_die` to try one

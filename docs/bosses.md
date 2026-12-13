@@ -20,7 +20,7 @@ Story selects a stage boss; final King selection depends on the playable hero.
 | Sea | Fluffy Shark, later Kraken and Gorgon | Waves/bites; tentacle lanes/whirlpool; gaze/petrification |
 | Moon | Grandfluff | Old → young → giant Moon, two health layers |
 | Dream finale | Alarm Clock, Nightmare, Big Bad Teddy | Separate dream boss attacks and arena/music |
-| Under the Bed | Dust Bunny, Monster Under the Bed, Sock Ninja, Yarn Hydra, Wind-up General, Lint Regent | One resident assigned per hero, shared pattern engine |
+| Under the Bed | Dust Bunny, Monster Under the Bed, Sock Ninja, Yarn Hydra, Wind-up General, Lint Regent | Two temporary resident fights, then the hero’s personal boss |
 
 `pickFor`, `pickAny`, `finalBoss`, `isDream` and `underBed` encode different eligibility.
 Underground, Moon, dream, Under the Bed and Shadow bosses must not leak into ordinary

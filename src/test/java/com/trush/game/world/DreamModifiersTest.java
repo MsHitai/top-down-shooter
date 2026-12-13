@@ -175,7 +175,7 @@ class DreamModifiersTest {
         ETGFanfic game = new ETGFanfic();
         game.sfx = mock(Sfx.class, withSettings().mockMaker(MockMakers.SUBCLASS));
         StoryDirector director = new StoryDirector(Dream.start(Dream.Kind.UNDER_BED), new Array<>(), new Array<>());
-        director.getDream().rules.set(0, rule.name());
+        director.getDream().rules.add(rule.name());
         if (rule.requiresCombatRoom()) director.getMap().start.type = Room.Type.COMBAT;
         return new GameWorld(game, director);
     }

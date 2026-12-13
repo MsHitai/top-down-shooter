@@ -25,7 +25,7 @@ steal coins and repay them when killed; see [Undercity](undercity.md).
 Baa-llo's shop stocks two equipment choices plus heart, blank-or-ammo and key. One regular
 slot is on sale. Equipment comes from director pools, with nearest-tier fallback if empty;
 the first floor's first equipment offer is a D gun. Story shops initialize on first entry.
-Under the Bed uses standard first-floor stock and prices. The sea and the Moon
+Under the Bed uses standard stock and prices for floors 1–3. The sea and the Moon
 have no regular shop.
 
 | Goods | Base price |

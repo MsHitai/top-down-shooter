@@ -43,6 +43,7 @@ import com.trush.game.world.Arena;
 import com.trush.game.world.BossRematch;
 import com.trush.game.world.Dare;
 import com.trush.game.world.StoryModifier;
+import com.trush.game.world.BedRun;
 import com.trush.game.world.Dream;
 import com.trush.game.enemy.Gorgon;
 import com.trush.game.world.GameWorld;
@@ -143,6 +144,7 @@ public class GameScreen implements Screen {
     private final BossRematch rematch;
     /** A new dream to start, or null. */
     private final Dream newDream;
+    private BedMenu bedMenu;
     private final EnumSet<Dare> newDares;
     private final StoryModifier newModifier;
     private final ShopMenu shopMenu = new ShopMenu();
@@ -304,6 +306,9 @@ public class GameScreen implements Screen {
         } else {
             world = mode == Mode.STORY ? new GameWorld(game, newStory()) : new GameWorld(game, new WaveDirector());
         }
+        if (dream() != null && dream().underBed() && world.getRoom().type == Room.Type.START) {
+            bedMenu = new BedMenu(dream());
+        }
         // the title screen's picture draws in every place you've been (not the secret floors: they're off its road)
         if (rematch == null && mode == Mode.STORY && !((StoryDirector) world.getDirector()).getStage().isSecret() && dream() == null) {
             game.reachFloor(((StoryDirector) world.getDirector()).getFloor());
@@ -328,7 +333,7 @@ public class GameScreen implements Screen {
                     shopMenu.scroll(amountY);
                     return true;
                 }
-                if (state != State.PLAYING || mapOpen || wheelOpen || bossCard.isShowing() || scrollQuiet > 0) {
+                if (bedMenu != null || state != State.PLAYING || mapOpen || wheelOpen || bossCard.isShowing() || scrollQuiet > 0) {
                     return true;
                 }
                 scrollSum = scrollIdle > 0.3f ? amountY : scrollSum + amountY;
@@ -419,8 +424,10 @@ public class GameScreen implements Screen {
             delta = 1f / 60f; // the bot plays in fixed steps, Bot.STEPS of them a frame
             if (botEnds()) return;
         }
-        boolean atShopMenu = shopMenu.isOpen();
-        if (atShopMenu) {
+        boolean inMenu = bedMenu != null || shopMenu.isOpen();
+        if (bedMenu != null) {
+            if (bedMenu.update(game, world, Bot.ON)) bedMenu = null;
+        } else if (shopMenu.isOpen()) {
             shopMenu.update(game, world);
             if (!shopMenu.isOpen()) scrollQuiet = SCROLL_QUIET;
         } else {
@@ -436,14 +443,14 @@ public class GameScreen implements Screen {
         cam.position.set(camPos.x, camPos.y, 0);
         cam.zoom = camZoom; // (so the mouse aims right while zoomed out)
         cam.update();
-        if (!atShopMenu) updateGunWheel(delta);
-        if (Bot.ON && state == State.PLAYING) {
+        if (!inMenu) updateGunWheel(delta);
+        if (Bot.ON && !inMenu && state == State.PLAYING) {
             Bot.INSTANCE.think(world, game.pad, delta);
         }
         updateAim(delta);
         if (suppressMapUntilRelease) {
             suppressMapUntilRelease = game.pad.pressed(Button.LT) || Gdx.input.isKeyPressed(Input.Keys.M);
-        } else if (!atShopMenu) {
+        } else if (!inMenu) {
             updateMap();
         }
 
@@ -460,7 +467,7 @@ public class GameScreen implements Screen {
         bossCard.update(delta, (Bot.ON && !Recorder.ON) || Gdx.input.isKeyJustPressed(Input.Keys.ANY_KEY) || Gdx.input.justTouched()
                 || game.pad.justPressed(Button.A) || game.pad.justPressed(Button.B));
         // Freeze play while menus, the map, or a boss introduction are on screen.
-        boolean playing = state == State.PLAYING && !atShopMenu && !wheelOpen && !mapOpen && !bossCard.isShowing();
+        boolean playing = state == State.PLAYING && !inMenu && !wheelOpen && !mapOpen && !bossCard.isShowing();
         if (playing) {
             Player p = world.getPlayer();
             stepWorld(delta, p);
@@ -480,7 +487,7 @@ public class GameScreen implements Screen {
                 onRunEnded(isLastFloor() && !rocketTrip() ? State.VICTORY : State.STAGE_CLEAR);
             }
             if (state == State.PLAYING && world.takeShopMenuRequest()) shopMenu.open(world, game.language());
-        } else if (state != State.PAUSED && !atShopMenu) {
+        } else if (state != State.PAUSED && !inMenu) {
             world.particles().update(delta);
         }
         if (state != State.PAUSED && state != State.GAME_OVER) {
@@ -523,7 +530,9 @@ public class GameScreen implements Screen {
             drawElevator(game.batch);
         }
         bossCard.draw(game.batch, game.draw, game, world.getClock() + stateTimer);
-        if (shopMenu.isOpen()) {
+        if (bedMenu != null) {
+            bedMenu.draw(game, stateTimer);
+        } else if (shopMenu.isOpen()) {
             shopMenu.draw(game, world);
         } else if (mapOpen) {
             drawBigMap(game.batch);
@@ -779,7 +788,8 @@ public class GameScreen implements Screen {
         }
         newBest = world.getScore() > game.getHighScore();
         if (end == State.STAGE_CLEAR && dream() != null) {
-            clearMenu.setItems(dream().bossRush() ? RUSH_ITEMS : DREAM_ITEMS);
+            if (dream().underBed()) clearMenu.setItems("CRAWL DEEPER", "WAKE UP & GO HOME", "EXIT GAME");
+            else clearMenu.setItems(dream().bossRush() ? RUSH_ITEMS : DREAM_ITEMS);
         }
         if (end == State.VICTORY && dream() != null) { // woke up from a dream: its records, not a win
             dreamEnding = true;
@@ -1815,6 +1825,9 @@ public class GameScreen implements Screen {
             return;
         }
         game.text("PAUSED", Arena.VIEW_W / 2f, 3.5f, 1f, BANNER, Align.center);
+        if (dream() != null && dream().underBed()) {
+            game.fitText(BedMenu.pockets(game, dream().bed), 3.5f, 4.3f, .35f, 6f, Color.GOLD, Align.center);
+        }
         pauseMenu.draw(game, stateTimer);
         String hint = game.pad.isActive() ? "A choose   START / B resume" : "ENTER choose   ESC resume   N toggle music";
         game.text(hint, Arena.VIEW_W / 2f, 1.15f, 0.28f, HUD_DIM, Align.center);
@@ -1948,9 +1961,10 @@ public class GameScreen implements Screen {
         }
         if (dream() != null) { // a dream goes on: what comes next isn't known till you get there
             Dream d = dream();
-            game.text(game.trFormat(d.bossRush() ? "BOSS %s BEATEN!" : "DREAM %s CLEAR!", d.floor), Arena.VIEW_W / 2f, 3.75f,
+            game.text(game.trFormat(d.underBed() ? "FLOOR %s CLEAR!" : d.bossRush() ? "BOSS %s BEATEN!" : "DREAM %s CLEAR!", d.floor), Arena.VIEW_W / 2f, 3.75f,
                     1f, tmpColor.set(BANNER).mul(1, 1, 1, a), Align.center);
-            game.text(d.bossRush() ? (d.floor + 1 == d.floors() ? "One more - the worst of your dreams..."
+            game.text(d.underBed() ? game.trFormat("Next: %s", game.tr(BedRun.title(d.floor + 1)))
+                            : d.bossRush() ? (d.floor + 1 == d.floors() ? "One more - the worst of your dreams..."
                             : "The toy box rattles... here comes the next one!")
                             : d.floor + 1 == d.floors() ? "One more dream... then you wake up." : "You turn over in your sleep...",
                     Arena.VIEW_W / 2f, 3.1f, 0.4f, HUD_TEXT, Align.center);

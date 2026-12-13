@@ -41,7 +41,7 @@ class BedEncountersTest {
                 }
                 assertTrue(room != null);
                 boolean toughCrowd = run % 3 == 0;
-                director.getDream().rules.set(0, (toughCrowd ? Dream.Rule.TOUGH_CROWD : Dream.Rule.BOUNCY).name());
+                director.getDream().rules.add((toughCrowd ? Dream.Rule.TOUGH_CROWD : Dream.Rule.BOUNCY).name());
                 Arena.now = room.arena;
                 Array<Enemy> active = new Array<>(), pending = new Array<>();
                 GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS).defaultAnswer(RETURNS_DEEP_STUBS));

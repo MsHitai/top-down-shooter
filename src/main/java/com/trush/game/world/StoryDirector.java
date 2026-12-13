@@ -401,7 +401,7 @@ public class StoryDirector implements Director {
                 : new StageMap(stage.roomCount(), stage, false);
         map.forgetSecrets();
         if (dream.underBed()) configureBedPlaytest();
-        boss = dream.underBed() ? Boss.underBed(Hero.current) : rushBoss != null ? rushBoss : pickDreamBoss();
+        boss = dream.underBed() ? BedRun.boss(dream.floor, Hero.current) : rushBoss != null ? rushBoss : pickDreamBoss();
         floor = dream.level(boss);
         bossTier = dream.bossTier(boss);
         guns = new Array<>();
@@ -570,7 +570,8 @@ public class StoryDirector implements Director {
 
     public String stageTitle(Language language) {
         String name = language.text(stage.title);
-        if (dream != null && !dream.underBed()) {
+        if (dream != null && dream.underBed()) return floor + "/3  " + language.text(BedRun.title(floor));
+        if (dream != null) {
             return dream.title(language) + ": " + name;
         }
         return stage.isSecret() ? name : floor + ". " + name;
@@ -730,9 +731,15 @@ public class StoryDirector implements Director {
                 ? MARKED_RATS : RATS;
     }
 
-    /**
-     * A dream floor begins: its rules are announced and shown in the HUD.
-     */
+    /** The chest reward uses the same stock as this floor’s shop and treasure rooms. */
+    public void takeCurse(BedRun.Curse curse, GameWorld world) {
+        if (!dream.has(curse.rule)) dream.rules.add(curse.rule.name());
+        if (!curse.extraToy) {
+            Vector2 spot = world.chestSpotNear(Arena.now.centerX + 1f, Arena.now.centerY);
+            world.placeChest(chest(world, Tier.B, spot.x, spot.y, false));
+        }
+    }
+
     private void startDreamFloor(GameWorld world) {
         Array<Dream.Rule> rules = dream.rules();
         if (rules.isEmpty()) return;
@@ -783,7 +790,7 @@ public class StoryDirector implements Director {
             return;
         }
         if (dream != null && !finished) {
-            dream.time += delta;
+            dream.time += dream.underBed() && rule(Dream.Rule.FAST_FORWARD) ? delta / Dream.FAST_FORWARD : delta;
         }
         if (bossDead) { // the way on is open - but rooms not yet seen still have their fights waiting
             finished |= world.isExitTaken();
@@ -938,6 +945,23 @@ public class StoryDirector implements Director {
         }
     }
 
+    // Each floor keeps the previous residents and unlocks one more of each kind.
+    private BedHeavy.Kind lastBedHeavy() {
+        return switch (floor) {
+            case 1 -> BedHeavy.Kind.TUMBLE_DIE;
+            case 2 -> BedHeavy.Kind.REMOTE;
+            default -> BedHeavy.Kind.LIGHT;
+        };
+    }
+
+    private BedCritter.Kind lastBedCritter() {
+        return switch (floor) {
+            case 1 -> BedCritter.Kind.SLIPPER;
+            case 2 -> BedCritter.Kind.TEETH;
+            default -> BedCritter.Kind.OTHER_SOCK;
+        };
+    }
+
     /** Normal Under the Bed encounters are sized for the hero making the trip. */
     private static int bedRoomBudget(int budget, boolean small, Hero hero) {
         float scale = switch (hero) {
@@ -1009,12 +1033,12 @@ public class StoryDirector implements Director {
                     continue;
                 }
                 if (bedHeaviesLeft > 0 && budget >= 4 && (into.isEmpty() || MathUtils.randomBoolean(.45f))) {
-                    into.add(BED_HEAVY + MathUtils.random(BedHeavy.Kind.values().length - 1));
+                    into.add(BED_HEAVY + MathUtils.random(lastBedHeavy().ordinal()));
                     bedHeaviesLeft--;
                     budget -= 3;
                     continue;
                 }
-                int kind = budget == 1 ? 0 : MathUtils.random(BedCritter.Kind.values().length - 1);
+                int kind = budget == 1 ? 0 : MathUtils.random(lastBedCritter().ordinal());
                 into.add(BED_CRITTER + kind);
                 budget -= kind == 0 ? 1 : 2;
                 continue;

@@ -54,11 +54,18 @@ class DreamTest {
     private void checkUnderBed(Hero hero, Boss expected) {
         Hero.current = hero;
         Dream trip = Dream.start(Dream.Kind.UNDER_BED);
+        Boss first = floorOf(trip).getBoss();
+        assertFalse(trip.lastFloor());
+        trip = trip.next();
+        Boss second = floorOf(trip).getBoss();
+        assertFalse(trip.lastFloor());
+        assertTrue(first != second && first != expected && second != expected);
+        trip = trip.next();
         StoryDirector floor = floorOf(trip);
         assertEquals(Stage.UNDER_BED, floor.getStage());
-        assertEquals("UNDER THE BED", floor.stageTitle());
+        assertEquals("3/3  THE DEEP DARK", floor.stageTitle());
         assertTrue(trip.lastFloor());
-        assertEquals(1, trip.rules().size);
+        assertTrue(trip.rules().isEmpty());
         assertEquals(expected, floor.getBoss());
         StageMap map = floor.getMap();
         assertEquals(expected.arenaTheme(), map.boss.theme);
@@ -72,7 +79,7 @@ class DreamTest {
             assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/tiles", room.theme + ".png")));
         }
         assertEquals(2, treasures);
-        assertTrue(fights >= 7 && fights <= 9, "full two-chest floor: " + fights + " combat rooms");
+        assertTrue(fights >= 4 && fights <= 5, "short two-chest floor: " + fights + " combat rooms");
     }
 
     @Test
@@ -82,14 +89,15 @@ class DreamTest {
             for (Dream.Rule chosen : Dream.Rule.values()) {
                 Dream dream = Dream.start(Dream.Kind.UNDER_BED);
                 StoryDirector floor = floorOf(dream);
-                dream.rules.set(0, chosen.name());
+                dream.rules.add(chosen.name());
                 StageMap map = floor.getMap();
                 GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS));
                 when(world.getPlayer()).thenReturn(new Player(null, Hero.BOY));
                 for (Room room : map.rooms) checkFloorRule(floor, world, room, chosen);
                 checkFloorRule(floor, world, map.shop, chosen);
                 checkFloorRule(floor, world, map.start, chosen);
-                checkFloorRule(floor, world, StoryDirector.deepestFight(map), chosen);
+                Room fight = StoryDirector.deepestFight(map);
+                if (fight != null) checkFloorRule(floor, world, fight, chosen);
                 verify(world).toast(argThat((Function<Language, String> text) ->
                         text.apply(Language.ENGLISH).startsWith(chosen.title + ": ")));
             }

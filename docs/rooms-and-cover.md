@@ -10,7 +10,7 @@ boss entry away from the boss's top spawn edge. Stage-specific exceptions includ
 straight skyscraper, narrow underground alleys, short sea map and rush arenas.
 
 `Stage` owns themes, music, furniture mappings, barricades, pit chance and exits.
-Most branching stages, including Under the Bed, grow to 10–12 rooms before adding the
+Most branching stages grow to 10–12 rooms and Under the Bed to 7–8 before adding the
 boss and shop. Two of the original rooms become treasure rooms. Skyscraper, sea and
 Moon have one treasure room each. Sea construction uses its own 6–7-room map.
 

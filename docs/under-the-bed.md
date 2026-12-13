@@ -9,21 +9,52 @@ or a recorded daily completion); boss rush alone does not open it. Baby sneezes 
 the locked entrance as a hint. Once open, any selectable hero can crawl under through
 the bedroom's `UNDER_BED` spot.
 
-This is `Dream.Kind.UNDER_BED`, a single floor with 12–14 rooms, including two locked
-treasure chests and Baa-llo's shop. The shop uses the quilt tiles and standard
-first-floor stock and prices, including a key. The treasure chests follow the usual
-gun-and-item split when both rewards are available. This trip has no disk save.
-Beating the boss returns the hero to the bedroom entrance, with dream completion
-records and kingdom wins unaffected.
+The Step 2 prototype uses `Dream.Kind.UNDER_BED`. Each floor has four or five combat
+rooms, two locked treasure rooms with the usual gun/item split, a shop and a boss.
+The heroes keep their gear, health, currency, toys and chosen curses between floors.
+The first two exits lead deeper. After the personal fight the exit returns to the
+bedroom. No disk save, Dream record or kingdom win is involved. The clear screens
+show cumulative play time, excluding menus and the Fast Forward speed multiplier.
 
-## Floor modifier
+| Floor | New residents alongside the original seven | Boss |
+| --- | --- | --- |
+| The Dustlands | Odd Sock and Sir Slips-a-Lot | Dust Bunny (Yarn Hydra for Baby) |
+| Lost & Found | Channel Changer and Chattering Teeth | Wind-up General (Sock Ninja for Grandad) |
+| The Deep Dark | The Other Sock and Night Light | The hero's personal boss |
 
-Under the Bed rolls one [Dream rule](dreams.md) at the start of the floor.
-The entrance announces it once. The HUD shows it while active. Revisiting a
-room, shopping, opening a chest or reaching the boss never rolls a new rule.
-Mixed Up, Cross Draft and Falling Dust only operate in regular combat rooms.
-They pause elsewhere, including the boss arena. Glass Cannon doubles damage
-in both directions throughout the floor, including the boss fight.
+Residents carry forward. The first two bosses are temporary stand-ins chosen
+to avoid repeating the finale. All three floors share the existing art and music.
+
+## Lost Toys and curses
+
+At each entrance pick one of three unowned toys. The pause screen lists the
+collection. Each bonus pick draws another three from the remaining toys.
+
+| Lost Toy | Effect |
+| --- | --- |
+| Yo-Yo | Plain bullets pierce, turn back at about four units or after exhausting wall bounces, and can hit again on return |
+| Toy Soldier | Every third plain bullet fires a gold twin four degrees off course. The counter crosses floors and the twin also benefits from Yo-Yo |
+| Rubber Ball | Two extra wall bounces on plain shots |
+| Piggy Bank | Double coins |
+| Spring Shoes | 50% longer rolls |
+| Teddy Bear | Landing clears nearby bullets on a five-second cooldown |
+| Cowboy Hat | First shot after rolling hits 50% harder |
+
+Special projectiles such as rockets, splitting rounds and bananas keep their
+own behavior. The soldier counts individual eligible pellets and burst rounds.
+It copies direct damage, speed, size, delay, piercing, bounces and homing.
+
+Choose one curse before the toy selection on each descent. Both persist through
+the finale and appear on the HUD. A free chest is an unlocked B-tier chest
+at the new entrance. An extra toy grants a second pick there.
+
+| Entering | Free chest | Extra toy |
+| --- | --- | --- |
+| Lost & Found | Fast Forward (1.2× speed) | Lights Out (limited visibility) |
+| The Deep Dark | Small Blanks (shorter range) | Slow Reload (30% longer) |
+
+There is no random rule roll. Forced [Dream rules](dreams.md) still work for
+testing. Combat-only rules pause in the shop, treasure rooms and boss arena.
 
 Tough Crowd draws equally from four residents for regular encounters and
 reinforcements. Odd Sock, The Other Sock and Chattering Teeth cost two points
@@ -172,6 +203,8 @@ and native-resolution rendering are described in [assets](assets.md).
 
 ## Implementation
 
+- [BedRun](../src/main/java/com/trush/game/world/BedRun.java)
+- [BedMenu](../src/main/java/com/trush/game/screen/BedMenu.java)
 - [Dream](../src/main/java/com/trush/game/world/Dream.java)
 - [StoryDirector](../src/main/java/com/trush/game/world/StoryDirector.java)
 - [Stage](../src/main/java/com/trush/game/world/Stage.java)
@@ -187,6 +220,7 @@ and native-resolution rendering are described in [assets](assets.md).
 
 ## Existing checks
 
+- [BedRunTest](../src/test/java/com/trush/game/world/BedRunTest.java)
 - [BedEncountersTest](../src/test/java/com/trush/game/world/BedEncountersTest.java)
 - [BedChestTest](../src/test/java/com/trush/game/world/BedChestTest.java)
 - [BedNavigationTest](../src/test/java/com/trush/game/world/BedNavigationTest.java)

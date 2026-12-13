@@ -68,6 +68,7 @@ public class Dream {
     public String kind = Kind.DREAM.name();
     /** Which floor of the dream this is (1 = the first). */
     public int floor = 1;
+    public BedRun bed;
     /** Today's dream: the date's seed; 0 for the others. */
     public long seed;
     /** This floor's twists (Rule names). */
@@ -85,6 +86,7 @@ public class Dream {
     public static Dream start(Kind kind) {
         Dream d = new Dream();
         d.kind = kind.name();
+        if (kind == Kind.UNDER_BED) d.bed = new BedRun();
         if (kind == Kind.DAILY) {
             d.seed = todaySeed();
         }
@@ -118,7 +120,7 @@ public class Dream {
     }
 
     public int floors() {
-        if (underBed()) return 1;
+        if (underBed()) return 3;
         return bossRush() ? rush.size : FLOORS;
     }
 
@@ -131,7 +133,7 @@ public class Dream {
     public Dream next() {
         Dream d = copy();
         d.floor = floor + 1;
-        d.rules.clear();
+        if (!underBed()) d.rules.clear();
         return d;
     }
 
@@ -152,11 +154,12 @@ public class Dream {
         d.looks.addAll(looks);
         d.rush.addAll(rush);
         d.time = time;
+        if (bed != null) d.bed = bed.copy();
         return d;
     }
 
     public boolean has(Rule r) {
-        return rules.contains(r.name(), false);
+        return rules.contains(r.name(), false) || bed != null && bed.grants(r);
     }
 
     /** This floor's twists, in order. */
@@ -174,21 +177,22 @@ public class Dream {
     // ------------------------------------------------------------ what a floor is
 
     /**
-     * Rolls this floor's twists: one under the bed, two from ordinary dream floor four, one every other rush boss. Dev
+     * Rolls this floor's twists: chosen curses under the bed, two from ordinary dream floor four, one every other rush boss. Dev
      * builds can force one with -Dfluffy.dreamRule=glass_cannon.
      */
     void rollRules() {
-        rules.clear();
+        if (!underBed()) rules.clear();
         String forced = Dev.text("dreamRule");
         if (forced != null) {
             for (Rule r : Rule.values()) {
-                if (r.name().equalsIgnoreCase(forced.trim())) rules.add(r.name());
+                if (r.name().equalsIgnoreCase(forced.trim()) && !has(r)) rules.add(r.name());
             }
             if (rules.size > 0) return;
         }
+        if (underBed()) return;
         int n = 1;
         if (bossRush()) n = floor % 2 == 0 ? 1 : 0;
-        else if (!underBed() && floor >= 4) n = 2;
+        else if (floor >= 4) n = 2;
         Array<Rule> pool = rulePool(!bossRush());
         pool.shuffle();
         for (int i = 0; i < n && i < pool.size; i++) {

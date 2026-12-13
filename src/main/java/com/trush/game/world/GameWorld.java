@@ -473,7 +473,7 @@ public class GameWorld {
     private Stage.Exit exitKind() {
         Dream dream = dreamNow();
         if (dream != null) { // a dream's door on, or the last one: waking up
-            if (dream.underBed()) return Stage.Exit.BEDROOM;
+            if (dream.underBed()) return dream.lastFloor() ? Stage.Exit.BEDROOM : Stage.Exit.DEEPER;
             if (dream.bossRush()) return dream.lastFloor() ? Stage.Exit.TOY_BOX : Stage.Exit.NEXT_BOSS;
             return dream.lastFloor() ? Stage.Exit.WAKE : Stage.Exit.DREAM;
         }
@@ -1644,6 +1644,11 @@ public class GameWorld {
             b.homing *= 1.6f;
         }
         playerBullets.add(b);
+        Dream dream = dreamNow();
+        if (plain && dream != null && dream.bed != null) {
+            Bullet twin = dream.bed.fire(b);
+            if (twin != null) playerBullets.add(twin);
+        }
     }
 
     /** How much faster the Chomper's sharks swim under water. */
@@ -2334,7 +2339,7 @@ public class GameWorld {
                 hitChest(b);
             }
             if (b.alive && !(b.boomerang && b.returning) && bulletHitsScenery(b)) {
-                if (b.boomerang) {
+                if (b.boomerang && b.bounces == 0) {
                     b.pos.set(b.prev);
                     b.returnBoomerang();
                 } else if (b.disco > 0) { // the Disco Ball stops against cover and hangs there instead
@@ -2449,7 +2454,7 @@ public class GameWorld {
             }
             boolean killed = damageEnemy(first, b.damage, b.vel, b.knockback, b.weaponName);
             if (killed && !rematch) {
-                if (b.boomerang) {
+                if (b.shape == Bullet.Shape.BANANA && b.boomerang) {
                     // A killed enemy cannot be hit on the return, so these are distinct targets.
                     if (!b.returning) b.outboundKill = true;
                     else if (b.outboundKill) Flufficon.award(Achievement.RETURN_TO_SENDER);
@@ -2458,7 +2463,7 @@ public class GameWorld {
                     Flufficon.award(Achievement.BIGGER_FISH);
                 }
             }
-            if (b.boomerang) { // bonk: the banana leaves it seeing stars for a moment
+            if (b.shape == Bullet.Shape.BANANA && b.boomerang) { // bonk: the banana leaves it seeing stars for a moment
                 first.shoutedAt(BANANA_BONK, 0f);
             }
             if (b.wet) { // a soaking puts a burning enemy out

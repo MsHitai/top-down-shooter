@@ -81,7 +81,7 @@ between runs. Use normal difficulty and fresh test preferences. To repeat one
 matchup in a dev build:
 
 ```sh
-java -Dfluffy.play=underbed -Dfluffy.bossRoom=true -Dfluffy.bot=true \
+java -Dfluffy.play=underbed -Dfluffy.dreamFloor=3 -Dfluffy.bossRoom=true -Dfluffy.bot=true \
   -Dfluffy.botProfile=average -Dfluffy.hero=sister -Dfluffy.prefs=bed-sister-sample \
   -Dfluffy.botRuns=200 -Dfluffy.botSpeed=480 -Dfluffy.botLog=bed-sister-sample.jsonl \
   -jar target/game-*-jar-with-dependencies.jar
@@ -265,6 +265,17 @@ uncertainty near the target is roughly seven percentage points in either directi
 (95% interval). Human win rates require human playtest data.
 
 ## Under the Bed floor calibration
+
+The earlier one-floor results predate the Step 2 prototype. The bot now picks
+the first toy offered and takes Fast Forward then Slow Reload on full routes.
+For human playtests record the cumulative time on each clear screen, the
+toys and curses chosen, and which choices changed how the hero fought.
+
+In the Step 2 smoke test the strong bot playing Boy cleared Normal in 4m09s,
+5m04s and 4m15s of bot time. Its three Hard runs ended at the personal boss,
+in Lost & Found combat and at the Dust Bunny. No forced gear or invulnerability.
+These six runs check transitions and give an early pacing signal. Measure the
+15–25 minute goal with Egor before changing floor length or difficulty.
 
 Start the average bot at the entrance with starter gear and ordinary chest loot. Score
 one win per run that reaches the boss alive. For Baby, a `lamb_save` before the boss

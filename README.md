@@ -201,9 +201,9 @@ Egor also came up with the Fluffy Kingdom. See [ROADMAP.md](ROADMAP.md) for idea
 <summary><b>Spoilers: the secret floors</b> (don't open if you'd rather find them yourself)</summary>
 
 - **Under the Bed** opens in the bedroom after you finish a regular or daily dream. Crawl in with any
-  available hero to find a floor of toy and dust creatures, two locked treasure chests and Baa-llo's shop.
-  One Dream rule lasts the whole floor, and each hero faces a different boss. Defeat yours to return to
-  the bedroom.
+  available hero and pick a Lost Toy on each of three floors. After the first two bosses, choose a
+  curse for a free chest or an extra toy. Both curses last until you wake up. Defeat your hero's
+  personal boss in the Deep Dark to return to the bedroom.
 
 - **[Full trailer from the 0.12.0 release](https://github.com/MsHitai/top-down-shooter/releases/download/v0.12.0/enter-the-fluffy-trailer-full.mp4)**
   - the Slums, the sea, the Moon and their bosses, and Egor's rocket game.

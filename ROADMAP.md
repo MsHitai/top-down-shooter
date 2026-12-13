@@ -220,8 +220,7 @@ That gives each hero nine possible boss pairings before the personal fight.
 
 **New residents and their bullet patterns**
 
-All six newcomers are playable on the current floor for comparison. When
-splitting the route, keep the seven original residents and introduce two newcomers per
+The prototype keeps the seven original residents and introduces two newcomers per
 floor. Bring earlier ones back in new pairings. Telegraph on the enemy, never
 with aim lines. See the [current patterns](docs/under-the-bed.md#encounter-rules).
 Counts and timings below are starting points for playtesting.
@@ -295,8 +294,8 @@ needs another pass before expanding the roster.
    roster. Sir Slips-a-Lot, Night Light, Quilt Moth and Clothespeg Croc stay
    in ordinary fights. See [bedTest](docs/debugging.md#shortcut-reference)
    for solo comparisons and the sock reunion.
-2. **Run structure.** Prototype three short floors using temporary encounters,
-   the personal finale, a few Lost Toys and both curse choices. Time the main
+2. **Run structure (ready for playtesting).** [Three short floors](docs/under-the-bed.md)
+   with temporary encounters, the personal finale, seven Lost Toys and both curse choices. Time the main
    route and watch whether the choices change how he plays. Check that he
    wants another run before committing to all the new art.
 3. **First two floors.** Finish each floor separately, with its own scenery,
