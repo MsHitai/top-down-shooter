@@ -34,7 +34,7 @@ the local tiles and props. The [soundtrack](assets.md) changes on descent.
 
 | Place | Scenery and music | Special encounter |
 | --- | --- | --- |
-| Dustlands | Sunlit oak, slippers, picture books and spools. *Dust Bunny Strut* | **Slipper Relay** in a 23×10 room. Three skidding slippers arrive one at a time, backed by a marble, a sock, then a kit and a croc. Earn spread ammo alongside the normal reward. |
+| Dustlands | Sunlit oak, slippers, picture books and spools. *A Sail of Dust* | **Slipper Relay** in a 23×10 room. Three skidding slippers arrive one at a time, backed by a marble, a sock, then a kit and a croc. Earn spread ammo alongside the normal reward. |
 | Lost & Found | Studded boards, colourful brick towers, cables and dice. *Missing Pieces* | **Toy Box** in a 17×14 court. Take a free D chest immediately or clear three waves for a free A chest. The choice pauses play. The prize replaces the ordinary reward and leaves the guaranteed key for a regular fight. |
 | Deep Dark | Violet quilting, stitched stars, moon lanterns, candles and eyes peering from suitcases. *Don't Look Down* | **Midnight Reunion** in a 19×12 room. The socks perform together, Night Light arrives with a Quilt Moth, then the socks return with Night Light. A blank drops alongside the normal reward. |
 

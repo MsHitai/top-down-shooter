@@ -1253,158 +1253,139 @@ def home():
 
 # ==================================================================== UNDER THE BED
 def under_bed():
-    """'Dust Bunny Strut' - under the bed, the kids' own secret expedition. G minor, 104 bpm,
-    a tiptoeing swing: a marimba sneaks the hook while the bass creeps down chromatically
-    (the monster's footsteps), pizzicato critters scurry in the dust, a bassoon grumbles the
-    monster's part, a kalimba sprinkles the ends. The B part struts through the lost socks in
-    Eb; the bridge wakes the monster for a moment before the scamper back up. No guitars -
-    it's quiet down there."""
-    s = Song("under_bed", 104, {
-        0: (12, {7: 76, 10: 56, 91: 45}),     # marimba: the sneaky lead
-        1: (33, {7: 96, 10: 64, 91: 30}),     # fingered bass, tiptoeing
-        2: (70, {7: 78, 10: 60, 91: 55}),     # bassoon: the monster's grumble
-        3: (108, {7: 58, 10: 70, 91: 80}),    # kalimba: dust sparkles
-        4: (45, {7: 60, 10: 50, 91: 70}),     # pizzicato strings: scurrying critters
-        5: (4, {7: 66, 10: 62, 91: 70}),      # Rhodes comping
-        9: (40, {7: 82, 91: 40}),             # brush kit
-    }, seed=157, swing=0.60)
-    vr, vp = Voicer(52, 70), Voicer(50, 67, n=3)
-    INTRO = prog("Gm | D7")
-    A = prog("Gm | Gm/F# | Gm/F | Gm/E | Cm7 | Eb7 | Gm | D7")
-    B = prog("Eb | Bb | Cm | Gm | Eb | Bb/F | D7 | D7")
-    BRIDGE = prog("Gm | Eb | C#dim7 | D7")
-    TURN = prog("Eb | D7")
-    TIPTOE = [(0, "B", .7, 6), (1.5, "B8", .35, -8), (2.5, "B", .55, -2), (3.25, "B5", .3, -10)]
-    COMP = [(1, "all", .5, -6), (2.5, "top2", .3, -12), (3.5, "all", .4, -10)]
-    SCURRY = [(i * .5, [0, 1, 2, 1, 2, 1, 0, 1][i], .28, 0 if i % 4 == 0 else -12) for i in range(8)]
-    # The hook: peek (G-Bb-F#), step (G-Bb-C), then the look around. Original line,
-    # not a transposition of another floor's melody.
-    LEAD_A = [(.5, .5, 67), (1, .5, 70), (1.5, 1, 66),
-              (2.5, .5, 67), (3, .5, 70), (3.5, .5, 72),
-              (4, 1.5, 74), (5.5, .5, 75), (6, .75, 74), (6.75, .25, 72), (7, .9, 70),
-              (8.5, .5, 67), (9, .5, 70), (9.5, 1, 66),
-              (10.5, .5, 67), (11, .5, 70), (11.5, .5, 72),
-              (12, 1.5, 74), (13.5, .5, 72), (14, .75, 70), (14.75, .25, 69), (15, .9, 66),
-              (16, .5, 72), (16.5, .5, 75), (17, 1.5, 77), (18.5, .5, 75), (19, 1, 72),
-              (20, .5, 71), (20.5, .5, 73), (21, 1.5, 75), (22.5, .5, 71), (23, 1, 67),
-              (24, .5, 67), (24.5, .5, 70), (25, .5, 74), (25.5, .5, 72),
-              (26, 1.5, 71), (27.5, .5, 69),
-              (28, .5, 66), (28.5, .5, 69), (29, .5, 66), (29.5, .5, 62), (30, 1.75, 67)]
-    # The socks' parade: a brighter strut with a pickup into every bar.
-    LEAD_B = [(.5, .75, 75), (1.25, .25, 72), (1.5, .5, 70), (2, .5, 72), (3, .5, 77), (3.5, .5, 75),
-              (4.5, .75, 74), (5.25, .25, 72), (5.5, .5, 70), (6, 1.5, 74), (7.5, .5, 77),
-              (8.5, .75, 72), (9.25, .25, 75), (9.5, .5, 79), (10, 1, 75), (11, .5, 72), (11.5, .5, 75),
-              (12.5, .75, 74), (13.25, .25, 72), (13.5, .5, 71), (14, 1.5, 67), (15.5, .5, 70),
-              (16.5, .75, 75), (17.25, .25, 77), (17.5, .5, 79), (18, 1, 75), (19, .5, 72), (19.5, .5, 70),
-              (20.5, .75, 74), (21.25, .25, 77), (21.5, .5, 79), (22, 1.5, 74), (23.5, .5, 72),
-              (24.5, .5, 69), (25, .5, 73), (25.5, .5, 76), (26, 1.5, 73), (27.5, .5, 69),
-              (28.5, .5, 69), (29, .5, 73), (29.5, .5, 76), (30, 1.75, 74)]
-    # The monster shifting in its sleep: slow parallel to the creeping bass.
-    GRUMBLE_A = [(0, 2, 55), (2.5, .5, 54), (3, 1, 55),
-                 (4, 2, 54), (6.5, .5, 53), (7, 1, 54),
-                 (8, 2, 53), (10.5, .5, 52), (11, 1, 53),
-                 (12, 2, 52), (14, 1, 51), (15, 1, 52),
-                 (16, 3, 48), (19, 1, 51),
-                 (20, 3, 51), (23, 1, 54),
-                 (24, 2, 55), (26, 1, 54), (27, 1, 53),
-                 (28, 2, 50), (30, 2, 54)]
-    GRUMBLE_B = [(0, 3, 51), (3, 1, 57), (4, 3, 58), (7, 1, 55),
-                 (8, 3, 48), (11, 1, 47), (12, 3, 55), (15, 1, 54),
-                 (16, 3, 51), (19, 1, 52), (20, 3, 53), (23, 1, 54),
-                 (24, 2, 50), (26, 2, 54), (28, 3, 50), (31, 1, 54)]
-    GROWL = [(0, 1.5, 55), (1.5, .5, 56), (2, 1.5, 55), (3.5, .5, 54),
-             (4, 1.5, 51), (5.5, .5, 52), (6, 1.5, 51), (7.5, .5, 50),
-             (8, 1.5, 49), (9.5, .5, 50), (10, 1.5, 51), (11.5, .5, 52),
-             (12, 1.5, 53), (13.5, .5, 52), (14, 2, 54)]
-    ECHO = [(2, .5, 79), (2.5, .5, 75), (6, .5, 74), (6.5, .5, 70),
-            (10, .5, 73), (10.5, .5, 70), (13, .5, 78), (13.5, .5, 74)]
-    SPARKS = [(3.5, 1, 86), (7, 1, 91), (13, 1, 88), (15, 1, 84)]
-    TICK = {KICK: "x.......x.......", HAT: "..x...x...x...x."}
-    BEAT = {KICK: "x.......x.x.....", SNARE: "....o.......o...", HAT: "x.x.x.x.x.x.x.x."}
-    STRUT = {KICK: "x...x...x.x.....", SNARE: "....x.......x..g", HAT: "x.x.x.x.x.x.x.x."}
-    STALK = {KICK: "x.........o.....", SNARE: "........o.......", TOM_LO: "............o...",
-             HAT: "..g...g...g...g."}
-    t = 0
-    # Intro: the marimba sneaks the hook alone while the bass tiptoes and hats tick.
-    s.melody(0, t, LEAD_A[:11], 72, jitter=.006)
-    s.pattern(1, t, INTRO, TIPTOE, 76, Voicer(36, 50), bass_lo=43, bass_hi=47)
-    s.drums(t, 2, TICK, .5)
-    t += 8
-    for rep in range(2):
-        s.pattern(1, t, A, TIPTOE, 86, Voicer(36, 50), bass_lo=43, bass_hi=47)
-        s.pattern(5, t, A, COMP, 54 if rep == 0 else 58, vr)
-        s.pattern(4, t, A, SCURRY, 52 if rep == 0 else 58, vp)
-        s.melody(0, t, LEAD_A, 82, legato=.98, jitter=.006)
-        s.melody(2, t, GRUMBLE_A, 62 if rep == 0 else 68, legato=.95)
-        s.drums(t, 8, BEAT, .62)
-        t += 32
-        s.pattern(1, t, B, TIPTOE, 88, Voicer(36, 50), bass_lo=43, bass_hi=47)
-        s.pattern(5, t, B, COMP, 58, vr)
-        s.pattern(4, t, B, SCURRY, 56, vp)
-        s.melody(0, t, LEAD_B, 86, legato=.99, jitter=.006)
-        s.melody(2, t, GRUMBLE_B, 66, legato=.95)
-        s.melody(3, t, SPARKS + [(st + 16, d, p) for st, d, p in SPARKS], 60, shape=False)
-        s.drums(t, 8, STRUT, .8)
-        s.drums(t + 28, 1, {KICK: "x.......x.......", SNARE: "....x...x.x.xxxx",
-                            TOM_LO: "..........x.x..."}, .8)
-        t += 32
-        if rep == 0:
-            # The monster stirs: a rising bassoon growl, marimba echoing far away.
-            s.pattern(1, t, BRIDGE, [(0, "B", 1.5, 0), (1.5, "B5", .5, -8),
-                                     (2.5, "B", 1, 0), (3.5, "B", .5, -10)],
-                      72, Voicer(36, 50), bass_lo=43, bass_hi=47)
-            s.melody(2, t, GROWL, 78, legato=.95)
-            s.melody(0, t, ECHO, 58)
-            s.drums(t, 3, STALK, .6)
-            s.drums(t + 12, 1, {KICK: "x.......x.......", SNARE: "........o.o.xxxx"}, .75)
-            t += 16
-    # The scamper back up: a chromatic run over the bedsprings into the loop's tiptoe.
-    s.pattern(1, t, TURN, TIPTOE, 78, Voicer(36, 50), bass_lo=43, bass_hi=47)
-    s.melody(0, t, [(0, .5, 62), (.5, .5, 63), (1, .5, 65), (1.5, .5, 67), (2, .5, 68), (2.5, .5, 70),
-                    (3, .5, 68), (3.5, .5, 67),
-                    (4, .5, 66), (4.5, .5, 69), (5, .5, 72), (5.5, .5, 74),
-                    (6, .75, 74), (6.75, .25, 72), (7, .5, 69), (7.5, .5, 66)], 74, jitter=.005)
-    s.drums(t, 1, {KICK: "x.....x.x.......", SNARE: "....o...o.o.xxx.", HAT: "x.o.x.o.x.o.x.o."}, .7)
-    t += 8
-    return s, t, -17
+    """'A Sail of Dust' - tiny explorers crossing a sea of sunlit floorboards.
+    Fingerpicked steel strings carry the flute out into the open. A low cello
+    takes the helm in B minor before the horns bring the tune home in D."""
+    s = Song("under_bed", 112, {
+        0: (25, {7: 86, 10: 47, 91: 38}),   # steel-string guitar
+        1: (73, {7: 72, 10: 69, 91: 54}),   # flute
+        2: (42, {7: 76, 10: 56, 91: 44}),   # cello
+        3: (48, {7: 66, 10: 79, 91: 54}),   # strings
+        4: (60, {7: 79, 10: 61, 91: 51}),   # horns
+        5: (33, {7: 90, 91: 20}),           # bass
+        6: (46, {7: 70, 10: 86, 91: 65}),   # harp
+        7: (48, {7: 70, 10: 64, 91: 48}),   # final melody, independent of the string swells
+        9: (0, {7: 78, 91: 32}),
+    }, seed=211)
+    coast = prog("D | A/C# | Bm | G | D/F# | Em7 | G | A")
+    swell = prog("Bm | F#m | G | D | Em | Bm | G | F#7")
+    flight = prog("D | G | Bm | A | G | D/F# | Em7 | A")
+    crossing = prog("Bm | G | D | A | Bm | G | Em7 | A")
+    # Two four-bar breaths. The answer starts on the same fifth and climbs past it.
+    sail = [(0, 1.5, 69), (1.5, .5, 74), (2, 1, 76), (3, 1, 78),
+            (4, 2, 76), (6.5, .5, 73), (7, 1, 69),
+            (8, 1.5, 71), (9.5, .5, 73), (10, 1, 74), (11, 1, 78),
+            (12, 2.5, 79), (14.5, .5, 78), (15, 1, 74),
+            (16, 1, 69), (17, .5, 74), (17.5, .5, 76), (18, 2, 78),
+            (20, 1.5, 79), (21.5, .5, 78), (22, 1, 76), (23, 1, 71),
+            (24, 1, 74), (25, 1, 79), (26, 1.5, 83), (27.5, .5, 81),
+            (28, 2, 76), (30, 1.5, 73)]
+    keel = [(0, 2, 59), (2, 1, 62), (3, 1, 66), (4, 3, 61), (7, 1, 57),
+            (8, 1.5, 55), (9.5, .5, 57), (10, 2, 59), (12, 3.5, 54),
+            (16, 2, 52), (18, 1, 55), (19, 1, 59), (20, 2.5, 62), (23, 1, 59),
+            (24, 2, 55), (26, 1, 59), (27, 1, 62), (28, 2, 61), (30, 2, 58)]
+    horizon = [(0, 3, 74), (3, .5, 73), (3.5, .5, 69), (4, 2, 71),
+               (6, 1, 74), (7, 1, 79), (8, 3, 78), (11, 1, 74),
+               (12, 2, 76), (14, 1, 73), (15, 1, 69),
+               (16, 2, 67), (18, 1.5, 71), (19.5, .5, 73), (20, 3, 74),
+               (23, 1, 69), (24, 1.5, 71), (25.5, .5, 74), (26, 2, 76),
+               (28, 2, 81), (30, 1, 76), (31, 1, 73)]
+    guitar, strings, harp = Voicer(50, 69, n=3), Voicer(49, 70), Voicer(63, 83)
+    for section, chords in enumerate((coast, swell, crossing, flight, coast, crossing, flight)):
+        t = 32 * section
+        # The fifth section pares back to guitar, harp and a distant flute.
+        quiet = section in (0, 4)
+        picks = ("B8", 1, 2, 1, 0, 1, 2, 1) if quiet else (0, 2, 1, 2, 0, 1, 2, 1)
+        s.pattern(0, t, chords, [(i / 2, note, .46 if i in (0, 7) else .72, 6 if i % 4 == 0 else -5)
+                                 for i, note in enumerate(picks)], 84, guitar)
+        s.pattern(5, t, chords, [(0, "B", 1.8, 3), (2, "B", .8, -4), (3, "B8", .65, -12)],
+                  68 if quiet else 86, guitar, bass_lo=35, bass_hi=46)
+        if not quiet:
+            s.pad(3, t, chords, 76 if chords is flight else 65, strings, swell=(67, 107))
+        if chords is coast:
+            s.melody(1, t, sail, 80 if section == 0 else 73)
+            if section == 4:
+                s.pattern(6, t, chords, [(1, 1, .6, -7), (2.5, 2, .5, 0), (3, 3, .7, -4)], 74, harp)
+        elif chords is swell:
+            s.melody(2, t, keel, 85)
+            s.melody(1, t, [(5, 1, 78), (6, 2, 73), (13, 1, 76), (14, 2, 74),
+                            (21, 1, 78), (22, 2, 74), (29, 1, 73), (30, 2, 70)], 71)
+        elif chords is crossing:
+            s.pattern(2, t, chords, [(0, 0, .8, 4), (1, 1, .45, -6), (1.5, 2, .4, -5),
+                                     (2, 1, .9, 0), (3, 0, .85, -4)], 77, guitar)
+            s.melody(4, t, [(0, 3, 59), (4, 3, 62), (8, 3, 66), (12, 3, 64),
+                            (16, 3, 66), (20, 3, 67), (24, 3, 71), (28, 3.8, 73)], 82)
+            if section == 5:
+                s.pattern(6, t, chords, [(i / 2, i, .6, -i) for i in range(8)], 77, harp)
+        else:
+            s.melody(4, t, horizon, 94, tr=-12)
+            s.melody(1 if section == 3 else 7, t, horizon, 86)
+            s.pattern(6, t, chords, [(2.5, 0, .45, 0), (3, 1, .45, 2), (3.5, 2, .45, 4)], 82, harp)
+        s.drums(t, 8, {KICK: "x.......o.......", 70: "o.g.o.g.o.g.o.g."}, .55 if quiet else .91, jitter=0)
+        if not quiet:
+            s.drums(t, 8, {SNARE: "....o.......x...", TOM_LO: "......o.......o.",
+                           RIDE if chords is flight else HAT: "o...o...o...o..."}, .85, jitter=0)
+        if chords is flight:
+            s.note(9, t, .5, CRASH, 85)
+    return s, 7 * 32, -17
 
 
 def lost_found():
-    """'Missing Pieces' - the toy factory. Clavinet gears, slap bass, brass replies
-    and a little square-wave whistle that escapes the mechanism in the bridge."""
-    s = Song("lost_found", 122, {
-        0: (7, {7: 76, 10: 48}), 1: (36, {7: 89}),
-        2: (61, {7: 63, 10: 76}), 3: (80, {7: 55, 91: 38}),
-        4: (13, {7: 65, 10: 85}), 9: (0, {7: 81}),
-    }, seed=176, swing=.53)
+    """'Missing Pieces' - straight four with the old D-F-A-C whistle hook.
+    The rhythm section keeps time even when the tune hands off to the brass."""
+    s = Song("lost_found", 120, {
+        0: (7, {7: 73, 10: 48}), 1: (36, {7: 87}),
+        2: (61, {7: 62, 10: 76}), 3: (80, {7: 53, 91: 38}),
+        4: (13, {7: 64, 10: 85}), 9: (0, {7: 84}),
+    }, seed=212)
     a = prog("Dm7 | G9 | Dm7 | A7 | Dm7 | G9 | Bbmaj7 | A7")
     b = prog("Fmaj7 | C7 | Gm7 | Dm7 | Bbmaj7 | G9 | Em7b5 | A7")
-    hook = [(0, .35, 62), (.75, .2, 65), (1, .6, 69), (1.75, .2, 72),
-            (2.5, .45, 69), (3.25, .6, 65), (4.5, .35, 67), (5, .35, 71),
-            (5.75, .6, 74), (6.75, .2, 71), (7, .55, 69)]
-    answer = [(0, .7, 77), (1, .35, 76), (1.75, .75, 72), (3, .45, 69),
-              (4, 1.4, 67), (5.75, .45, 70), (6.5, .4, 67), (7, .85, 64)]
-    v = Voicer(53, 72)
-    t = 0
-    for part, chords in enumerate((a, a, b, prog("Gm7 | Dm7 | Bb7 | A7"), a, b)):
-        bars = len(chords)
-        s.pattern(1, t, chords, [(0, "B", .4, 6), (.75, "B8", .18, -6), (1.5, "B5", .3, -4),
-                                 (2.25, "B", .6, 0), (3, "B8", .23, -8), (3.75, "B5", .15, -12)], 88, v)
-        s.pattern(0, t, chords, [(.5, "all", .16, 2), (1.25, "top2", .18, -7),
-                                 (2, 0, .21, 0), (2.75, "all", .22, 4), (3.5, "top2", .19, -6)], 80, v)
-        s.drums(t, bars, {KICK: "x..o..o..x....o.", SNARE: "....x..g....x..g",
-                          HAT: "x.googogx.googog", 76: "..g.......o....."}, .86)
-        if part == 3:
-            s.pattern(4, t, chords, [(i / 2, i, .23, 0) for i in range(8)], 92, v)
+    bridge = prog("Gm7 | Dm7 | Bb7 | A7 | Gm7 | Dm7 | Em7b5 | A7")
+    hook = [(0, .45, 62), (.5, .45, 65), (1, .9, 69), (2, .45, 72),
+            (2.5, .45, 69), (3, .85, 65)]
+    reply = [(0, .9, 67), (1, .45, 71), (1.5, 1, 74), (2.5, .45, 71), (3, .9, 69)]
+    turn = [(0, .9, 64), (1, .45, 67), (1.5, .45, 69), (2, .95, 73), (3, .45, 69), (3.5, .4, 64)]
+    chorus = [(0, 1, 77), (1, 1, 76), (2, .9, 72), (3, .9, 69),
+              (4, 1.5, 67), (5.5, .45, 70), (6, .9, 67), (7, .9, 64),
+              (8, .45, 67), (8.5, .45, 70), (9, .9, 74), (10, 1.5, 77),
+              (12, 1, 76), (13, .5, 74), (13.5, .5, 72), (14, 1.5, 69),
+              (16, 1.5, 70), (17.5, .45, 74), (18, 1.5, 77),
+              (20, 1, 79), (21, .5, 77), (21.5, .5, 74), (22, 1.5, 71),
+              (24, 1, 70), (25, 1, 67), (26, 1, 64), (27, .9, 62),
+              (28, 1.5, 61), (29.5, .45, 64), (30, .95, 69), (31, .9, 73)]
+    keys = Voicer(53, 72)
+    for part, chords in enumerate((a, a, b, bridge, a, b)):
+        t = part * 32
+        # The pulse is quantised. All the movement sits above it, on straight eighths.
+        s.drums(t, 8, {KICK: "x...o...x...o...", SNARE: "....x.......x...",
+                       HAT: "x.o.x.o.x.o.x.o."}, .9, jitter=0)
+        for start, _, sym in chords:
+            root = bass_note(sym)
+            for beat, offset in enumerate((0, 7, 12, 7) if sym != "Em7b5" else (0, 6, 12, 6)):
+                s.note(1, t + start + beat, .75, root + offset, 90 if beat % 2 == 0 else 76, jitter=0)
+            chord = keys(sym)
+            for beat in (.5, 1.5, 2.5, 3.5):
+                for pitch in chord[-2:]:
+                    s.note(0, t + start + beat, .26, pitch, 72, jitter=0)
+        if chords is a:
+            for bar, phrase in enumerate((hook, reply, hook, turn, hook, reply,
+                                          [(0, 1, 70), (1, 1, 74), (2, 1, 77), (3, 1, 74)], turn)):
+                lead = 2 if part and bar % 2 else 3
+                s.melody(lead, t + 4 * bar, phrase, 89, jitter=0)
+                if part == 4 and bar % 2 == 0:
+                    s.melody(4, t + 4 * bar, phrase, 71, tr=12, jitter=0)
+        elif chords is b:
+            s.melody(2, t, chorus, 89, jitter=0)
+            if part == 5:
+                s.melody(3, t, chorus, 67, tr=-12, jitter=0)
         else:
-            for i, shift in enumerate((0, -5, 0, 5) if chords is b else (0, 0, 0, -2)):
-                s.melody(3 if i % 2 or part == 0 else 2, t + 8*i, answer if chords is b else hook,
-                         90, tr=shift + (12 if i % 2 and chords is a else 0))
-            if part:
-                s.pattern(4, t, chords, [(1.75, -1, .18, 0), (3.25, -2, .2, -8)], 82, v)
-        t += 4 * bars
-        s.drums(t - 4, 1, {TOM_HI: "..........o.....", TOM_MID: "............o...", TOM_LO: "..............x."})
-    return s, t, -17
+            for start, _, sym in chords:
+                notes = keys(sym)
+                for i, index in enumerate((0, 1, 2, 3, 2, 1, 2, 1)):
+                    s.note(4, t + start + i / 2, .38, notes[index], 86, jitter=0)
+        s.drums(t + 28, 1, {TOM_HI: "........o.......", TOM_MID: "..........o.....",
+                             TOM_LO: "..............o."}, .78, jitter=0)
+    return s, 6 * 32, -17
 
 
 def deep_dark():

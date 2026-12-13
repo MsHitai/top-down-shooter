@@ -163,11 +163,12 @@ editing the files:
 - `python3 tools/music/tracks.py <GeneralUser-GS.sf2> src/main/resources/assets/music [track ...]` - the
   soundtrack: menu, home, village, town, city, tower, sky, sea, slums, undercity, moon, and the boss themes boss_moon (Grandfluff), boss_slums, boss_undercity, boss (the Fluffy King),
   boss_village, boss_town, boss_city, boss_tower, boss_sea and boss_dream.
-  Under the Bed uses `under_bed` (Dust Bunny Strut: G minor, 104 bpm; tiptoeing swing - a marimba
-  sneaks the hook over a chromatically creeping bass, a bassoon grumbles the monster's part,
-  pizzicato critters scurry, kalimba dust and brushes) for the Dustlands.
-  Lost & Found uses `lost_found` (*Missing Pieces*, 122 bpm), with clipped clavinet chords,
-  slap bass and a square-wave whistle. The Deep Dark uses `deep_dark` (*Don't Look Down*,
+  The Dustlands use `under_bed` (*A Sail of Dust*, 112 bpm, 2 minutes). A flute
+  over fingerpicked steel-string guitar gives way to a cello passage in B minor
+  and a D major theme for horns and strings.
+  Lost & Found uses `lost_found` (*Missing Pieces*, 120 bpm, 96 seconds). A straight
+  kick on every beat and an eighth-note hi-hat carry the D–F–A–C whistle motif,
+  with clavinet, slap bass and brass replies. The Deep Dark uses `deep_dark` (*Don't Look Down*,
   108 bpm), a music box and cello building into half-time rock. The bosses use
   `boss_under_bed` (The Floorboards Answer: D minor, 138 bpm; a leaping open-fifth motif
   drives a 3+3+2 stomping string/piano engine, short horn calls, toy xylophone and brass;
