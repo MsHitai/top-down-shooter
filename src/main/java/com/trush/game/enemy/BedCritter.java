@@ -58,7 +58,14 @@ public final class BedCritter extends Enemy {
         squishable = kind == Kind.DUST_KIT;
     }
 
-    /** Pursuers actively run into the player. The director allows one at a time. */
+    /** Appear together, then take turns starting the first skid once in sight. */
+    public static BedCritter relaySlipper(float x, float y, int lane) {
+        BedCritter slipper = new BedCritter(x, y, Kind.SLIPPER);
+        slipper.timer = .35f + .24f * lane;
+        return slipper;
+    }
+
+    /** Ordinary encounters only admit one pursuer at a time. */
     public boolean isPursuer() { return kind.pursuer(); }
     @Override public String dexId() { return kind.id; }
     @Override public float feetY() { return pos.y - radius * .6f; }

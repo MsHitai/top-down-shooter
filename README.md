@@ -204,8 +204,10 @@ Egor also came up with the Fluffy Kingdom. See [ROADMAP.md](ROADMAP.md) for idea
   available hero and pick a Lost Toy on each of three floors. After the first two bosses, choose a
   curse for a free chest or an extra toy. Both curses last until you wake up. Each of the first two
   floors has three possible bosses. Watch for three stars above your hero's
-  personal boss in the Deep Dark when the nightmare begins. Win to return to the bedroom. Look for the Slipper Relay in
-  the Dustlands, a choice of prizes in Lost & Found and a midnight sock reunion in the Deep Dark.
+  personal boss in the Deep Dark when the nightmare begins. Win to return to the bedroom.
+  The Slipper Relay sends packs of two, four and six for an unlocked red chest. In Lost & Found,
+  take a brown chest or fight three waves for another red one. Watch for a midnight sock reunion
+  in the Deep Dark.
 
 - **[Full trailer from the 0.12.0 release](https://github.com/MsHitai/top-down-shooter/releases/download/v0.12.0/enter-the-fluffy-trailer-full.mp4)**
   - the Slums, the sea, the Moon and their bosses, and Egor's rocket game.

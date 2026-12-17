@@ -839,7 +839,7 @@ public class StoryDirector implements Director {
             if (world.isHard()) { // hard mode: more of them at a time
                 maxActive += smallRoom() ? 1 : HARD_AT_A_TIME;
             }
-            if (stage == Stage.UNDER_BED) maxActive = Math.min(maxActive, world.isHard() ? 5 : 4);
+            if (stage == Stage.UNDER_BED) maxActive = (smallRoom() ? 3 : 5) + (world.isHard() ? 1 : 0);
             if (queue.size > 0 && spawnCooldown <= 0 && active < maxActive) {
                 int next = nextSpawnIndex(world);
                 if (next >= 0) {
@@ -918,24 +918,41 @@ public class StoryDirector implements Director {
         spawnCooldown = .85f;
         String banner = switch (room.bedFloor) {
             case DUSTLANDS -> {
-                // Three laps, with a different partner covering the slipper on each.
+                // Only this scripted pack bypasses the pursuer and crowd limits.
+                for (int lane = 0; lane < 2 * bedWave; lane++) {
+                    Vector2 spawn = world.findSpawnPoint(1.8f);
+                    world.spawnEnemy(BedCritter.relaySlipper(spawn.x, spawn.y, lane));
+                }
                 queue.add(BED_CRITTER + switch (bedWave) {
                     case 1 -> BedCritter.Kind.MARBLE.ordinal();
                     case 2 -> BedCritter.Kind.SOCK.ordinal();
                     default -> BedCritter.Kind.DUST_KIT.ordinal();
                 });
                 if (bedWave == 3) queue.add(BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal());
-                queue.add(BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal());
                 yield "SLIPPER RELAY";
             }
             case LOST_FOUND -> {
+                // The queue is dealt from the end. Send the chase or formation out first.
                 switch (bedWave) {
-                    case 1 -> queue.add(BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
+                    case 1 -> queue.add(BED_CRITTER + BedCritter.Kind.MARBLE.ordinal(),
+                            BED_CRITTER + BedCritter.Kind.SOCK.ordinal(),
+                            BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
                             BED_CRITTER + BedCritter.Kind.BEETLE.ordinal());
-                    case 2 -> queue.add(BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
-                            BED_HEAVY + BedHeavy.Kind.TUMBLE_DIE.ordinal());
-                    default -> queue.add(BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
-                            BED_CRITTER + BedCritter.Kind.TEETH.ordinal(), BED_CRITTER + BedCritter.Kind.MARBLE.ordinal());
+                    case 2 -> {
+                        queue.add(BED_CRITTER + BedCritter.Kind.DUST_KIT.ordinal(),
+                                BED_CRITTER + BedCritter.Kind.MARBLE.ordinal(),
+                                BED_CRITTER + BedCritter.Kind.TEETH.ordinal());
+                        queue.add(BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
+                                BED_HEAVY + BedHeavy.Kind.TUMBLE_DIE.ordinal());
+                    }
+                    default -> {
+                        queue.add(BED_CRITTER + BedCritter.Kind.SOCK.ordinal(),
+                                BED_CRITTER + BedCritter.Kind.MARBLE.ordinal(),
+                                BED_HEAVY + BedHeavy.Kind.PEG_CROC.ordinal());
+                        queue.add(BED_CRITTER + BedCritter.Kind.TEETH.ordinal(),
+                                BED_HEAVY + BedHeavy.Kind.REMOTE.ordinal(),
+                                BED_CRITTER + BedCritter.Kind.SLIPPER.ordinal());
+                    }
                 }
                 yield "TOY BOX";
             }
@@ -947,6 +964,7 @@ public class StoryDirector implements Director {
                 }
                 if (bedWave != 1) queue.add(BED_HEAVY + BedHeavy.Kind.LIGHT.ordinal());
                 if (bedWave == 2) queue.add(BED_HEAVY + BedHeavy.Kind.QUILT_MOTH.ordinal());
+                if (bedWave == 3) queue.insert(0, BED_CRITTER + BedCritter.Kind.MITE.ordinal());
                 yield "MIDNIGHT REUNION";
             }
         };
@@ -1010,8 +1028,11 @@ public class StoryDirector implements Director {
         if (hard) { // hard mode: a crowd
             budget = Math.round(budget * HARD_BUDGET);
         }
+        boolean underBed = stage == Stage.UNDER_BED;
+        if (underBed) budget += small ? 1 : 2;
         roll(queue, budget, small);
-        if (!small && MathUtils.random() < reinforceChance(floor)) {
+        float chance = underBed ? (floor == 3 ? .30f : reinforceChance(3)) : reinforceChance(floor);
+        if (!small && MathUtils.random() < chance) {
             roll(reinforcements, Math.max(2, Math.round(budget * REINFORCE_SHARE)), false);
         }
     }
@@ -1164,6 +1185,15 @@ public class StoryDirector implements Director {
             if (type == THUNDERCLOUD) storms++;
             into.add(type);
             budget -= cost(type);
+        }
+        if (stage == Stage.UNDER_BED && into == queue && forced < 0) {
+            // A pair of expensive formations can otherwise spend a shallow room's entire budget.
+            int minimum = small ? 3 : floor == 3 ? 5 : 4;
+            while (into.size < minimum) {
+                into.add(rule(Dream.Rule.TOUGH_CROWD)
+                        ? BED_TOUGH_CROWD[MathUtils.random(BED_TOUGH_CROWD.length - 1)]
+                        : BED_CRITTER + MathUtils.random(lastBedCritter().ordinal()));
+            }
         }
         into.shuffle();
     }
@@ -1544,9 +1574,14 @@ public class StoryDirector implements Director {
             bedWave = 0;
             return;
         }
-        if (bedWave > 0) {
-            Pickup.Type prize = room.bedFloor == BedFloor.DUSTLANDS ? Pickup.Type.SPREAD_AMMO : Pickup.Type.BLANK;
-            world.spawnPickup(new Pickup(prize, Arena.now.centerX + .8f, Arena.now.centerY));
+        boolean relay = bedWave > 0 && room.bedFloor == BedFloor.DUSTLANDS;
+        if (relay) {
+            Vector2 spot = world.findChestSpot();
+            world.placeChest(chest(world, Tier.A, spot.x, spot.y, false));
+            showBanner("JACKPOT!", 1.5f);
+            bedWave = 0;
+        } else if (bedWave > 0) {
+            world.spawnPickup(new Pickup(Pickup.Type.BLANK, Arena.now.centerX + .8f, Arena.now.centerY));
             bedWave = 0;
         }
         combatRoomsCleared++;
@@ -1555,6 +1590,8 @@ public class StoryDirector implements Director {
         if (combatRoomsCleared == keyRoom) { // the floor's one guaranteed key
             world.spawnPickup(new Pickup(Pickup.Type.KEY, Arena.now.centerX, Arena.now.centerY));
             showBanner("ROOM CLEARED - A KEY!", 1.5f);
+        } else if (relay) {
+            return; // the red chest replaces the random drop, never the guaranteed key
         } else if (MathUtils.random() < 0.08f) { // rarely, a locked chest
             Vector2 p = world.findChestSpot();
             world.placeChest(chest(world, rollTier(world, 55, 35, 10, 0), p.x, p.y, true));

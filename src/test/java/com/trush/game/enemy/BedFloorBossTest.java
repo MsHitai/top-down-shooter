@@ -31,7 +31,7 @@ class BedFloorBossTest {
 
     @AfterEach void restoreArena() { Arena.now = previous; }
 
-    @Test void allThreePhrasesRunAtBothPacesWithFastForward() {
+    @Test void allFivePatternsRunAtBothPacesWithFastForward() {
         Arena.now = new Arena(Arena.BOSS_COLS, Arena.BOSS_ROWS);
         for (Boss kind : Boss.values()) {
             if (kind.stage != Stage.UNDER_BED || kind.personalNightmare()) continue;
@@ -50,6 +50,7 @@ class BedFloorBossTest {
         when(world.isHard()).thenReturn(hard);
         when(world.getDifficulty()).thenReturn(hard ? 1.4f : 1.2f);
         when(player.centerX()).thenReturn(a.centerX);
+        when(player.getVelocity()).thenReturn(new Vector2(1f, 0));
         when(player.hitboxY()).thenReturn(a.centerY - 2);
         Array<Bullet> shots = new Array<>();
         Array<Prop> cover = new Array<>();
@@ -71,7 +72,7 @@ class BedFloorBossTest {
         });
         Set<Float> boxes = new HashSet<>(), tiles = new HashSet<>();
         int volleys = 0;
-        for (int frame = 0; frame < 750; frame++) {
+        for (int frame = 0; frame < 1050; frame++) {
             if (frame == 375) boss.hp = boss.maxHp * .4f;
             int before = shots.size;
             boss.update(1.2f / 60, world);
@@ -85,18 +86,37 @@ class BedFloorBossTest {
                 if (volleys <= 7) tiles.add(b.pos.x);
             }
         }
-        assertTrue(volleys >= 12, kind.title);
+        int cycle = switch (kind) {
+            case DUST_DEVIL -> 48;
+            case DOMINO_REX -> 35;
+            case VACUUM, JACK_IN_THE_BOX -> 24;
+            default -> 30;
+        };
+        assertTrue(volleys >= cycle, kind.title);
+        // Trace the new turns and releases, including wall contact on the Vacuum vents.
+        for (Bullet b : shots) {
+            if (b.flight == null) continue;
+            for (int i = 0; i < 150 && b.flight != null; i++) {
+                b.update(1f / 60f);
+                BedBossFairnessTest.reboundOrDie(b);
+                b.advanceFlight(world, 1f / 60f);
+                if (!b.alive) break;
+            }
+            assertTrue(!b.alive || b.flight == null, kind.title);
+        }
         switch (kind) {
             case DUST_DEVIL -> {
                 Bullet puff = shots.first();
-                float spin = puff.curve;
-                puff.update(.8f);
-                puff.advanceFlight(world, .8f);
-                assertTrue(spin * puff.curve < 0);
+                assertTrue(!puff.alive || puff.curve < 0);
             }
             case VACUUM -> assertTrue(pull.y > 1 && shots.get(1).bounces == 1 && shots.first().bounces == 0);
             case DOMINO_REX -> assertEquals(7, tiles.size());
-            case JACK_IN_THE_BOX -> assertTrue(boxes.size() >= 2);
+            case JACK_IN_THE_BOX -> {
+                assertTrue(boxes.size() >= 2);
+                Set<Float> singers = new HashSet<>();
+                for (Bullet b : shots) if (b.shape == Bullet.Shape.NOTE) singers.add(b.pos.x);
+                assertEquals(3, singers.size());
+            }
             case CLAW -> {
                 int live = 0;
                 for (Prop p : cover) if (p.alive) live++;

@@ -36,8 +36,9 @@ retained across floors. Baby always stays easy. Hard mode adds:
 
 Hard mode does not add a separate regular-enemy health boost: crowding and attack pressure
 are the intended change. Grandfluff's young act uses ×1.1 pace and ×0.95 bullet speed
-in hard mode, excluding his rise into the Moon. Under the Bed caps residents at four
-normally or five hard, plus pursuer/heavy restrictions. Rainbow Ray's finite ammo and
+in hard mode, excluding his rise into the Moon. Under the Bed caps regular groups at three
+in small rooms and five elsewhere, plus one on Hard. The [Slipper Relay](under-the-bed.md)
+sends its entire pack together. Rainbow Ray's finite ammo and
 damage are explicitly adjusted for hard mode; see [weapons](weapons.md).
 
 ## Endless and dreams

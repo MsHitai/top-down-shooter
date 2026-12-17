@@ -3,7 +3,9 @@
 ## Unreleased
 
 - **Under the Bed** now rolls three possible bosses on each of its first two floors.
-  Each hero faces a personal nightmare in the final third of the Deep Dark fight.
+  Each has five attacks. The Deep Dark bosses have two personal nightmare attacks each.
+  Rooms hold more residents. Survive packs of 2, 4 and 6 slippers to earn a red chest.
+  The Toy Box challenge now sends waves of 4, 5 and 6 before awarding its own red chest.
   Toy Magnet, Race Car and Star Stamp bring the Lost Toy collection to ten.
 
 - **Pinwheel** flies toward the enemy you aim at with mouse or controller, spins on

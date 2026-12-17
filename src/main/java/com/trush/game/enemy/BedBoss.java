@@ -72,6 +72,8 @@ final class BedBoss extends Enemy {
     private boolean cutStarted;
     private boolean nightmare;
     private boolean nextNightmare = true;
+    private boolean finalNightmare;
+    private boolean finaleStarted;
     private static final Color MIDNIGHT = Color.valueOf("da9aff");
 
     private boolean alternate() {
@@ -330,7 +332,7 @@ final class BedBoss extends Enemy {
     }
 
     static float bodyBeatInterval(Boss kind, int move, int nextBeat, boolean enraged) {
-        if (move == -1) return kind == Boss.DUST_BUNNY ? .32f : .41f;
+        if (move == -1) return kind == Boss.DUST_BUNNY ? .28f : .35f;
         float interval = switch (kind) {
             // Fan chains keep a marching beat; lintels and blooms take
             // a breath to hang, so their beats space out.
@@ -364,7 +366,7 @@ final class BedBoss extends Enemy {
     }
 
     private float windUp() {
-        if (nightmare) return .85f;
+        if (nightmare) return .74f;
         if (isCutAttack()) return .78f;
         if (move() != 0) return bodyWindUp(kind, move(), isEnraged());
         // The bunny's inhale lanes must stay readable: the warning test holds them to half a second.
@@ -373,7 +375,10 @@ final class BedBoss extends Enemy {
     }
 
     private void prepare(GameWorld world) {
-        nightmare = nextNightmare && hp <= maxHp / 3f;
+        boolean lastFifth = hp <= maxHp * .2f;
+        nightmare = hp < maxHp * .4f && (nextNightmare || (lastFifth && !finaleStarted));
+        finalNightmare = nightmare && lastFifth;
+        if (finalNightmare) finaleStarted = true;
         phase = Phase.ATTACK;
         pulse = 0;
         castAt.set(targetX(world), targetY(world));
@@ -454,7 +459,8 @@ final class BedBoss extends Enemy {
     private void strike(GameWorld world) {
         world.sfx().play(kind == Boss.WIND_UP_GENERAL ? "shotgun" : "enemy_shoot", 0.62f);
         if (nightmare) {
-            nightmareBeat(world);
+            if (finalNightmare) finalBeat(world);
+            else nightmareBeat(world);
             return;
         }
         if (move() != 0) {
@@ -545,6 +551,95 @@ final class BedBoss extends Enemy {
                     shot(world, pos.x, pos.y, tip, 3.65f, Bullet.Shape.STAR).color.set(accent);
                     for (int edge = -1; edge <= 1; edge += 2)
                         shot(world, pos.x, pos.y, tip + edge * 19, 2.6f, Bullet.Shape.BALL).curve = -edge * 16;
+                }
+            }
+            default -> throw new IllegalStateException(kind.name());
+        }
+    }
+
+    /** The last fifth has its own tell and geometry. Lock this choice for the entire volley. */
+    private void finalBeat(GameWorld world) {
+        int side = pulse % 2 == 0 ? 1 : -1;
+        switch (kind) {
+            case DUST_BUNNY -> {
+                // A cloud settles, then scatters outward from the point of the sneeze.
+                for (int i = -5; i <= 5; i++) {
+                    Bullet mote = shot(world, pos.x, pos.y, sweep + side * 24 + i * 5, 3.8f, Bullet.Shape.DUST_PUFF);
+                    mote.accel = -5f;
+                    mote.minSpeed = .55f;
+                    float scatter = i * 26;
+                    mote.flight = (b, w, age, dt) -> {
+                        if (age >= .52f) b.color.set(accent);
+                        if (age >= .77f) {
+                            b.accel = 0;
+                            b.vel.rotateDeg(scatter).setLength(b.maxSpeed);
+                            b.flight = null;
+                        }
+                    };
+                    mote.maxSpeed = mote.vel.len();
+                }
+            }
+            case BED_MONSTER -> {
+                // Stair steps in the quilt: each thread makes the same two right-angle folds.
+                for (int i = -4; i <= 4; i++) {
+                    float axis = sweep + 12 * i;
+                    Bullet fold = shot(world, pos.x, pos.y, axis, 4.1f, Bullet.Shape.SQUARE);
+                    Vector2 along = new Vector2(MathUtils.cosDeg(axis), MathUtils.sinDeg(axis));
+                    Vector2 bend = pos.cpy().mulAdd(along, 1.65f + .18f * Math.abs(i));
+                    Vector2 end = bend.cpy().add(-along.y * side * .84f, along.x * side * .84f);
+                    fold.followCourse(new Vector2[]{pos.cpy(), bend, end, end.cpy().mulAdd(along, 16)});
+                }
+            }
+            case SOCK_NINJA -> {
+                // Throw the shadow first. The real needles slice through its wake on a fresh bearing.
+                float aim = side > 0 ? sweep : MathUtils.atan2Deg360(targetY(world) - pos.y, targetX(world) - pos.x);
+                for (int i = -4; i <= 4; i++) {
+                    if (side > 0) {
+                        Bullet shadow = shot(world, pos.x, pos.y, aim + i * 23, 2.45f, Bullet.Shape.STAR);
+                        shadow.curve = i * -9;
+                    } else {
+                        Bullet blade = shot(world, pos.x, pos.y, aim + i * 15, 5.2f, Bullet.Shape.NEEDLE);
+                        blade.color.set(accent);
+                    }
+                }
+            }
+            case YARN_HYDRA -> {
+                // Each head ties a round loop, then feeds the loose end down the next stitch.
+                int head = pulse % 3 - 1;
+                for (int i = -4; i <= 4; i++) {
+                    float axis = sweep + i * 24;
+                    Bullet thread = shot(world, pos.x, pos.y, axis, 3.45f, Bullet.Shape.BALL);
+                    BedPattern.yarnHead(thread, head);
+                    Vector2[] path = new Vector2[15];
+                    path[0] = thread.pos.cpy();
+                    for (int j = 0; j <= 12; j++) {
+                        float a = j * 30f;
+                        path[j + 1] = new Vector2(1.7f + .4f * MathUtils.sinDeg(a),
+                                side * .4f * (1 - MathUtils.cosDeg(a))).rotateDeg(axis).add(path[0]);
+                    }
+                    path[14] = new Vector2(16, 0).rotateDeg(axis).add(path[0]);
+                    thread.followCourse(path);
+                }
+            }
+            case WIND_UP_GENERAL -> {
+                // Every third cog slips a tooth: fast, slow, missing, then the next file takes over.
+                for (int i = 0; i < 24; i++) {
+                    int tooth = (i + pulse) % 3;
+                    if (tooth == 2) continue;
+                    Bullet gear = shot(world, pos.x, pos.y, sweep + i * 15 + pulse * 5,
+                            tooth == 0 ? 4.6f : 2.85f, Bullet.Shape.CARTRIDGE);
+                    if (tooth == 0) heavyShell(gear, .08f);
+                }
+            }
+            case LINT_REGENT -> {
+                // The four sides of a jewelled lozenge expand together. One face is always open.
+                for (int face = 0; face < 4; face++) {
+                    if (face == pulse) continue;
+                    for (int i = -2; i <= 2; i++) {
+                        float axis = sweep + 90 * face + MathUtils.atan2Deg360(i, 2.5f);
+                        Bullet gem = shot(world, pos.x, pos.y, axis, Vector2.len(3.2f, i * 1.28f), Bullet.Shape.DIAMOND);
+                        if (i == 0) gem.color.set(accent);
+                    }
                 }
             }
             default -> throw new IllegalStateException(kind.name());
@@ -700,7 +795,7 @@ final class BedBoss extends Enemy {
     }
 
     Bullet spawnShot(GameWorld world, float x, float y, float direction, float speed) {
-        Bullet shot = world.spawnEnemyBullet(x, y, direction, speed * world.getDifficulty() * PROJECTILE_SPEED_BOOST);
+        Bullet shot = world.spawnEnemyBullet(x, y, direction, speed * world.getDifficulty() * PROJECTILE_SPEED_BOOST * (nightmare ? 1.12f : 1f));
         incoming.add(shot);
         return shot;
     }
@@ -798,7 +893,7 @@ final class BedBoss extends Enemy {
         boolean flip = kind != Boss.YARN_HYDRA && MathUtils.cosDeg(facing) < -.16f;
         float width = (kind == Boss.SOCK_NINJA ? 2.53f : 2.93f) - stretch * .55f;
         d.bosses.drawLooking(b, art, pos.x, pos.y + 0.53f + breath + recoil * 0.085f, width,
-                3.05f + breath + stretch, flip ? -lean : lean, flip, nightmare ? MIDNIGHT : Color.WHITE, isCutAttack() ? aimAngle : facing, artPose());
+                3.05f + breath + stretch, flip ? -lean : lean, flip, nightmare ? (finalNightmare ? Color.PINK : MIDNIGHT) : Color.WHITE, isCutAttack() ? aimAngle : facing, artPose());
         if (nightmare) {
             for (int i = 0; i < 3; i++) {
                 float a = clock * 3 + i * MathUtils.PI2 / 3;

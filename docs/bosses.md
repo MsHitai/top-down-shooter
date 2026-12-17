@@ -22,7 +22,7 @@ Story selects a stage boss; final King selection depends on the playable hero.
 | Dream finale | Alarm Clock, Nightmare, Big Bad Teddy | Separate dream boss attacks and arena/music |
 | Dustlands | Dust Devil, The Vacuum, Domino Rex | One random boss |
 | Lost & Found | Jack-in-the-Box, The Claw, Queen of Cards | Independent second draw |
-| Deep Dark | Dust Bunny, Monster Under the Bed, Sock Ninja, Yarn Hydra, Wind-up General, Lint Regent | Personal nightmare at one third HP |
+| Deep Dark | Dust Bunny, Monster Under the Bed, Sock Ninja, Yarn Hydra, Wind-up General, Lint Regent | Personal nightmares below 40% and at 20% HP |
 
 `pickFor`, `pickAny`, `finalBoss`, `isDream` and `underBed` encode different eligibility.
 Underground, Moon, dream, Under the Bed and Shadow bosses must not leak into ordinary

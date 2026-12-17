@@ -212,12 +212,12 @@ class BedBossFairnessTest {
             Arena.now = new Arena(Arena.BOSS_COLS, Arena.BOSS_ROWS);
             for (Boss kind : Boss.values()) {
                 if (!kind.personalNightmare()) continue;
-                for (int mode = 0; mode < 6; mode++) {
+                for (int mode = 0; mode < 8; mode++) {
                     boolean hard = (mode & 1) != 0;
                     boolean enraged = (mode & 2) != 0;
-                    boolean nightmare = mode >= 4;
+                    int nightmare = mode / 2 - 1;
                     for (boolean alternate : new boolean[]{false, true}) {
-                        if (nightmare && alternate) continue;
+                        if (nightmare > 0 && alternate) continue;
                         for (Vector2 start : new Vector2[]{new Vector2(6f, 2.3f),
                                 new Vector2(1f, 1f), new Vector2(11.8f, 6.5f)}) {
                             boolean escaped = false;
@@ -231,7 +231,7 @@ class BedBossFairnessTest {
                                 }
                             }
                             assertTrue(escaped, kind + " hard=" + hard + " enraged=" + enraged
-                                    + " alternate=" + alternate + " at " + start);
+                                    + " nightmare=" + nightmare + " alternate=" + alternate + " at " + start);
                         }
                     }
                 }
@@ -431,7 +431,7 @@ class BedBossFairnessTest {
         return false;
     }
 
-    private boolean survives(Boss kind, boolean hard, boolean enraged, boolean alternate, boolean nightmare,
+    private boolean survives(Boss kind, boolean hard, boolean enraged, boolean alternate, int nightmare,
                              Vector2 start, int direction, float walkTime, float hitbox) {
         Fixture f = new Fixture(kind, hard, enraged, start);
         float dt = 1f / 120f, pace = GameWorld.bossPace(hard);
@@ -447,8 +447,8 @@ class BedBossFairnessTest {
             f.shots.clear();
         }
         int beats = 0;
-        if (nightmare) f.boss.hp = f.boss.maxHp * .3f;
-        int openingBeats = BedBoss.beatsInAttack(kind, nightmare ? -1 : 0);
+        if (nightmare > 0) f.boss.hp = f.boss.maxHp * (nightmare == 1 ? .3f : .15f);
+        int openingBeats = BedBoss.beatsInAttack(kind, nightmare > 0 ? -1 : 0);
         float firstShot = -1f;
         for (int frame = 0; frame < 1800; frame++) {
             float time = frame * dt;

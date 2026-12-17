@@ -105,18 +105,22 @@ class BedFloorTest {
     }
 
     @Test void bothToyBoxChoicesPayOnceAndTheRelayAndReunionFinish() {
-        checkEvent(1, true, 7);
-        checkEvent(2, false, 0);
-        checkEvent(2, true, 7);
-        checkEvent(3, true, 7);
+        for (boolean hard : new boolean[]{false, true}) {
+            int extra = hard ? 3 : 0;
+            checkEvent(1, true, hard, 16 + extra);
+            checkEvent(2, false, hard, 0);
+            checkEvent(2, true, hard, 15 + extra);
+            checkEvent(3, true, hard, 8 + extra);
+        }
     }
 
-    private void checkEvent(int floor, boolean challenge, int expectedSpawns) {
+    private void checkEvent(int floor, boolean challenge, boolean hard, int expectedSpawns) {
         StoryDirector director = floor(floor);
         Room room = director.getMap().rooms.select(r -> r.bedEvent).iterator().next();
         Arena.now = room.arena;
         GameWorld world = mock(GameWorld.class, withSettings().mockMaker(MockMakers.SUBCLASS).defaultAnswer(RETURNS_DEEP_STUBS));
         Array<Enemy> pending = new Array<>();
+        when(world.isHard()).thenReturn(hard);
         when(world.getEnemies()).thenReturn(new Array<>());
         when(world.getPendingEnemies()).thenReturn(pending);
         when(world.playerInsideRoom(StoryDirector.FIGHT_ENTRY_MARGIN)).thenReturn(true);
@@ -135,18 +139,23 @@ class BedFloorTest {
             director.chooseToyBox(world, !challenge);
         }
         int count = 0;
+        int packs = 0;
         for (int i = 0; i < 300 && !room.cleared; i++) {
+            int slippers = 0;
+            for (Enemy e : pending) if (e.dexId().equals("SirSlipsALot")) slippers++;
+            if (floor == 1 && slippers > 0) assertEquals(2 * ++packs, slippers);
             count += pending.size;
             pending.clear();
             director.update(.1f, world);
         }
+        assertEquals(floor == 1 ? 3 : 0, packs);
         assertEquals(expectedSpawns, count);
         assertTrue(room.cleared);
         assertFalse(room.isLocked());
         director.onRoomEntered(room, world);
         director.update(.1f, world);
         assertFalse(director.toyBoxWaiting());
-        if (floor == 2) {
+        if (floor <= 2) {
             ArgumentCaptor<Chest> chest = ArgumentCaptor.forClass(Chest.class);
             verify(world).placeChest(chest.capture());
             assertEquals(challenge ? Tier.A : Tier.D, chest.getValue().tier);

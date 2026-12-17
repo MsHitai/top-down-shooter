@@ -73,7 +73,7 @@ a normal build ignores them. Pass them as JVM options, e.g.
 - `-Dfluffy.bedroom=true` - the kids' bedroom is there without a win, and home opens in it
 - `-Dfluffy.play=underbed` - straight to Under the Bed. Pair with `-Dfluffy.hero=baby`
   (or another hero) and `-Dfluffy.dreamFloor=3 -Dfluffy.bossRoom=true` to try their personal boss.
-  Add `-Dfluffy.bossHp=30` to open with the nightmare. On floor 1 use
+  Add `-Dfluffy.bossHp=30` for the violet nightmare or `-Dfluffy.bossHp=15` for pink. On floor 1 use
   `-Dfluffy.boss=dust_devil`, `vacuum` or `domino_rex`. On floor 2 use
   `jack_in_the_box`, `claw` or `queen_of_cards`. A boss outside the current
   pool leaves the draw random. Floor 3 always uses the hero's own boss.

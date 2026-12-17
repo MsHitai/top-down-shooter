@@ -15,7 +15,7 @@ import com.trush.game.player.Player;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
 
-/** Three phrases per fight. Each locks a bearing at the start of its wind-up. */
+/** Five phrases per fight. Each locks a bearing at the start of its wind-up. */
 final class BedFloorBoss extends Enemy {
     private static final Color RUBY = Color.valueOf("ff5679");
     private static final Color ICE = Color.valueOf("65ddff");
@@ -44,7 +44,7 @@ final class BedFloorBoss extends Enemy {
 
     @Override public String bossName() { return kind.title; }
     @Override public float feetY() { return pos.y - .7f; }
-    @Override public boolean isEnraged() { return hp < maxHp * .5f; }
+    @Override public boolean isEnraged() { return hp < maxHp * .65f; }
 
     @Override
     public void hit(float damage, Vector2 velocity, float knockback, GameWorld world) {
@@ -52,8 +52,10 @@ final class BedFloorBoss extends Enemy {
         if (!alive) for (Prop tower : towers) tower.alive = false;
     }
 
-    private int move() { return turn % 3; }
-    private int sign() { return (turn / 3) % 2 == 0 ? 1 : -1; }
+    // Interleave the two set pieces with the three original volleys.
+    private static final int[] ORDER = {0, 3, 1, 4, 2};
+    private int move() { return ORDER[turn % ORDER.length]; }
+    private int sign() { return (turn / ORDER.length) % 2 == 0 ? 1 : -1; }
 
     @Override
     protected void behave(float delta, GameWorld world) {
@@ -99,20 +101,20 @@ final class BedFloorBoss extends Enemy {
             default -> throw new IllegalStateException(kind.name());
         }
         int count = switch (kind) {
-            case DUST_DEVIL -> 10;
+            case DUST_DEVIL -> move() == 3 ? 8 : 10;
             case DOMINO_REX -> 7;
-            case VACUUM, JACK_IN_THE_BOX -> 4;
+            case VACUUM, JACK_IN_THE_BOX -> move() >= 3 ? 6 : 4;
             default -> 6;
         };
         if (++beat == count) {
             turn++;
             resting = true;
-            timer = isEnraged() ? .48f : .72f;
+            timer = isEnraged() ? .24f : .48f;
         } else {
             timer = switch (kind) {
-                case DUST_DEVIL -> .17f;
+                case DUST_DEVIL -> move() == 3 ? .23f : .16f;
                 case DOMINO_REX -> .23f;
-                case VACUUM -> .45f;
+                case VACUUM -> move() >= 3 ? .32f : .42f;
                 default -> .34f;
             };
             if (isEnraged()) timer *= .8f;
@@ -120,7 +122,7 @@ final class BedFloorBoss extends Enemy {
     }
 
     private Bullet fire(GameWorld w, float x, float y, float angle, float speed, Shape shape, Color color) {
-        Bullet b = w.spawnEnemyBullet(x, y, angle, speed * w.getDifficulty());
+        Bullet b = w.spawnEnemyBullet(x, y, angle, speed * w.getDifficulty() * (isEnraged() ? 1.12f : 1.06f));
         b.radius = shape == Shape.STAR ? .085f : .071f;
         b.shape = shape;
         b.color.set(color);
@@ -134,6 +136,32 @@ final class BedFloorBoss extends Enemy {
     }
 
     private void gale(GameWorld w) {
+        if (move() == 3) {
+            // Fly a tight arc, then shed the lint along the tangent in two opposing gusts.
+            for (int i = 0; i < 6; i++) {
+                Bullet gust = fire(w, heading + i * 60 + beat * 14, 3.4f, Shape.DUST_PUFF, GOLD);
+                gust.curve = (i % 2 == 0 ? 1 : -1) * 142;
+                gust.flight = (b, world, age, dt) -> {
+                    if (age >= .52f) {
+                        b.curve = 0;
+                        b.vel.scl(1.35f);
+                        b.color.set(ICE);
+                        b.flight = null;
+                    }
+                };
+            }
+            return;
+        }
+        if (move() == 4) {
+            // A moving eye: one calm lane between the two banks of the storm.
+            int eye = Math.round(2 * MathUtils.sinDeg(beat * 40)) * sign();
+            for (int lane = -4; lane <= 4; lane++) {
+                if (Math.abs(lane - eye) <= 1) continue;
+                Bullet gust = fire(w, heading + lane * 14, 4.1f, Shape.DUST_PUFF, lane < eye ? ICE : GOLD);
+                gust.curve = (eye - lane) * 3;
+            }
+            return;
+        }
         int spin = sign() * (beat < 5 ? 1 : -1);
         for (int arm = 0; arm < 5; arm++) {
             float angle = heading + arm * 72 + sign() * Math.min(beat, 9 - beat) * 13;
@@ -147,10 +175,41 @@ final class BedFloorBoss extends Enemy {
             };
             if (move() == 2) puff.synchronizedWobble(90);
         }
-        if (move() == 1 && beat % 2 == 0) fire(w, aimAngle, 4.2f, Shape.STAR, RUBY);
+        if (beat % (move() == 1 ? 2 : 4) == 1) {
+            float lead = leadAngle(w, 4.6f * w.getDifficulty(), .7f);
+            fire(w, lead, 4.6f, Shape.STAR, RUBY);
+        }
     }
 
     private void marbles(GameWorld w) {
+        if (move() == 3) {
+            // A clogged hose releases a train. The last marbles overtake the first.
+            for (int i = -2; i <= 2; i++) {
+                Bullet ball = fire(w, heading + i * 27 + beat * sign() * 4, 1.8f + beat * .68f, Shape.BALL, beat < 3 ? ICE : RUBY);
+                ball.radius = .11f;
+                if (beat == 5) ball.bounces = 1;
+            }
+            return;
+        }
+        if (move() == 4) {
+            // Side vents blow onto both walls. Spin only takes hold after the bounce.
+            for (int side : new int[]{-1, 1}) {
+                for (int i = 0; i < 3; i++) {
+                    float vent = (side < 0 ? 180 : 0) - side * (i * 12 + beat * 3);
+                    Bullet ball = fire(w, vent, 5f, Shape.BALL, ICE);
+                    ball.bounces = 1;
+                    ball.bouncedColor = GOLD;
+                    ball.flight = (b, world, age, dt) -> {
+                        if (b.bounces == 0) {
+                            b.curve = side * 32;
+                            b.flight = null;
+                        }
+                    };
+                }
+            }
+            fire(w, aimAngle, 3.6f, Shape.BALL, RUBY).radius = .14f;
+            return;
+        }
         for (int i = -3; i <= 3; i++) {
             float angle = switch (move()) {
                 case 0 -> heading + i * 18 + beat % 2 * 9;
@@ -165,12 +224,36 @@ final class BedFloorBoss extends Enemy {
     }
 
     private float tileX(int index) {
+        // Doubles topple from the centre out, then from the ends in.
+        if (move() == 3) index = 3 + (index % 2 == 0 ? index / 2 : -(index + 1) / 2);
+        if (move() == 4) index = index % 2 == 0 ? index / 2 : 6 - index / 2;
         return pos.x + (index - 3) * .68f * sign() * (move() == 1 ? -1 : 1);
     }
 
     private void dominoes(GameWorld w) {
         float x = tileX(beat);
         if (Vector2.dst2(x, pos.y, targetX(w), targetY(w)) < 1.25f) return;
+        if (move() == 3) {
+            // Opposite faces add to seven. The two rows travel in opposite directions.
+            int pips = beat % 6 + 1;
+            for (int i = 0; i < 7; i++) {
+                boolean front = i < pips;
+                float angle = front ? heading + (i - (pips - 1) * .5f) * 18
+                        : heading + 180 + (i - (6 + pips) * .5f) * 18;
+                fire(w, x, pos.y, angle, 4, Shape.SQUARE, front ? GOLD : RUBY);
+            }
+            return;
+        }
+        if (move() == 4) {
+            // Cross two ranks at the aim point. The middle tile sends both ways.
+            float bearing = MathUtils.atan2Deg360(targetY(w) - pos.y, targetX(w) - x);
+            for (int i = -2; i <= 2; i++) {
+                Bullet pip = fire(w, x, pos.y, bearing + i * 13, 3.9f, Shape.SQUARE, ICE);
+                pip.curve = (x - pos.x) * -10;
+                if (beat == 6) fire(w, x, pos.y, bearing + 180 + i * 13, 4, Shape.SQUARE, GOLD);
+            }
+            return;
+        }
         for (int i = -3; i <= 3; i++) {
             float angle = switch (move()) {
                 case 0 -> heading + i * 360f / 7;
@@ -202,7 +285,37 @@ final class BedFloorBoss extends Enemy {
         }
     }
 
+    private int singingBox() {
+        return (box + 1 + beat) % 3 - 1;
+    }
+
     private void surprise(GameWorld w) {
+        if (move() == 3) {
+            // Pass the tune from box to box. Never fire a note underneath the hero.
+            float x = boxX(singingBox());
+            if (Vector2.dst2(x, pos.y, targetX(w), targetY(w)) < 2.25f) return;
+            float aim = MathUtils.atan2Deg360(targetY(w) - pos.y, targetX(w) - x);
+            for (int i = -3; i <= 3; i++)
+                fire(w, x, pos.y, aim + i * 19, 3.8f, Shape.NOTE, i == 0 ? RUBY : GOLD);
+            return;
+        }
+        if (move() == 4) {
+            // Wind the spring, then let all its coils jump forward.
+            for (int coil = 0; coil < 8; coil++) {
+                Bullet spring = fire(w, heading + coil * 45 + beat * 12, 1.2f, Shape.STAR, ICE);
+                spring.curve = sign() * 75;
+                float pop = .28f + (5 - beat) * (isEnraged() ? .27f : .34f) / GameWorld.bossPace(w.isHard());
+                spring.flight = (b, world, age, dt) -> {
+                    if (age >= pop) {
+                        b.vel.scl(3.6f);
+                        b.curve = 0;
+                        b.color.set(RUBY);
+                        b.flight = null;
+                    }
+                };
+            }
+            return;
+        }
         if (move() == 0) {
             for (int i = 0; i < 14; i++)
                 fire(w, heading + i * 360f / 14 + beat * 11, 3.1f, Shape.STAR, GOLD).synchronizedWobble(95);
@@ -221,7 +334,7 @@ final class BedFloorBoss extends Enemy {
         Arena a = Arena.now;
         for (int side : new int[]{-1, 1}) {
             float x = a.centerX + side * (move() == 1 ? 2.5f : 1.35f);
-            float y = a.centerY - 1 + side * (move() - 1) * .65f;
+            float y = a.centerY - 1 + side * (move() % 3 - 1) * .65f;
             if (Vector2.dst2(x, y, targetX(w), targetY(w)) < 1) continue;
             Prop tower = new Prop(Prop.Kind.TOY_TOWER, x, y);
             w.addProp(tower);
@@ -230,6 +343,33 @@ final class BedFloorBoss extends Enemy {
     }
 
     private void pincers(GameWorld w) {
+        if (move() == 3) {
+            // Ratchet: reach past the target on both sides, then snap the jaws shut.
+            for (int side = -1; side <= 1; side += 2) {
+                for (int i = 0; i < 4; i++) {
+                    Bullet jaw = fire(w, heading + side * (28 + i * 12), 3.7f, Shape.TRIANGLE, side < 0 ? ICE : RUBY);
+                    float snap = -side * 95;
+                    jaw.flight = (b, world, age, dt) -> {
+                        if (age >= .42f) b.color.set(GOLD);
+                        if (age >= .6f) {
+                            b.vel.rotateDeg(snap);
+                            b.flight = null;
+                        }
+                    };
+                }
+            }
+            return;
+        }
+        if (move() == 4) {
+            // Lay a jointed chain across one flank, leaving the other open until the next beat.
+            int side = beat % 2 == 0 ? 1 : -1;
+            for (int link = 0; link < 9; link++) {
+                Bullet chain = fire(w, aimAngle + side * (link * 10 - 15), 4.5f - link * .26f,
+                        link == 0 ? Shape.TRIANGLE : Shape.BALL, link == 0 ? GOLD : ICE);
+                chain.curve = side * -22;
+            }
+            return;
+        }
         for (int side = -1; side <= 1; side += 2) {
             for (int i = 0; i < 4; i++) {
                 float angle = heading + side * (i * 17 + 6 + (move() == 1 ? beat : 5 - beat) * 7);
@@ -242,6 +382,27 @@ final class BedFloorBoss extends Enemy {
 
     private void deal(GameWorld w) {
         int suit = beat % 2 == 0 ? 1 : -1;
+        if (move() == 3) {
+            // Riffle two halves of the deck together in interleaved pairs.
+            for (int i = -3; i <= 3; i++) {
+                float centre = heading + i * 26 + sign() * (beat - 2) * 5;
+                fire(w, centre - 11, 3.65f, Shape.DIAMOND, RUBY).curve = 24;
+                fire(w, centre + 11, 3.65f, Shape.TRIANGLE, ICE).curve = -24;
+            }
+            return;
+        }
+        if (move() == 4) {
+            // Cut the deck. A single gold ace slips out of each four-card stack.
+            for (int stack = 0; stack < 4; stack++) {
+                float axis = heading + stack * 90 + suit * 15;
+                for (int card = 0; card < 4; card++) {
+                    boolean ace = card == beat % 4;
+                    Bullet b = fire(w, axis + card * 6, 2.6f + card * .56f, Shape.DIAMOND, ace ? GOLD : RUBY);
+                    if (ace) b.curve = suit * -45;
+                }
+            }
+            return;
+        }
         for (int fan = 0; fan < 4; fan++) {
             for (int i = -2; i <= 2; i++) {
                 if (i == suit) continue;
@@ -268,6 +429,12 @@ final class BedFloorBoss extends Enemy {
         boolean winding = !resting && beat == 0;
         float bob = MathUtils.sin(clock * 5) * .045f;
         if (kind == Boss.JACK_IN_THE_BOX) {
+            if (!resting && move() == 3) {
+                float x = boxX(singingBox());
+                d.circle(b, x, pos.y + 1.46f, .095f, GOLD);
+                d.rect(b, x + .055f, pos.y + 1.46f, .04f, .22f, GOLD);
+                d.rect(b, x + .055f, pos.y + 1.64f, .12f, .04f, GOLD);
+            }
             for (int i = -1; i <= 1; i++) {
                 if (i != box) d.bosses.drawLooking(b, art, boxX(i), pos.y + .32f, 2.5f, 2.5f, 0, false, Color.LIGHT_GRAY, 0, 3);
             }

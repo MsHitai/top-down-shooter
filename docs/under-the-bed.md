@@ -32,17 +32,18 @@ The floor theme returns after the boss death animation finishes.
 ## Floor bosses
 
 Dustlands bosses have 520 HP, Lost & Found bosses 630 HP. Each cycles through
-three attacks. Below half health the pauses between beats shrink by 20% and
-recovery drops from 0.72 to 0.48 seconds. Hard's usual boss pace applies.
+five attacks. Below 65% health the pauses between beats shrink by 20%,
+recovery drops from 0.48 to 0.24 seconds and the base launch speed multiplier
+rises from 1.06 to 1.12. Hard's usual boss pace applies.
 
-| Boss | What to watch |
+| Boss | Five attacks in order |
 | --- | --- |
-| Dust Devil | Five arms turn through ten pulses, reversing halfway. The first spiral also changes curvature in flight. Dodge the aimed stars on the second and the wobbling gusts on the third. |
-| The Vacuum | The nozzle pulls for 1.35 seconds. Rolling suspends the pull. Alternating marbles bounce once. Ring volleys and curling fans follow. |
-| Domino Rex | Seven tiles topple in sequence. Watch the gold tile for the next burst. Each red pip takes fresh aim. The row reverses for a sweeping fan, then each tile sends out curling pips. Tiles near the hero fall harmlessly. |
-| Jack-in-the-Box | The live box shivers before Jack springs out. Watch for swaying stars, freshly aimed fans of balls, then curled streamers. Jack changes boxes between attacks. |
-| The Claw | Two toy towers change position between volleys, skipping occupied spots. Use them against the closing pincers, opening pincers with aimed stars, then curved hooks. |
-| Queen of Cards | Four fans leave a gap on alternating sides for pink diamonds and blue triangles. The second deal folds in and opens again. The third bends each suit in a different direction. |
+| Dust Devil | A reversing spiral, tight arcs that shed lint along the tangent, a star barrage, a moving calm lane between two gusts, then a wobbling spiral. Red stars lead the hero's movement during the spirals. |
+| The Vacuum | Roll to resist the 1.35-second pull before the ricochets. Fast marbles overtake slow ones in a clogged hose. Rings follow, then side vents fire blue marbles that turn gold and curl after hitting a wall. Curling fans finish the cycle. |
+| Domino Rex | Seven tiles topple in sequence. Watch the gold tile for the next burst. Red pips take fresh aim. Then the centre falls first and each tile divides seven pips between opposite faces. A sweeping fan, a collapse from both ends and curling pips follow. Tiles near the hero fall harmlessly. |
+| Jack-in-the-Box | The live box shivers before Jack springs out. Swaying stars give way to a tune passed between boxes. A gold note marks the next singer. After aimed fans, coils wind up and spring forward together. Curled streamers finish the cycle. |
+| The Claw | Two toy towers change position between attacks, skipping occupied spots. Dodge the closing pincers, then watch for gold jaws snapping sideways. The pincers open around aimed stars. A jointed chain swings on alternating sides before the final curved hooks. |
+| Queen of Cards | Look for a gap on alternating sides of the pink and blue fans. Two halves of the deck interleave, then the fans fold in and open again. Gold aces peel out of four stacks before the last deal bends each suit in a different direction. |
 
 ## Floor identity and special encounters
 
@@ -53,9 +54,9 @@ the local tiles and props. The [soundtrack](assets.md) changes on descent.
 
 | Place | Scenery and music | Special encounter |
 | --- | --- | --- |
-| Dustlands | Sunlit oak, slippers, picture books and spools. *A Sail of Dust* | **Slipper Relay** in a 23×10 room. Three skidding slippers arrive one at a time, backed by a marble, a sock, then a kit and a croc. Earn spread ammo alongside the normal reward. |
-| Lost & Found | Studded boards, colourful brick towers, cables and dice. *Missing Pieces* | **Toy Box** in a 17×14 court. Take a free D chest immediately or clear three waves for a free A chest. The choice pauses play. The prize replaces the ordinary reward and leaves the guaranteed key for a regular fight. |
-| Deep Dark | Violet quilting, stitched stars, moon lanterns, candles and eyes peering from suitcases. *Don't Look Down* | **Midnight Reunion** in a 19×12 room. The socks perform together, Night Light arrives with a Quilt Moth, then the socks return with Night Light. A blank drops alongside the normal reward. |
+| Dustlands | Sunlit oak, slippers, picture books and spools. *A Sail of Dust* | **Slipper Relay** in a 23×10 room. Packs of 2, 4 and 6 slippers appear together. First wind-ups start 0.24 seconds apart while in sight. A marble, a sock, then a kit and a croc back them up as space opens. Win an unlocked red A chest instead of spread ammo and the random drop. Coins and the guaranteed key still apply. |
+| Lost & Found | Studded boards, colourful brick towers, cables and dice. *Missing Pieces* | **Toy Box** in a 17×14 court. Take a free brown D chest immediately or clear waves of 4, 5 and 6 for an unlocked red A chest. A beetle leads the chase, the die and remote set up crossfire, then a slipper charges under cover from a remote, teeth, croc, marble and sock. The choice pauses play. The prize replaces the ordinary reward and leaves the guaranteed key for a regular fight. |
+| Deep Dark | Violet quilting, stitched stars, moon lanterns, candles and eyes peering from suitcases. *Don't Look Down* | **Midnight Reunion** in a 19×12 room. The socks perform together, Night Light arrives with a Quilt Moth, then the socks return with Night Light and a Dust Mite. A blank drops alongside the normal reward. |
 
 Hard adds a Lost Marble to each wave. All events wait for pending residents
 and living enemies to clear before advancing. The dedicated resident tests,
@@ -106,11 +107,18 @@ All four keep their regular stats. The personal boss stays the same.
 On normal difficulty, `StoryDirector` sizes each regular encounter for the selected hero.
 Depth and room size set the starting budget. Roomy fights get one extra point before
 the hero multiplier, and a fractional point gives a chance to round up. Hard mode uses
-its own larger groups. See the [floor benchmark](balancing.md#under-the-bed-floor-calibration)
-for the survival target and measured routes.
+its own larger groups. After scaling, small rooms get one extra budget point
+and larger rooms get two. See the [floor benchmark](balancing.md#under-the-bed-floor-calibration).
 
-Simultaneous residents cap at four normal or five hard. Wind-up Beetles
-and Sir Slips-a-Lot share a single pursuer slot. Heavy formation caps are one in small rooms,
+| Regular room | Minimum opening group | Simultaneous Normal / Hard | Reinforcement chance |
+| --- | --- | --- | --- |
+| Small, any floor | 3 | 3 / 4 | 0% |
+| Roomy Dustlands or Lost & Found | 4 | 5 / 6 | 26% |
+| Roomy Deep Dark | 5 | 5 / 6 | 30% |
+
+Wind-up Beetles and Sir Slips-a-Lot share a single pursuer slot. Only the
+scripted Slipper Relay packs bypass the pursuer and simultaneous limits.
+Heavy formation caps are one in small rooms,
 two in roomy fights, or three in deep hard-mode fights. Both active and pending actors
 count. Rolling the total budget and admitting the next spawn are separate constraints.
 
@@ -230,19 +238,21 @@ attack cannot start early just because a volley slowed down.
 
 ## Nightmare phases
 
-At one third HP or less the next wind-up starts a nightmare. The boss turns
-violet and three stars orbit overhead. Each nightmare alternates with the
-next attack from the ordinary cycle, without interrupting an active attack.
-The wind-up lasts 0.85 seconds before Hard and Fast Forward scaling.
+Below 40% HP a violet nightmare alternates with ordinary attacks. At 20% HP
+or less a pink nightmare takes over at the next wind-up, even if a violet
+attack just finished. It then alternates with ordinary attacks. Neither
+transition interrupts a volley. Three stars orbit overhead. Both nightmare
+attacks have a 0.74-second wind-up and an extra 12% launch speed. Beats are
+0.35 seconds apart (0.28 for Baby) before Hard and Fast Forward scaling.
 
-| Hero | Nightmare |
-| --- | --- |
-| Baby | Five sneeze fans change colour 0.2 seconds before retracing their paths |
-| Boy | Five rows of zipper teeth sway as a two-tooth opening travels across the sheet |
-| Sister | Five counter-rotating shuriken rings, each with a fresh aimed gold pin |
-| Granny | Outer heads cross strands, the centre head throws three pompoms on odd beats |
-| Grandad | Two wings close and reopen over five beats. One blue bank shot trades sides each beat |
-| King | Four rotating crowns of five fast stars, each flanked by two curling beads |
+| Hero | Violet | Pink |
+| --- | --- | --- |
+| Baby | Five sneeze fans change colour 0.2 seconds before retracing their paths | Lint slows to a crawl, changes colour and scatters from the sneeze |
+| Boy | Five rows of zipper teeth sway as a two-tooth opening travels across the sheet | Quilt folds turn two right angles like stair steps |
+| Sister | Five counter-rotating shuriken rings, each with a fresh aimed gold pin | Fast aimed needles cut through the wake of slow shadow stars |
+| Granny | Outer heads cross strands, the centre throws three pompoms on odd beats | Each head ties loops and sends the loose ends straight out |
+| Grandad | Two wings close and reopen over five beats. One blue bank shot trades sides each beat | Clockwork gears alternate fast blue teeth, slow teeth and gaps that shift a notch each beat |
+| King | Four rotating crowns of five fast stars, each flanked by two curling beads | Expanding diamond necklaces leave a different face open on each beat |
 
 ## Validation limits
 

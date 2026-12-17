@@ -33,11 +33,15 @@ class BedEncountersTest {
         Random previousRandom = MathUtils.random;
         MathUtils.random = new RandomXS128(47L);
         try {
-            for (int run = 0; run < 24; run++) {
-                StoryDirector director = new StoryDirector(Dream.start(Dream.Kind.UNDER_BED), new Array<>(), new Array<Item>());
+            for (int run = 0; run < 36; run++) {
+                Dream trip = Dream.start(Dream.Kind.UNDER_BED);
+                trip.floor = 1 + run / 12;
+                StoryDirector director = new StoryDirector(trip, new Array<>(), new Array<Item>());
                 Room room = null;
+                int total = 0;
                 for (Room candidate : director.getMap().rooms) {
-                    if (candidate.type == Room.Type.COMBAT && (room == null || candidate.depth > room.depth)) room = candidate;
+                    if (candidate.type == Room.Type.COMBAT && !candidate.bedEvent
+                            && (room == null || (run % 4 < 2 ? candidate.depth > room.depth : candidate.depth < room.depth))) room = candidate;
                 }
                 assertTrue(room != null);
                 boolean toughCrowd = run % 3 == 0;
@@ -69,7 +73,8 @@ class BedEncountersTest {
                     assertTrue(pursuers <= 1, "pending spawns count against the shared beetle and slipper limit");
                     int formationLimit = room.arena.isSmall() ? 1 : run % 2 == 0 && room.depth >= 3 ? 3 : 2;
                     assertTrue(formations <= formationLimit, "roomy fights combine patterns, with a third deep in hard mode");
-                    assertTrue(active.size + pending.size <= (run % 2 == 0 ? 5 : 4), "hard mode allows a fifth resident");
+                    int cap = (room.arena.isSmall() ? 3 : 5) + (run % 2 == 0 ? 1 : 0);
+                    assertTrue(active.size + pending.size <= cap, "pending residents count toward the cap");
                     // Hold pending enemies for a full second to exercise spawn reservations.
                     if (frame % 60 == 59) {
                         for (Enemy enemy : pending) {
@@ -78,6 +83,7 @@ class BedEncountersTest {
                             if (enemy.dexId().equals("DustBunnyKit")) littleDustBunnies++;
                             if (toughCrowd) toughResidents.add(enemy.dexId());
                         }
+                        total += pending.size;
                         active.addAll(pending);
                         pending.clear();
                     }
@@ -86,6 +92,7 @@ class BedEncountersTest {
                         active.removeIndex(0);
                     }
                 }
+                assertTrue(total >= (room.arena.isSmall() ? 3 : trip.floor == 3 ? 5 : 4));
                 assertTrue(room.cleared, "a blocked role must not strand enemies in the queue");
             }
             assertTrue(pursuersSeen > 0 && heavies > 0, "exercise both occupied roles");

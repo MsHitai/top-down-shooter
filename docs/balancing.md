@@ -92,7 +92,18 @@ Use a new log path for each sample.
 Full-route fights can start with a better gun or fewer hearts. Hard mode also changes
 boss pace and projectile speed.
 
-### December 17, 2026 — opening pairs
+### December 17, 2026 — denser rooms and five attacks per floor boss
+
+Repeating the opening-pair test below after the retune, the average bot
+cleared 18/24 Normal pairs and 0/24 Hard pairs with forced Fast Forward.
+On Hard it reached Lost & Found ten times. These direct starts skip toys
+and chest loot. The strong bot playing Boy from the entrance with ordinary
+loot and the Toy Box challenge finished 4/5 Normal and 1/5 Hard trips.
+All ten ended in a win or death, with no timeouts. These small samples
+measure different loadouts and bot profiles. Check whether a well-equipped
+human sees the later attacks before killing the boss.
+
+### December 17, 2026 — initial opening pairs
 
 The average bot played Boy with the Rusty Sidearm. Direct boss starts skip
 entrance choices. Each attempt ended after Lost & Found or on death. The
