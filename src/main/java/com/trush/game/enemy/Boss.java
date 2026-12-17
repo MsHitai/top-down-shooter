@@ -52,7 +52,13 @@ public enum Boss {
     SOCK_NINJA("THE SOCK NINJA", Stage.UNDER_BED, "THE MISSING SOCK IS FOUND!", false),
     YARN_HYDRA("THE YARN HYDRA", Stage.UNDER_BED, "THE YARN IS UNTANGLED!", false),
     WIND_UP_GENERAL("THE WIND-UP GENERAL", Stage.UNDER_BED, "THE GENERAL RAN OUT OF WIND!", false),
-    LINT_REGENT("THE LINT REGENT", Stage.UNDER_BED, "THE LINT REGENT STEPS DOWN!", false);
+    LINT_REGENT("THE LINT REGENT", Stage.UNDER_BED, "THE LINT REGENT STEPS DOWN!", false),
+    DUST_DEVIL("DUST DEVIL", Stage.UNDER_BED, "THE GALE DIED DOWN!", false),
+    VACUUM("THE VACUUM", Stage.UNDER_BED, "THE BAG IS FULL!", false),
+    DOMINO_REX("DOMINO REX", Stage.UNDER_BED, "THE LAST TILE FALLS!", false),
+    JACK_IN_THE_BOX("JACK-IN-THE-BOX", Stage.UNDER_BED, "BACK IN THE BOX!", false),
+    CLAW("THE CLAW", Stage.UNDER_BED, "OUT OF TOKENS!", false),
+    QUEEN_OF_CARDS("QUEEN OF CARDS", Stage.UNDER_BED, "THE HOUSE FOLDS!", false);
 
     public final String title;
     /** The stage whose floors can roll this boss; null for the final boss. */
@@ -80,8 +86,16 @@ public enum Boss {
         };
     }
 
+    public boolean personalNightmare() {
+        return switch (this) {
+            case DUST_BUNNY, BED_MONSTER, SOCK_NINJA, YARN_HYDRA, WIND_UP_GENERAL, LINT_REGENT -> true;
+            default -> false;
+        };
+    }
+
     public Enemy create(float x, float y, int tier) {
-        if (stage == Stage.UNDER_BED) return new BedBoss(x, y, this);
+        if (personalNightmare()) return new BedBoss(x, y, this);
+        if (stage == Stage.UNDER_BED) return new BedFloorBoss(x, y, this);
         switch (this) {
             case HAYMAKER:
                 return new Haymaker(x, y, tier);
@@ -186,6 +200,18 @@ public enum Boss {
                 return "Five more minutes? NO MORE MINUTES!";
             case NIGHTMARE:
                 return "Close your eyes... I'll keep mine open.";
+            case DUST_DEVIL:
+                return "Hold on to your hat. And your hair.";
+            case VACUUM:
+                return "I found your marbles. Want them back?";
+            case DOMINO_REX:
+                return "One little push...";
+            case JACK_IN_THE_BOX:
+                return "Guess which one!";
+            case CLAW:
+                return "One more try and you're mine!";
+            case QUEEN_OF_CARDS:
+                return "Pick a card. Mind the edges.";
             case DUST_BUNNY:
                 return "Nobody sweeps down HERE!";
             case BED_MONSTER:
@@ -253,6 +279,18 @@ public enum Boss {
     /** Its own arena look, if it has one (otherwise the stage's boss room theme). */
     public String arenaTheme() {
         switch (this) {
+            case DUST_DEVIL:
+                return "dust_honey";
+            case VACUUM:
+                return "dust_oak";
+            case DOMINO_REX:
+                return "bed_dust";
+            case JACK_IN_THE_BOX:
+                return "toy_bay";
+            case CLAW:
+                return "toy_rack";
+            case QUEEN_OF_CARDS:
+                return "toy_bay";
             case DUST_BUNNY:
                 return "bed_dust";
             case BED_MONSTER:

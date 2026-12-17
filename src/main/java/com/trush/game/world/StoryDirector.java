@@ -1682,7 +1682,6 @@ public class StoryDirector implements Director {
     public String music() {
         boolean fightingBoss = bossStarted && !bossDead;
         if (dream != null && dream.underBed()) {
-            // A resident can guard different floors depending on the hero.
             BedFloor place = BedFloor.at(floor);
             return fightingBoss ? place.bossMusic : place.music;
         }

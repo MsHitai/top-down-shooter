@@ -197,7 +197,7 @@ scenery and enemies. Roll one of three new bosses independently on each of the
 first two floors. The six existing residents keep their personal fights on floor 3.
 That gives each hero nine possible boss pairings before the personal fight.
 
-| Floor | Place | Bosses and signature moves (working ideas) |
+| Floor | Place | Bosses and signature moves |
 |---|---|---|
 | 1 | The Dustlands, sunlit gaps between slippers and forgotten toys | **Dust Devil** winds lint into spirals that unwind backwards. **The Vacuum** pulls the hero towards its nozzle, then spits out the marbles it swallowed. **Domino Rex** topples rows of dominoes, sending out waves from each falling tile. |
 | 2 | Lost & Found, towers of toy bricks and tangles of cables | **Jack-in-the-Box** pops from whichever box is winding up. **The Claw** rearranges cover between volleys. **Queen of Cards** folds a house of cards into rotating fans with gaps in alternating suits. |
@@ -288,10 +288,10 @@ needs another pass before expanding the roster.
    colours, furniture and layouts. Try the Slipper Relay, both Toy Box choices and
    the Midnight Reunion. Check that the rooms feel different and the bullets stay
    readable with Lights Out. Keep the temporary bosses through this playtest.
-4. **Bosses and nightmare phases.** Build the Dustlands and Lost & Found boss
-   pools, one fight at a time. Try all nine pairings. Test one personal nightmare
-   phase before expanding to all six heroes. Finish the toy pool and check stacked
-   curses on Normal and Hard, including Fast Forward.
+4. **Bosses and nightmare phases (ready for playtesting).** The nine opening
+   pairings, six personal nightmares and ten Lost Toys are in place. Check the
+   [attacks](docs/under-the-bed.md#floor-bosses) with stacked curses on Normal
+   and Hard, especially Fast Forward and Lights Out.
 5. **Under the Floorboards.** Let Egor try to find the entrance without hints
    from us. Test Cinderwing phase by phase, then the complete secret route.
    Give the first dragon clear a bedroom trophy.

@@ -11,7 +11,6 @@ import com.trush.game.player.Hero;
 import com.trush.game.player.Player;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
-import com.trush.game.world.Stage;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockMakers;
@@ -38,7 +37,7 @@ class BedBossFairnessTest {
     @Test
     void attacksHoldForTheDyingTailInSimulationButNeverPastTheCap() {
         for (Boss kind : Boss.values()) {
-            if (kind.stage != Stage.UNDER_BED) continue;
+            if (!kind.personalNightmare()) continue;
             // Hard + enraged fixture; its bullets never fly or expire, so only the cap frees the
             // next attack - which is exactly what it must do, at about the trash can's pause.
             Fixture f = new Fixture(kind, true, true, new Vector2(6f, 2.3f));
@@ -136,7 +135,7 @@ class BedBossFairnessTest {
     @Test
     void bodyVolleysHaveTheirOwnShapesWithoutTheSharedFastOpener() {
         for (Boss kind : Boss.values()) {
-            if (kind.stage != Stage.UNDER_BED) continue;
+            if (!kind.personalNightmare()) continue;
             Fixture f = new Fixture(kind, true, true, new Vector2(6f, 2.3f));
             Array<AttackWarning> warnings = new Array<>();
             int volleys = 0;
@@ -212,17 +211,19 @@ class BedBossFairnessTest {
         try {
             Arena.now = new Arena(Arena.BOSS_COLS, Arena.BOSS_ROWS);
             for (Boss kind : Boss.values()) {
-                if (kind.stage != Stage.UNDER_BED) continue;
-                for (int mode = 0; mode < 4; mode++) {
+                if (!kind.personalNightmare()) continue;
+                for (int mode = 0; mode < 6; mode++) {
                     boolean hard = (mode & 1) != 0;
                     boolean enraged = (mode & 2) != 0;
+                    boolean nightmare = mode >= 4;
                     for (boolean alternate : new boolean[]{false, true}) {
+                        if (nightmare && alternate) continue;
                         for (Vector2 start : new Vector2[]{new Vector2(6f, 2.3f),
                                 new Vector2(1f, 1f), new Vector2(11.8f, 6.5f)}) {
                             boolean escaped = false;
                             for (int direction = -1; direction < 32 && !escaped; direction++) {
                                 for (float walkTime : new float[]{.35f, .7f, 1.2f, 2f, 15f}) {
-                                    if (survives(kind, hard, enraged, alternate, start, direction, walkTime,
+                                    if (survives(kind, hard, enraged, alternate, nightmare, start, direction, walkTime,
                                             Player.HITBOX_RADIUS + ESCAPE_MARGIN)) {
                                         escaped = true;
                                         break;
@@ -250,7 +251,7 @@ class BedBossFairnessTest {
         try {
             Arena.now = new Arena(Arena.BOSS_COLS, Arena.BOSS_ROWS);
             for (Boss kind : Boss.values()) {
-                if (kind.stage != Stage.UNDER_BED) continue;
+                if (!kind.personalNightmare()) continue;
                 for (boolean hard : new boolean[]{false, true}) {
                     for (Vector2 start : new Vector2[]{new Vector2(6f, 2.3f),
                             new Vector2(1f, 1f), new Vector2(11.8f, 6.5f)}) {
@@ -430,7 +431,7 @@ class BedBossFairnessTest {
         return false;
     }
 
-    private boolean survives(Boss kind, boolean hard, boolean enraged, boolean alternate,
+    private boolean survives(Boss kind, boolean hard, boolean enraged, boolean alternate, boolean nightmare,
                              Vector2 start, int direction, float walkTime, float hitbox) {
         Fixture f = new Fixture(kind, hard, enraged, start);
         float dt = 1f / 120f, pace = GameWorld.bossPace(hard);
@@ -446,7 +447,8 @@ class BedBossFairnessTest {
             f.shots.clear();
         }
         int beats = 0;
-        int openingBeats = BedBoss.beatsInAttack(kind, 0);
+        if (nightmare) f.boss.hp = f.boss.maxHp * .3f;
+        int openingBeats = BedBoss.beatsInAttack(kind, nightmare ? -1 : 0);
         float firstShot = -1f;
         for (int frame = 0; frame < 1800; frame++) {
             float time = frame * dt;
@@ -475,6 +477,7 @@ class BedBossFairnessTest {
                 if (!shot.alive) continue;
                 shot.update(dt);
                 reboundOrDie(shot);
+                shot.advanceFlight(f.world, dt);
                 if (!shot.alive) continue;
                 live = true;
                 if (Intersector.distanceSegmentPoint(shot.prev, shot.pos, f.hero)

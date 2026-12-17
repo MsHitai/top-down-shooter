@@ -92,6 +92,34 @@ Use a new log path for each sample.
 Full-route fights can start with a better gun or fewer hearts. Hard mode also changes
 boss pace and projectile speed.
 
+### December 17, 2026 — opening pairs
+
+The average bot played Boy with the Rusty Sidearm. Direct boss starts skip
+entrance choices. Each attempt ended after Lost & Found or on death. The
+final build cleared both bosses in 23 of 24 Normal attempts and 6 of 24
+Hard attempts with Fast Forward forced from the first floor. The two
+settings change both pace and difficulty, so this does not isolate either
+effect. These are small, random samples of the first two bosses only.
+
+| Boss | Normal deaths / fights | Hard with Fast Forward deaths / fights |
+| --- | --- | --- |
+| Dust Devil | 0/11 | 0/7 |
+| The Vacuum | 0/6 | 6/7 |
+| Domino Rex | 0/7 | 5/10 |
+| Jack-in-the-Box | 0/6 | 3/3 |
+| The Claw | 1/11 | 2/4 |
+| Queen of Cards | 0/7 | 2/6 |
+
+For a repeat use the boss-room command above with `dreamFloor=1`, `hero=boy`,
+`botRuns=24`, `botFloors=2`, `botFloorLimit=120` and fresh preferences and logs.
+For the second sample add `-Dfluffy.hard=true -Dfluffy.dreamRule=fast_forward`.
+Check Dust Devil against the Vacuum with a human player. The bot walks through
+the spiral more reliably than it escapes the pull and ricochets.
+
+Before the Dust Devil and Domino Rex speed adjustments, 42 invulnerable
+boss-only trips covered all nine pairs and finished the Boy's finale.
+These runs check progression only.
+
 ### December 1, 2026
 
 Fresh normal-difficulty boss-room runs used the average bot, starter equipment,

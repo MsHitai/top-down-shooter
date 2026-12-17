@@ -3,15 +3,20 @@ package com.trush.game.world;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Array;
 import com.trush.game.audio.Sfx;
+import com.trush.game.enemy.Boss;
 import com.trush.game.launcher.ETGFanfic;
 import com.trush.game.objects.Bullet;
 import com.trush.game.player.Hero;
 import com.trush.game.save.RunSave;
+import com.trush.game.save.Unlocks;
 import com.trush.game.world.BedRun.Curse;
 import com.trush.game.world.BedRun.Toy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockMakers;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,7 +39,54 @@ class BedRunTest {
         return new GameWorld(game, new StoryDirector(Dream.start(Dream.Kind.UNDER_BED), new Array<>(), new Array<>()));
     }
 
+    @Test void everyHeroCanRollAllNinePairings() {
+        for (Hero hero : Hero.values()) {
+            Set<String> pairs = new HashSet<>();
+            for (int i = 0; i < 500; i++) {
+                Boss one = BedRun.boss(1, hero);
+                Boss two = BedRun.boss(2, hero);
+                assertTrue(Set.of(Boss.DUST_DEVIL, Boss.VACUUM, Boss.DOMINO_REX).contains(one));
+                assertTrue(Set.of(Boss.JACK_IN_THE_BOX, Boss.CLAW, Boss.QUEEN_OF_CARDS).contains(two));
+                pairs.add(one.name() + two.name());
+            }
+            assertEquals(9, pairs.size());
+            assertEquals(Boss.underBed(hero), BedRun.boss(3, hero));
+        }
+    }
+
+    @Test void boostedFifteenthShotAndItsTwinKeepTheStampAcrossDescents() {
+        BedRun run = new BedRun();
+        run.toys.addAll(Toy.MAGNET, Toy.RACER, Toy.STAMP, Toy.SOLDIER);
+        run.toys.add(Toy.YO_YO);
+        for (int i = 1; i < 15; i++) {
+            Bullet b = shot();
+            run.fire(b);
+            assertEquals(i % 5 == 0 ? 8f : 4f, b.damage);
+        }
+        Bullet b = shot();
+        Bullet twin = run.copy().fire(b);
+        for (Bullet round : new Bullet[]{b, twin}) {
+            assertEquals(8f, round.damage);
+            assertEquals(10.4f, round.vel.len(), .001f);
+            assertEquals(65f, round.homing);
+            assertTrue(round.boomerang);
+        }
+    }
+
     @Test void allCursePairsTravelWithTheBuildAndPayOnceAtTheirEntrance() {
+        boolean original = Unlocks.hardMode;
+        try {
+            Hero.current = Hero.BOY;
+            for (boolean hard : new boolean[]{false, true}) {
+                Unlocks.hardMode = hard;
+                checkCurses(hard);
+            }
+        } finally {
+            Unlocks.hardMode = original;
+        }
+    }
+
+    private void checkCurses(boolean hard) {
         for (Curse first : BedRun.curses(2)) {
             for (Curse second : BedRun.curses(3)) {
                 GameWorld world = start();
@@ -55,6 +107,7 @@ class BedRunTest {
                         for (Toy toy : offer) assertFalse(dream.bed.toys.contains(toy, true));
                         dream.bed.toys.add(offer.first());
                     }
+                    assertEquals(hard, world.isHard());
                     assertTrue(world.rule(first.rule));
                     assertTrue(world.rule(curse.rule));
                     assertTrue(world.rule(Dream.Rule.SOFT_LANDING));

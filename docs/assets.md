@@ -38,9 +38,9 @@ bent tail follow the kin's art approach without a post-process texture. Marked r
 1.5x scale and green landmarks; nine fade palettes support the ending, and each kind has its own
 white damage-flash row. Collision, speed and squishing rules are unchanged.
 
-The six Under-the-Bed bosses use the campaign's 64 px boss grid and stepped shading.
-In `boss_under_bed.png` each pose occupies four rows of three cells. The first two
-rows hold bodies and the next two their corresponding pupil masks. Pose zero is the
+The twelve Under-the-Bed bosses use the campaign's 64 px boss grid and stepped shading.
+In `boss_under_bed.png` each pose occupies eight rows of three cells. The first four
+rows hold bodies and the next four their corresponding pupil masks. Pose zero is the
 resting portrait. The other poses show the wind-up, dash, stamp or individual Hydra
 head plucks. Pupils follow the hero in combat and centre for boss cards and the
 Flufficon. Gameplay keeps the bosses in colour during hits. The shared boss atlas

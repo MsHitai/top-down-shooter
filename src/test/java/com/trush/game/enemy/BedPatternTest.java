@@ -9,7 +9,6 @@ import com.trush.game.objects.Bullet;
 import com.trush.game.player.Player;
 import com.trush.game.world.Arena;
 import com.trush.game.world.GameWorld;
-import com.trush.game.world.Stage;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockMakers;
@@ -31,7 +30,7 @@ class BedPatternTest {
     private static final float ESCAPE_MARGIN = .10f;
 
     static Stream<Boss> residents() {
-        return Arrays.stream(Boss.values()).filter(kind -> kind.stage == Stage.UNDER_BED);
+        return Arrays.stream(Boss.values()).filter(Boss::personalNightmare);
     }
 
     @ParameterizedTest

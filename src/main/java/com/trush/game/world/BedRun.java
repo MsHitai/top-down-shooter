@@ -1,8 +1,10 @@
 package com.trush.game.world;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 import com.trush.game.enemy.Boss;
+import com.trush.game.launcher.Dev;
 import com.trush.game.objects.Bullet;
 import com.trush.game.player.Hero;
 import com.trush.game.world.Dream.Rule;
@@ -12,6 +14,9 @@ public final class BedRun {
     public enum Toy {
         YO_YO("YO-YO", "Plain shots pierce and return to your hand", null),
         SOLDIER("TOY SOLDIER", "Fires a twin for every third plain bullet", null),
+        MAGNET("TOY MAGNET", "Plain shots bend toward nearby enemies", null),
+        RACER("RACE CAR", "Plain shots fly 30% faster", null),
+        STAMP("STAR STAMP", "Every fifth plain shot deals double damage", null),
         BALL("RUBBER BALL", Rule.BOUNCY.description, Rule.BOUNCY),
         COIN_BANK("PIGGY BANK", Rule.GOLD_RUSH.description, Rule.GOLD_RUSH),
         SPRINGS("SPRING SHOES", Rule.MOON_BOOTS.description, Rule.MOON_BOOTS),
@@ -44,11 +49,13 @@ public final class BedRun {
 
     public final Array<Toy> toys = new Array<>();
     private int soldierShots;
+    private int stampShots;
 
     BedRun copy() {
         BedRun next = new BedRun();
         next.toys.addAll(toys);
         next.soldierShots = soldierShots;
+        next.stampShots = stampShots;
         return next;
     }
 
@@ -72,14 +79,18 @@ public final class BedRun {
         return BedFloor.at(floor).title;
     }
 
-    // Stand-ins until the first two floors have their own bosses.
+    private static final Boss[] DUSTLANDS = {Boss.DUST_DEVIL, Boss.VACUUM, Boss.DOMINO_REX};
+    private static final Boss[] LOST_FOUND = {Boss.JACK_IN_THE_BOX, Boss.CLAW, Boss.QUEEN_OF_CARDS};
+
     static Boss boss(int floor, Hero hero) {
-        Boss finale = Boss.underBed(hero);
-        return switch (floor) {
-            case 1 -> finale == Boss.DUST_BUNNY ? Boss.YARN_HYDRA : Boss.DUST_BUNNY;
-            case 2 -> finale == Boss.WIND_UP_GENERAL ? Boss.SOCK_NINJA : Boss.WIND_UP_GENERAL;
-            default -> finale;
-        };
+        if (floor == 3) return Boss.underBed(hero);
+        Boss[] pool = floor == 1 ? DUSTLANDS : LOST_FOUND;
+        String name = Dev.text("boss");
+        if (name != null) {
+            Boss forced = Boss.byName(name);
+            for (Boss candidate : pool) if (candidate == forced) return forced;
+        }
+        return pool[MathUtils.random(pool.length - 1)];
     }
 
     boolean grants(Rule rule) {
@@ -90,6 +101,16 @@ public final class BedRun {
     /** Apply both toys to ordinary projectiles without recursively counting the soldier's shot. */
     Bullet fire(Bullet shot) {
         if (shot.disco > 0 || shot.rebounds || shot.pinwheelTarget != null || shot.vel.isZero()) return null;
+        if (toys.contains(Toy.MAGNET, true)) shot.homing += 65f;
+        if (toys.contains(Toy.RACER, true)) {
+            shot.vel.scl(1.3f);
+            shot.maxSpeed *= 1.3f;
+        }
+        if (toys.contains(Toy.STAMP, true) && ++stampShots == 5) {
+            stampShots = 0;
+            shot.damage *= 2;
+            shot.color.set(Color.GOLD);
+        }
         Bullet twin = null;
         if (toys.contains(Toy.SOLDIER, true) && ++soldierShots == 3) {
             soldierShots = 0;

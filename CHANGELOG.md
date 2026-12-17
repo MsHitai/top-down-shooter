@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Under the Bed** now rolls three possible bosses on each of its first two floors.
+  Each hero faces a personal nightmare in the final third of the Deep Dark fight.
+  Toy Magnet, Race Car and Star Stamp bring the Lost Toy collection to ten.
+
 - **Pinwheel** flies toward the enemy you aim at with mouse or controller, spins on
   contact, and sends homing petals toward the nearest enemy. The main shot now deals 12 damage.
 - **Kazoo** fires a straight middle note and two side notes in a tighter spread.

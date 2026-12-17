@@ -202,8 +202,9 @@ Egor also came up with the Fluffy Kingdom. See [ROADMAP.md](ROADMAP.md) for idea
 
 - **Under the Bed** opens in the bedroom after you finish a regular or daily dream. Crawl in with any
   available hero and pick a Lost Toy on each of three floors. After the first two bosses, choose a
-  curse for a free chest or an extra toy. Both curses last until you wake up. Defeat your hero's
-  personal boss in the Deep Dark to return to the bedroom. Watch for the Slipper Relay in
+  curse for a free chest or an extra toy. Both curses last until you wake up. Each of the first two
+  floors has three possible bosses. Watch for three stars above your hero's
+  personal boss in the Deep Dark when the nightmare begins. Win to return to the bedroom. Look for the Slipper Relay in
   the Dustlands, a choice of prizes in Lost & Found and a midnight sock reunion in the Deep Dark.
 
 - **[Full trailer from the 0.12.0 release](https://github.com/MsHitai/top-down-shooter/releases/download/v0.12.0/enter-the-fluffy-trailer-full.mp4)**

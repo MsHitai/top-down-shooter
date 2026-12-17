@@ -1,7 +1,8 @@
 """Hand-pixelled Under the Bed residents, on the campaign's 64 px boss grid."""
 from PIL import Image, ImageDraw
 
-PARTS = ("DUST_BUNNY", "BED_MONSTER", "SOCK_NINJA", "YARN_HYDRA", "WIND_UP_GENERAL", "LINT_REGENT")
+PARTS = ("DUST_BUNNY", "BED_MONSTER", "SOCK_NINJA", "YARN_HYDRA", "WIND_UP_GENERAL", "LINT_REGENT",
+         "DUST_DEVIL", "VACUUM", "DOMINO_REX", "JACK_IN_THE_BOX", "CLAW", "QUEEN_OF_CARDS")
 SIZE = 64
 INK = "#34283e"
 MILK = "#fff0d1"
@@ -226,7 +227,137 @@ def lint_regent(c, pose):
     c.oval((x-2,y-3,x+3,y+2),pale)
 
 
-PAINTERS = dict(zip(PARTS, (dust_bunny, bed_monster, sock_ninja, yarn_hydra, wind_up_general, lint_regent)))
+GOLD, RED, BLUE, NIGHT = "#ffbe49", "#e9495e", "#57c6da", "#51456f"
+
+
+def dust_devil(c, pose):
+    for i in range(7):
+        y = 55 - 6*i
+        x = 30 + (i*3 + pose*4) % 11 - 5
+        w = 5 + i*3
+        c.oval((x-w,y-7,x+w,y+3), "#b0665c")
+        c.oval((x-w+2,y-7,x+w-1,y), "#eda25b", None)
+        c.line([(x-w+4,y-4),(x,y-6),(x+w-7,y-5)], "#ffe093", 2)
+    for x,s in [(18,-1),(44,1)]:
+        c.shape([(x-6,17),(x+s*11,5),(x+6,19)],RED)
+        c.line([(x,13),(x+s*7,9)],GOLD)
+    c.eye(21,19,9,10)
+    c.eye(33,19,9,10)
+    c.line([(18,17),(30,22),(35,22),(45,16)],INK,3)
+    c.oval((28,32,38,36+pose*2), INK)
+    for x,y in [(8,38),(53,31),(12,53),(49,47)]:
+        c.oval((x-3,y-2,x+3,y+2),GOLD)
+        c.line([(x-5,y+4),(x,y+5)], MILK)
+
+
+def vacuum(c, pose):
+    c.line([(15,41),(6,32),(7,15),(15,9),(28,10),(33,20)],INK,10)
+    c.line([(15,41),(6,32),(7,15),(15,9),(28,10),(33,20)],BLUE,6)
+    for y in range(16,33,4):
+        c.line([(4,y),(10,y-1)],NIGHT)
+    c.oval((10,15,51,54),RED)
+    c.oval((14,17,40,31),"#ff9174",None)
+    c.line([(12,37),(50,37)],NIGHT,5)
+    for x in (20,40):
+        c.oval((x-8,43,x+8,59),NIGHT)
+        c.oval((x-4,47,x+4,55),BLUE)
+    c.eye(23,24,7,9)
+    c.eye(32,23,7,9)
+    x = 50 + (4 if pose == 1 else 0)
+    c.shape([(31,35),(x,29),(x,49),(31,42)],BLUE)
+    c.oval((x-6,27,x+6,51),GOLD)
+    c.oval((x-4,30,x+4,48),INK)
+    if pose == 2:
+        c.oval((x,34,x+9,43),RED)
+        c.oval((x+3,35,x+5,37),MILK,None)
+
+
+def crown(c,x,y):
+    c.shape([(x-10,y),(x-13,y-12),(x-5,y-7),(x,y-15),(x+5,y-7),(x+13,y-12),(x+10,y)],GOLD)
+    c.line([(x-9,y-2),(x+9,y-2)],MILK)
+    c.oval((x-2,y-8,x+2,y-4),RED)
+
+
+def domino_rex(c, pose):
+    c.shape([(28,49),(12,50),(3,35),(16,40),(22,28),(42,28),(44,51)],NIGHT)
+    for x in (16,34):
+        c.d.rounded_rectangle((x,42,x+13,59),3,fill=MILK,outline=INK,width=2)
+        for y in (46,54):
+            c.oval((x+5,y-1,x+8,y+2),INK)
+    y = 18 - pose*2
+    c.d.rounded_rectangle((18,y,57,y+21),4,fill=MILK,outline=INK,width=2)
+    c.line([(39,y+2),(39,y+20)],INK,2)
+    for x,k in [(43,5),(51,5),(47,11),(43,16),(51,16)]:
+        c.oval((x-1,y+k-1,x+1,y+k+1),INK)
+    c.eye(26,y+6,9,10)
+    c.line([(22,y+3),(36,y+8)],RED,3)
+    crown(c,28,y+1)
+    c.shape([(28,39),(55,39),(51,46),(35,46)],RED)
+    for x in range(31,55,7):
+        c.shape([(x,y+21),(x+6,y+21),(x+3,y+26)],MILK)
+
+
+def jack(c, pose):
+    if pose != 3:
+        y = (17,30,12)[pose]
+        for j in range(41,y+3,-5):
+            c.oval((23,j-5,41,j+3),NIGHT)
+            c.line([(25,j-3),(38,j-5)],BLUE,2)
+        c.shape([(13,y),(4,y+1),(11,y-10),(24,y-12),(32,y-6),(43,y-11),(53,y-9),(59,y+2),(44,y-1),(41,y+11),(21,y+12)],RED)
+        for x in (6,57):
+            c.oval((x-3,y-1,x+3,y+5),GOLD)
+        c.oval((17,y-5,47,y+17),MILK)
+        c.eye(23,y,5,7)
+        c.eye(36,y,5,7)
+        c.line([(22,y+9),(28,y+13),(37,y+13),(42,y+8)],INK,2)
+        c.oval((28,y+4,36,y+11),RED)
+    c.d.rectangle((12,40,52,59),fill=NIGHT,outline=INK,width=2)
+    for x in (14,25,36,47):
+        c.d.rectangle((x,41,x+3,57),fill=BLUE)
+    c.d.rectangle((10,37,54,42),fill=RED,outline=INK)
+    c.shape([(32,41),(40,49),(32,57),(24,49)],GOLD)
+    c.line([(52,50),(58,50),(58,43 if pose == 1 else 54)],INK,3)
+    y = 43 if pose == 1 else 54
+    c.oval((55,y-3,61,y+3),GOLD)
+
+
+def claw(c, pose):
+    c.line([(32,3),(32,20)],INK,7)
+    for y in range(4,17,4):
+        c.line([(30,y),(34,y)],BLUE,2)
+    for s in (-1,1):
+        reach = (24,28,17)[min(pose,2)]
+        x = 32 + s*reach
+        c.shape([(32+s*12,23),(x,35),(x,47),(32+s*12,58),(x-s*6,44),(x-s*8,38),(32+s*9,33)],BLUE)
+        c.oval((x-4,35,x+4,43),GOLD)
+        c.line([(x,44),(32+s*14,55)],MILK,2)
+    c.d.rounded_rectangle((13,13,51,36),7,fill=GOLD,outline=INK,width=2)
+    c.line([(19,17),(43,17)],MILK,2)
+    c.d.rounded_rectangle((17,20,47,33),5,fill=NIGHT,outline=INK)
+    c.eye(22,22,7,8)
+    c.eye(35,22,7,8)
+    c.shape([(27,36),(32,47),(37,36)],RED)
+
+
+def queen(c, pose):
+    for s in (-1,1):
+        for i in range(3):
+            x = 32 + s*(25-i*6)
+            y = 27 - i*6 + (6 if pose == 1 else 0)
+            c.shape([(32,55),(x-s*10,y-5),(x+s*5,y),(32+s*19,54)],MILK)
+            c.shape([(x,y+1),(x+3,y+6),(x,y+11),(x-3,y+6)],RED if i%2 == 0 else INK)
+    c.shape([(26,27),(38,27),(52,58),(12,58)],RED)
+    c.shape([(32,34),(40,48),(32,57),(24,48)],GOLD)
+    c.oval((17,12,47,37),NIGHT)
+    c.oval((21,16,43,35),MILK)
+    c.eye(24,22,5,6)
+    c.eye(35,22,5,6)
+    c.line([(29,30),(32,32),(36,30)],RED,2)
+    crown(c,32,17 if pose != 2 else 15)
+
+
+PAINTERS = dict(zip(PARTS, (dust_bunny, bed_monster, sock_ninja, yarn_hydra, wind_up_general, lint_regent,
+                            dust_devil, vacuum, domino_rex, jack, claw, queen)))
 
 
 def layers(name, pose=0):
@@ -240,12 +371,12 @@ def part(name):
 
 
 def generate(directory):
-    # Each pose block has two character rows, then their matching pupil masks.
-    sheet = Image.new("RGBA", (3*SIZE, 4*4*SIZE))
+    # Each pose block has four character rows, then their matching pupil masks.
+    sheet = Image.new("RGBA", (3*SIZE, 4*8*SIZE))
     for pose in range(4):
         for i,name in enumerate(PARTS):
             body, eyes = layers(name, pose)
-            x, y = i%3*SIZE, (4*pose+i//3)*SIZE
+            x, y = i%3*SIZE, (8*pose+i//3)*SIZE
             sheet.paste(body,(x,y))
-            sheet.paste(eyes,(x,y+2*SIZE))
+            sheet.paste(eyes,(x,y+4*SIZE))
     sheet.save(directory / "boss_under_bed.png")

@@ -18,16 +18,31 @@ show cumulative play time, excluding menus and the Fast Forward speed multiplier
 
 | Floor | New residents alongside the original seven | Boss |
 | --- | --- | --- |
-| The Dustlands | Odd Sock and Sir Slips-a-Lot | Dust Bunny (Yarn Hydra for Baby) |
-| Lost & Found | Channel Changer and Chattering Teeth | Wind-up General (Sock Ninja for Grandad) |
+| The Dustlands | Odd Sock and Sir Slips-a-Lot | Dust Devil, The Vacuum or Domino Rex |
+| Lost & Found | Channel Changer and Chattering Teeth | Jack-in-the-Box, The Claw or Queen of Cards |
 | The Deep Dark | The Other Sock and Night Light | The hero's personal boss |
 
-Residents carry forward. The first two bosses are temporary stand-ins chosen
-to avoid repeating the finale. Bosses keep their own arenas. Battle music follows the floor, so the same
-resident can have a different arrangement on a different hero’s trip.
+Residents carry forward. The first two floors each draw independently from
+three bosses with equal odds. Every hero can encounter all nine pairs.
+Battle music follows the floor.
 The Dustlands use *Full Sail Through the Gale*, Lost & Found uses
 *All Systems Play* and the Deep Dark uses *When the Dark Sings Back*.
 The floor theme returns after the boss death animation finishes.
+
+## Floor bosses
+
+Dustlands bosses have 520 HP, Lost & Found bosses 630 HP. Each cycles through
+three attacks. Below half health the pauses between beats shrink by 20% and
+recovery drops from 0.72 to 0.48 seconds. Hard's usual boss pace applies.
+
+| Boss | What to watch |
+| --- | --- |
+| Dust Devil | Five arms turn through ten pulses, reversing halfway. The first spiral also changes curvature in flight. Dodge the aimed stars on the second and the wobbling gusts on the third. |
+| The Vacuum | The nozzle pulls for 1.35 seconds. Rolling suspends the pull. Alternating marbles bounce once. Ring volleys and curling fans follow. |
+| Domino Rex | Seven tiles topple in sequence. Watch the gold tile for the next burst. Each red pip takes fresh aim. The row reverses for a sweeping fan, then each tile sends out curling pips. Tiles near the hero fall harmlessly. |
+| Jack-in-the-Box | The live box shivers before Jack springs out. Watch for swaying stars, freshly aimed fans of balls, then curled streamers. Jack changes boxes between attacks. |
+| The Claw | Two toy towers change position between volleys, skipping occupied spots. Use them against the closing pincers, opening pincers with aimed stars, then curved hooks. |
+| Queen of Cards | Four fans leave a gap on alternating sides for pink diamonds and blue triangles. The second deal folds in and opens again. The third bends each suit in a different direction. |
 
 ## Floor identity and special encounters
 
@@ -56,6 +71,9 @@ collection. Each bonus pick draws another three from the remaining toys.
 | --- | --- |
 | Yo-Yo | Plain bullets pierce, turn back at about four units or after exhausting wall bounces, and can hit again on return |
 | Toy Soldier | Every third plain bullet fires a gold twin four degrees off course. The counter crosses floors and the twin also benefits from Yo-Yo |
+| Toy Magnet | Plain shots gain 65 degrees per second of homing |
+| Race Car | Plain shots travel 30% faster |
+| Star Stamp | Every fifth plain shot turns gold and deals double damage. The count survives descent and the soldier copies the bonus |
 | Rubber Ball | Two extra wall bounces on plain shots |
 | Piggy Bank | Double coins |
 | Spring Shoes | 50% longer rolls |
@@ -210,9 +228,25 @@ usual 0.85 speed multiplier to these reduced speeds and Hard applies 1.0. The
 threshold for waiting on fast shots falls by the same proportion so the next
 attack cannot start early just because a volley slowed down.
 
+## Nightmare phases
+
+At one third HP or less the next wind-up starts a nightmare. The boss turns
+violet and three stars orbit overhead. Each nightmare alternates with the
+next attack from the ordinary cycle, without interrupting an active attack.
+The wind-up lasts 0.85 seconds before Hard and Fast Forward scaling.
+
+| Hero | Nightmare |
+| --- | --- |
+| Baby | Five sneeze fans change colour 0.2 seconds before retracing their paths |
+| Boy | Five rows of zipper teeth sway as a two-tooth opening travels across the sheet |
+| Sister | Five counter-rotating shuriken rings, each with a fresh aimed gold pin |
+| Granny | Outer heads cross strands, the centre head throws three pompoms on odd beats |
+| Grandad | Two wings close and reopen over five beats. One blue bank shot trades sides each beat |
+| King | Four rotating crowns of five fast stars, each flanked by two curling beads |
+
 ## Validation limits
 
-The headless fairness tests sample central and wall-adjacent positions, both phases,
+The headless fairness tests sample central and wall-adjacent positions, ordinary, enraged and nightmare openings,
 normal/hard difficulty and special-attack variants. They include lifetimes/rebounds and
 seek a walking route after a 180 ms reaction delay without rolls or blanks - carrying an
 inflated hitbox, so a passing route has extra clearance. For the General’s bank
@@ -237,6 +271,7 @@ and native-resolution rendering are described in [assets](assets.md).
 - [BedShots](../src/main/java/com/trush/game/enemy/BedShots.java)
 - [BedCritter](../src/main/java/com/trush/game/enemy/BedCritter.java)
 - [BedHeavy](../src/main/java/com/trush/game/enemy/BedHeavy.java)
+- [BedFloorBoss](../src/main/java/com/trush/game/enemy/BedFloorBoss.java)
 - [BedBoss](../src/main/java/com/trush/game/enemy/BedBoss.java)
 - [BedPattern](../src/main/java/com/trush/game/enemy/BedPattern.java)
 - [Boss](../src/main/java/com/trush/game/enemy/Boss.java)
@@ -249,6 +284,7 @@ and native-resolution rendering are described in [assets](assets.md).
 - [BedChestTest](../src/test/java/com/trush/game/world/BedChestTest.java)
 - [BedNavigationTest](../src/test/java/com/trush/game/world/BedNavigationTest.java)
 - [BedEnemiesTest](../src/test/java/com/trush/game/enemy/BedEnemiesTest.java)
+- [BedFloorBossTest](../src/test/java/com/trush/game/enemy/BedFloorBossTest.java)
 - [BedBossTest](../src/test/java/com/trush/game/enemy/BedBossTest.java)
 - [BedPatternTest](../src/test/java/com/trush/game/enemy/BedPatternTest.java)
 - [BedBossFairnessTest](../src/test/java/com/trush/game/enemy/BedBossFairnessTest.java)

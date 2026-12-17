@@ -70,6 +70,9 @@ final class BedBoss extends Enemy {
     private int cycle;
     private int pulse;
     private boolean cutStarted;
+    private boolean nightmare;
+    private boolean nextNightmare = true;
+    private static final Color MIDNIGHT = Color.valueOf("da9aff");
 
     private boolean alternate() {
         return (cycle / attacksInCycle(kind)) % 2 != 0;
@@ -79,9 +82,9 @@ final class BedBoss extends Enemy {
         return kind == Boss.LINT_REGENT ? 4 : 5;
     }
 
-    /** Which move of the cycle is under way (0 is the signature). */
+    /** Which move of the cycle is under way (-1 is the nightmare, 0 the signature). */
     private int move() {
-        return cycle % attacksInCycle(kind);
+        return nightmare ? -1 : cycle % attacksInCycle(kind);
     }
 
     static float shotSpeedScale(Boss kind, Color color) {
@@ -225,7 +228,13 @@ final class BedBoss extends Enemy {
             pulse = beats - 1;
             phase = Phase.RECOVER;
             timer = enraged ? .14f : .18f;
-            cycle++;
+            if (nightmare) {
+                nightmare = false;
+                nextNightmare = false;
+            } else {
+                cycle++;
+                nextNightmare = true;
+            }
         } else if (move() == 0) {
             timer = switch (kind) {
                 case DUST_BUNNY -> .38f;
@@ -267,6 +276,7 @@ final class BedBoss extends Enemy {
     }
 
     static int beatsInAttack(Boss kind, int move) {
+        if (move == -1) return kind == Boss.LINT_REGENT ? 4 : 5;
         if (move == 0) return kind == Boss.BED_MONSTER ? 2 : 3;
         return switch (kind) {
             case DUST_BUNNY -> move == 1 ? 6 : move == 4 ? 5 : move == 2 ? 6 : 4;
@@ -320,6 +330,7 @@ final class BedBoss extends Enemy {
     }
 
     static float bodyBeatInterval(Boss kind, int move, int nextBeat, boolean enraged) {
+        if (move == -1) return kind == Boss.DUST_BUNNY ? .32f : .41f;
         float interval = switch (kind) {
             // Fan chains keep a marching beat; lintels and blooms take
             // a breath to hang, so their beats space out.
@@ -353,6 +364,7 @@ final class BedBoss extends Enemy {
     }
 
     private float windUp() {
+        if (nightmare) return .85f;
         if (isCutAttack()) return .78f;
         if (move() != 0) return bodyWindUp(kind, move(), isEnraged());
         // The bunny's inhale lanes must stay readable: the warning test holds them to half a second.
@@ -361,6 +373,7 @@ final class BedBoss extends Enemy {
     }
 
     private void prepare(GameWorld world) {
+        nightmare = nextNightmare && hp <= maxHp / 3f;
         phase = Phase.ATTACK;
         pulse = 0;
         castAt.set(targetX(world), targetY(world));
@@ -440,6 +453,10 @@ final class BedBoss extends Enemy {
 
     private void strike(GameWorld world) {
         world.sfx().play(kind == Boss.WIND_UP_GENERAL ? "shotgun" : "enemy_shoot", 0.62f);
+        if (nightmare) {
+            nightmareBeat(world);
+            return;
+        }
         if (move() != 0) {
             // Formations and clock rings keep their opening heading; aimed fans reacquire at release.
             boolean committed = regentStar(kind, move()) || move() == 1 || (kind == Boss.WIND_UP_GENERAL && move() == 2);
@@ -455,6 +472,81 @@ final class BedBoss extends Enemy {
             case YARN_HYDRA -> pullStitch(world);
             case WIND_UP_GENERAL -> bankShot(world);
             case LINT_REGENT -> collectLevy(world);
+            default -> throw new IllegalStateException(kind.name());
+        }
+    }
+
+    /** Nightmares commit their axis at the pose. Only the Ninja's gold pin takes fresh aim. */
+    private void nightmareBeat(GameWorld world) {
+        int side = pulse % 2 == 0 ? 1 : -1;
+        switch (kind) {
+            case DUST_BUNNY -> {
+                // A sneeze turns back on itself. Stay in the wake of a departing puff.
+                for (int i = -4; i <= 4; i++) {
+                    Bullet puff = shot(world, pos.x, pos.y, sweep + i * 19 + side * 6, 3.6f, Bullet.Shape.DUST_PUFF);
+                    puff.life = 2.45f;
+                    puff.flight = (b, w, age, dt) -> {
+                        if (age >= .75f) b.color.set(accent);
+                        if (age >= .95f) {
+                            b.vel.scl(-1);
+                            b.flight = null;
+                        }
+                    };
+                }
+            }
+            case BED_MONSTER -> {
+                // The teeth of a zipper interleave as the gap slides across the sheet.
+                for (int i = -5; i <= 5; i++) {
+                    if (i == pulse - 2 || i == pulse - 1) continue;
+                    float offset = i * .38f;
+                    Bullet tooth = shot(world, pos.x - MathUtils.sinDeg(sweep) * offset,
+                            pos.y + MathUtils.cosDeg(sweep) * offset, sweep + i * 5, 3.55f, Bullet.Shape.SQUARE);
+                    tooth.synchronizedWobble(side * 68f);
+                }
+            }
+            case SOCK_NINJA -> {
+                for (int i = 0; i < 8; i++) {
+                    Bullet blade = shot(world, pos.x, pos.y, sweep + i * 45 + side * 22, 2.65f, Bullet.Shape.STAR);
+                    blade.curve = side * 32;
+                }
+                float pin = MathUtils.atan2Deg360(targetY(world) - pos.y, targetX(world) - pos.x);
+                shot(world, pos.x, pos.y, pin, 4.5f, Bullet.Shape.NEEDLE).color.set(accent);
+            }
+            case YARN_HYDRA -> {
+                // The outer heads knit in opposite directions while the centre skips a stitch.
+                for (int head = -1; head <= 1; head++) {
+                    if (head == 0 && side < 0) continue;
+                    for (int i = -1; i <= 1; i++) {
+                        Bullet knot = shot(world, pos.x, pos.y, sweep + i * 36 + head * side * 16,
+                                head == 0 ? 3.8f : 2.8f, head == 0 ? Bullet.Shape.POMPOM : Bullet.Shape.BALL);
+                        BedPattern.yarnHead(knot, head);
+                        knot.curve = -head * side * 28;
+                        if (head == 0) knot.color.set(accent);
+                    }
+                }
+            }
+            case WIND_UP_GENERAL -> {
+                // Two counter-marching wings trade a bank shot on the downbeat.
+                for (int flank = -1; flank <= 1; flank += 2) {
+                    for (int i = 0; i < 5; i++) {
+                        float angle = sweep + flank * (10 + i * 15 + Math.abs(2 - pulse) * 10);
+                        Bullet shell = shot(world, pos.x, pos.y, angle, 3.9f, Bullet.Shape.CARTRIDGE);
+                        if (i == 4 && flank == side) {
+                            heavyShell(shell, .082f);
+                            shell.bounces = 1;
+                        }
+                    }
+                }
+            }
+            case LINT_REGENT -> {
+                // A five-point crown opens at the tips, then closes at the roots.
+                for (int i = 0; i < 5; i++) {
+                    float tip = sweep + i * 72 + pulse * 12;
+                    shot(world, pos.x, pos.y, tip, 3.65f, Bullet.Shape.STAR).color.set(accent);
+                    for (int edge = -1; edge <= 1; edge += 2)
+                        shot(world, pos.x, pos.y, tip + edge * 19, 2.6f, Bullet.Shape.BALL).curve = -edge * 16;
+                }
+            }
             default -> throw new IllegalStateException(kind.name());
         }
     }
@@ -672,6 +764,7 @@ final class BedBoss extends Enemy {
         if (kind == Boss.WIND_UP_GENERAL && recoil > .65f) return 2;
         if (phase != Phase.ATTACK || recoil > .7f) return 0;
         if (pulse == 0 && timer > windUp() * .75f) return 0;
+        if (nightmare) return 1;
         return switch (kind) {
             case SOCK_NINJA -> isCutAttack() && !cutStarted ? 1 : 0;
             case YARN_HYDRA -> move() == 2 ? 0 : 1 + pulse % 3;
@@ -705,7 +798,14 @@ final class BedBoss extends Enemy {
         boolean flip = kind != Boss.YARN_HYDRA && MathUtils.cosDeg(facing) < -.16f;
         float width = (kind == Boss.SOCK_NINJA ? 2.53f : 2.93f) - stretch * .55f;
         d.bosses.drawLooking(b, art, pos.x, pos.y + 0.53f + breath + recoil * 0.085f, width,
-                3.05f + breath + stretch, flip ? -lean : lean, flip, Color.WHITE, isCutAttack() ? aimAngle : facing, artPose());
+                3.05f + breath + stretch, flip ? -lean : lean, flip, nightmare ? MIDNIGHT : Color.WHITE, isCutAttack() ? aimAngle : facing, artPose());
+        if (nightmare) {
+            for (int i = 0; i < 3; i++) {
+                float a = clock * 3 + i * MathUtils.PI2 / 3;
+                d.shape(b, d.star, pos.x + .7f * MathUtils.cos(a), pos.y + 1.65f + .18f * MathUtils.sin(a),
+                        .11f + .05f * charge, clock * 90, accent, 1f);
+            }
+        }
         if (raisingStar) {
             float x = pos.x + (flip ? -.58f : .58f);
             float y = pos.y + .28f + .88f * charge + breath;

@@ -18,7 +18,8 @@ public final class BossArt implements Disposable {
         TEDDY_HEAD, TEDDY_PAW, TEDDY_EAR, GORGON_BODICE, GORGON_SCALES, GORGON_SNAKE,
         PIGEON_WING, NIGHTMARE_WING, BIN_LID, TIRE, CLOCK_BELL, CAT_HEAD,
         HERALD_HELM, SHARK_FIN, SACK_FACE, HARVEST_MASK, SHADOW_CROWN,
-        DUST_BUNNY, BED_MONSTER, SOCK_NINJA, YARN_HYDRA, WIND_UP_GENERAL, LINT_REGENT
+        DUST_BUNNY, BED_MONSTER, SOCK_NINJA, YARN_HYDRA, WIND_UP_GENERAL, LINT_REGENT,
+        DUST_DEVIL, VACUUM, DOMINO_REX, JACK_IN_THE_BOX, CLAW, QUEEN_OF_CARDS
     }
 
     private static final int CELL = 64;
@@ -28,7 +29,7 @@ public final class BossArt implements Disposable {
     private final Texture moon = new Texture("assets/sprites/boss_moon.png");
     private final Texture underBed = new Texture("assets/sprites/boss_under_bed.png");
     private static final int BED_COLUMNS = 3;
-    private static final int BED_ROWS = 2;
+    private static final int BED_ROWS = 4;
     private final ActorInk ink;
 
     public BossArt(ActorInk ink) {
@@ -69,7 +70,7 @@ public final class BossArt implements Disposable {
         }
         batch.setColor(flash ? Color.WHITE : tint);
         boolean bed = !flash && part.ordinal() >= Part.DUST_BUNNY.ordinal()
-                && part.ordinal() <= Part.LINT_REGENT.ordinal();
+                && part.ordinal() <= Part.QUEEN_OF_CARDS.ordinal();
         int cell = bed ? part.ordinal() - Part.DUST_BUNNY.ordinal() : part.ordinal();
         int columns = bed ? BED_COLUMNS : COLUMNS;
         int row = cell / columns + (bed ? pose * BED_ROWS * 2 : flash ? ROWS : 0);

@@ -125,7 +125,7 @@ class BedBossTest {
     void underTheBedBossesStayAtOrBelowSevenHundredHealth() {
         for (Boss boss : Boss.values()) {
             if (boss.stage == Stage.UNDER_BED) {
-                assertTrue(new BedBoss(6f, 5f, boss).maxHp <= 700f, boss.title);
+                assertTrue(boss.create(6f, 5f, 0).maxHp <= 700f, boss.title);
             }
         }
     }
@@ -412,7 +412,7 @@ class BedBossTest {
     @Test
     void attacksPressWithoutBecomingNoise() {
         for (Boss kind : Boss.values()) {
-            if (kind.stage != Stage.UNDER_BED) continue;
+            if (!kind.personalNightmare()) continue;
             for (boolean enraged : new boolean[]{false, true}) {
                 BedBoss boss = new BedBoss(6f, 5f, kind);
                 if (enraged) boss.hp = boss.maxHp * .4f;
@@ -443,7 +443,7 @@ class BedBossTest {
     @Test
     void everyResidentPlaysDistinctAttacksBeforeRepeating() {
         for (Boss kind : Boss.values()) {
-            if (kind.stage != Stage.UNDER_BED) continue;
+            if (!kind.personalNightmare()) continue;
             BedBoss boss = new BedBoss(6f, 5f, kind);
             var patterns = new HashSet<String>();
             int turns = 0, beats = 0;
@@ -487,7 +487,7 @@ class BedBossTest {
     void everyResidentThreatensAStationaryPlayerInEveryDirection() {
         when(world.walkable(anyFloat(), anyFloat(), anyFloat(), anyFloat(), anyFloat())).thenReturn(true);
         for (Boss kind : Boss.values()) {
-            if (kind.stage != Stage.UNDER_BED) continue;
+            if (!kind.personalNightmare()) continue;
             for (int direction = 0; direction < 360; direction += 45) {
                 float x = 6f + MathUtils.cosDeg(direction) * 3f;
                 float y = 4f + MathUtils.sinDeg(direction) * 3f;

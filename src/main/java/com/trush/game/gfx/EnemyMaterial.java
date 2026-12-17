@@ -8,7 +8,7 @@ public enum EnemyMaterial {
         return switch (kind) {
             case "Bulletmancer", "Spiralmancer", "Bloomancer", "GhostKin", "Robber", "Sniper",
                  "Agent", "Astronaut", "Diver", "SwordAngel", "BowAngel", "Cherub", "Messenger",
-                 "HollowWitch", "Haymaker", "BedBoss" -> FABRIC;
+                 "HollowWitch", "Haymaker", "BedBoss", "BedFloorBoss" -> FABRIC;
             case "SawnOffKin", "VeteranKin", "BandanaKin", "PirateKin", "BlueShotgunKin", "TankerKin",
                  "Hydrant", "ShellCop", "RiotCop", "Biker", "RoboCart", "Android", "Ufo",
                  "Harvestman", "TrashThatCan", "TrafficLight", "RoadRager", "NightHawk", "EvilTrain",
